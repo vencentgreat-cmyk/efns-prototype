@@ -305,6 +305,9 @@ def normalize_migration_row(
         rule_error = _rule_error(field, value, spec.get("numeric_rules", {}).get(field, {}))
         if rule_error:
             messages.append(rule_error)
+    if entity == 'FLOCK_TRANSACTION' and normalized.get('TRANSACTION_TYPE') == 'Disposal':
+        from data.validation import DISPOSAL_IMPORT_ERROR
+        messages.append(DISPOSAL_IMPORT_ERROR)
     if entity == 'QUOTA_TRANSACTION' and normalized.get('TRANSACTION_TYPE') in {'National Allocation', 'Provincial Allocation'}:
         messages.append('National/Provincial Allocation is outside producer entitlement; retain RAW only, never import as QUOTA_TRANSACTION.')
     return normalized, messages
@@ -384,6 +387,9 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
                 rule_error = _rule_error(field, value, spec.get("numeric_rules", {}).get(field, {}))
                 if rule_error:
                     messages.append(rule_error)
+            if entity == 'FLOCK_TRANSACTION' and normalized.get('TRANSACTION_TYPE') == 'Disposal':
+                from data.validation import DISPOSAL_IMPORT_ERROR
+                messages.append(DISPOSAL_IMPORT_ERROR)
             source_id = normalized.get(id_field)
             if source_id:
                 id_policy = spec.get("id_policy", contract.get("id_policy", "synthetic"))

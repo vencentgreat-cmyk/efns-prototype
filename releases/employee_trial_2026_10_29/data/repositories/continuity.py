@@ -296,12 +296,21 @@ class ContinuityRepository:
         from data.quota_lease_void import void_lease
         return void_lease(self, transaction_id, reason, request_id, expected_updated_at, actor,reports_confirmed=reports_confirmed)
 
+    def record_flock_disposal(self, record, request_id, plant, method, actor=None):
+        from data.flock_disposal import record_disposal
+        return record_disposal(self, record, request_id, plant, method, actor)
+
     def create_record_once(self, entity, record, request_id, actor=None):
         from data.record_safety import create_once
         return create_once(self,entity,record,request_id,actor)
 
     def _guard_applied_quantity_transaction(self, transaction_id):
         if not transaction_id: return
+        from data.record_safety import read_record
+        from data.flock_disposal import DISPOSAL_READ_ONLY
+        row = read_record(self, 'FLOCK_TRANSACTION', transaction_id, getattr(self._continuity_local, 'tx', None))
+        if row and row.get('TRANSACTION_TYPE') == 'Disposal':
+            raise RepositoryError(DISPOSAL_READ_ONLY)
         revision_id=stable_id('current-flock-quantity-revision',transaction_id)
         if not self._history_rows('RECORD_REVISION','REVISION_ID',revision_id).empty:
             raise RepositoryError('This activity already changed current Bird Count and is protected from ordinary edit/delete. Record a new evidence-confirmed Count to correct the current snapshot; retain this activity and its revision for review.')

@@ -14,7 +14,7 @@ from data.source_evidence import evidence_json
 
 
 class DisposalEventSaveError(RepositoryError):
-    """The ordinary save completed, but the requested disposal event did not."""
+    """A Disposal save was not confirmed; the caller reports its write stages."""
 
 
 def save_flock_edit(repo, record, current, reason, *, actor, prefix='flock_form_'):
@@ -72,3 +72,15 @@ def save_flock_edit(repo, record, current, reason, *, actor, prefix='flock_form_
         raise DisposalEventSaveError(saved+' Disposal Date/event save was NOT confirmed. Retry the same save or review Record Review & History; do not start a new request blindly. '+str(exc)) from exc
     pending['event_saved'] = True
     return current['FLOCK_ID']
+
+
+def save_disposal_transaction(repo, record, plant, method, prefix='flock_tx_form_'):
+    """Reuse form receipts; the server commits every Disposal stage atomically."""
+    from app.services.form_safety import request_for, finish_request
+    request = request_for(prefix, dict(record=record, plant=plant, method=method))
+    try:
+        result = repo.record_flock_disposal(record, request, plant, method)
+    except Exception as exc:
+        raise DisposalEventSaveError('Disposal save was NOT confirmed. The existing transaction rolls back row, Flock fields and END together on failure. Retry the same request or review Record Review & History; do not start a new entry blindly. '+str(exc)) from exc
+    finish_request(prefix, result)
+    return result
