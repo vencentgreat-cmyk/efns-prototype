@@ -1,75 +1,41 @@
 """Pure Production presentation: source Dozens calculations stay unchanged."""
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 import pandas as pd
 
-from app.services.production_reports import AMOUNTS, COMPONENTS, production_table_frame
+from app.services.production_reports import AMOUNTS, production_table_frame
 from data.position_evidence import known_sum, number
 
 DOZENS_PER_BOX = 15
-BOXES_CAPTION = ('In Boxes: 1 box = 15 dozens; each value is rounded down; '
-                 'totals are sums of the rounded values.')
+BOXES_CAPTION = ('In Boxes: 1 box = 15 dozens; each value, including totals, is rounded half up '
+                 'to 1 decimal from its own Dozens value. Totals may differ from the sum of displayed components.')
 UNITS = ('Dozens', 'Boxes')
 
 
 def boxes_from_dozens(value):
-    """Legacy-verified for Summary, by Producer, Details and Details by Grader.
-
-    Each existing report-row component floors independently; aggregate rows
-    sum converted components/rows. Do not floor an aggregate Dozens total.
-    Integer ratio arithmetic avoids float/context precision and rounds toward
-    negative infinity, matching floor even for a negative synthetic component.
-    """
+    """Presentation only: independently convert each source figure, half up."""
     value = number(value)
     if value is None:
         return None
-    numerator, denominator = value.as_integer_ratio()
-    return Decimal(numerator // (denominator * DOZENS_PER_BOX))
+    with localcontext() as context:
+        context.prec = max(28, len(value.as_tuple().digits) + abs(value.as_tuple().exponent) + 4)
+        return (value / DOZENS_PER_BOX).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
 
 
 def _sum(rows, column):
     return known_sum([number(row.get(column)) for row in rows])
 
 
-def _complete_sum(values):
-    return sum(values, Decimal(0)) if all(value is not None for value in values) else None
-
-
 def production_units_frame(frame, unit='Dozens'):
-    """Convert detail rows, then rebuild only their existing aggregate measures."""
+    """Every displayed figure comes from its own unchanged Dozens figure."""
     if unit not in UNITS:
         raise ValueError('Unit of Measure must be Dozens or Boxes.')
     if unit == 'Dozens':
         return frame.copy(deep=True)
-    rows = frame.to_dict('records')
-    components = list(COMPONENTS)
-    for row in rows:
-        if row['Row Type'] != 'Data':
-            continue
-        for column in components:
-            row[column] = boxes_from_dozens(row.get(column))
-        row['J2'] = row['J']  # Internal alias only; every display/export projects it out.
-        row['Levy'] = _complete_sum([row[column] for column in components[:8]])
-        row['NonLevy'] = _complete_sum([row[column] for column in components[8:]])
-        row['Total'] = _complete_sum([row['Levy'], row['NonLevy']])
-    data = [row for row in rows if row['Row Type'] == 'Data']
-    producer_rows = []
-    for row in rows:
-        kind = row['Row Type']
-        if kind == 'Data':
-            producer_rows.append(row)
-            continue
-        if kind == 'Week Total':
-            scoped = [detail for detail in data if detail['Week'] == row['Week']]
-        elif kind == 'Producer Total':
-            scoped, producer_rows = producer_rows, []
-        elif kind in {'Grand Total', 'Grader Total'}:
-            scoped = data
-        else:
-            continue
-        for column in AMOUNTS:
-            row[column] = _sum(scoped, column)
-    result = pd.DataFrame(rows, columns=frame.columns, dtype=object)
+    result = frame.copy(deep=True)
+    for column in AMOUNTS:
+        if column in result:
+            result[column] = result[column].map(boxes_from_dozens).astype(object)
     result = result.where(result.notna(), '')
     result.attrs = frame.attrs.copy()
     return result
@@ -90,7 +56,9 @@ def production_week_totals(frame):
 
 def production_report_view(frame, unit='Dozens', *, weekly_totals_only=False, include_week_totals=True):
     """Keep existing rows/order; append a weekly block only when requested."""
-    result = production_units_frame(frame, unit)
+    result = frame.copy(deep=True)
+    if unit not in UNITS:
+        raise ValueError('Unit of Measure must be Dozens or Boxes.')
     if result.empty:
         result.attrs['unit'] = unit
         return result
@@ -103,6 +71,7 @@ def production_report_view(frame, unit='Dozens', *, weekly_totals_only=False, in
         final = result['Row Type'].isin(['Grand Total', 'Grader Total'])
         heading = pd.DataFrame([dict(dict.fromkeys(result.columns, ''), **{'Row Type': 'Week Totals'})], dtype=object)
         result = pd.concat([result.loc[~final], heading, weekly, result.loc[final]], ignore_index=True)
+    result = production_units_frame(result, unit)
     result.attrs = {**frame.attrs, 'unit': unit, 'weekly_totals_only': weekly_totals_only}
     return result
 

@@ -2,7 +2,7 @@
   "status": "LOCAL ONLY; no live query/deployment",
   "baseline": "RELEASE_SOURCE_MANIFEST.json saved deployment, LF-normalized review comparison",
   "baseline_files": 89,
-  "candidate_artifacts": 137,
+  "candidate_artifacts": 138,
   "runtime_changes": [
     {
       "path": "data/importing.py",
@@ -70,28 +70,28 @@
       "status": "MODIFIED",
       "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "27f3a8f8fda454075c53703511e3e72d163f6210fc45f8e6c3cd8085a79100c9"
+      "candidate_lf_sha256": "7c071519093b180513e659ea54a180fcb8385b5ca30e518fe01c9e93adabbf12"
     },
     {
       "path": "app/pages/5_Flocks.py",
       "status": "MODIFIED",
       "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
       "baseline_lf_sha256": "8eb8d27e3379901149137a653c473303f83335812aa634a10c60f9e8bf05afc3",
-      "candidate_lf_sha256": "23dd2d53365440d38064422aae1275277b09ac2162f86f13dd04c265165678b3"
+      "candidate_lf_sha256": "cf74b8c35dd11da5348b9fc58c02153746164e4f8c75bfcad45c3b31f7003044"
     },
     {
       "path": "app/pages/6_Flock_Transactions.py",
       "status": "MODIFIED",
       "reason": "R3 F5: disambiguate colliding Flock labels while preserving normal labels, current-quantity confirmation, CAS and save paths.",
       "baseline_lf_sha256": "a5373c0ae327966158e0d1f14607cdbcee8aadb40bb8eceba8ccfa47b8dbce30",
-      "candidate_lf_sha256": "1d022a1739b6d8b5de61c78daca75a2128293eb2577574d5353496af874ae310"
+      "candidate_lf_sha256": "9832da523b0e188dc7dc7015d9403abbd63bb0aa4a739bb6acc808ab9eff93f6"
     },
     {
       "path": "app/pages/8_Quota_Transactions.py",
       "status": "MODIFIED",
       "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
       "baseline_lf_sha256": "df19ef30b2472d7f0d53fd939f4e12e59c32c2dfe3d3110cdcc0c8435fc82586",
-      "candidate_lf_sha256": "5016fdee473997ad3efd68b146524e5a1e2eeba80fa2ea7ea7228491d6951fd6"
+      "candidate_lf_sha256": "b9567cccb2ccfe63e5d4c8df71c9c5a8f45aa1a72ad611cacadc0dceef61fdad"
     },
     {
       "path": "app/pages/9_Salmonella_Tests.py",
@@ -105,7 +105,7 @@
       "status": "MODIFIED",
       "reason": "Account-wide Bird Count panel retained behind SHOW_QUOTA_USAGE_PANEL=False for the staff trial; existing contexts and calculations unchanged and can be re-enabled.",
       "baseline_lf_sha256": "452859f1faa2cfe43c1b6394ad517205ce63737c07c276f6ea11a433d5f17417",
-      "candidate_lf_sha256": "e9d61ebb5ff6bd3c8fa5d82985f5a7a7e6a941ff39f648c0b62bcf917fc46e38"
+      "candidate_lf_sha256": "0c442fa58bad682947b192017462afed29ebda6d66bb671dea7a5046eb16db77"
     },
     {
       "path": "app/services/report_builder.py",
@@ -119,7 +119,7 @@
       "status": "MODIFIED",
       "reason": "Historical type options, Credit Type field and view-only alias-compatible quota grouping/filtering. Flock Summary catalog wording: Friday snapshots.",
       "baseline_lf_sha256": "9a9256d7a2a0a828081e8145269568d4309865f717ee982ca1fa1eb29dba5641",
-      "candidate_lf_sha256": "63976dc8d790c7cad1ee57f9660d3127e9ab69f265e02962c5edd20279f6a071"
+      "candidate_lf_sha256": "959845ee54cc865550014e3e0bff5e970e5a034374e0a8ecfe25cde8ca3cf371"
     },
     {
       "path": "app/services/revision_history.py",
@@ -324,7 +324,7 @@
       "path": "app/services/report_pdf.py",
       "status": "NEW",
       "reason": "Shared presentation-only SSRS-style PDF renderer using exact CSV cell text, bounded row count, fitting, pagination and Halifax footer.",
-      "candidate_lf_sha256": "7e25e3e531aa518d13f59e102f9e38826df0be3b77e58519f4192e835167d360"
+      "candidate_lf_sha256": "93c9ffe59a6d7e4d84035431b51b9210bda878ffdfa59050445fa658bee4cb63"
     },
     {
       "path": "app/services/report_pdf_ui.py",
@@ -581,7 +581,7 @@
       "path": "tests/test_flock_date_defaults.py",
       "status": "NEW",
       "reason": "Synthetic calendar, override, clear, edit preservation and real form save/rerun regressions.",
-      "candidate_lf_sha256": "2d07fca169c131a12c52258689c98ece7c40f33b87c38720907fc9301723d2ab"
+      "candidate_lf_sha256": "0fa5287b87a8fa85479d07686448eb2cf3b95866345f34fbf6b45e9892a4f906"
     },
     {
       "path": "docs/codex_reports/FLOCK_DATE_DEFAULTS_20261111.md",
@@ -841,13 +841,13 @@
       "path": "app/services/production_presentation.py",
       "status": "NEW",
       "reason": "Pure row-level Boxes conversion, weekly presentation and unit metadata; Dozens calculations remain untouched.",
-      "candidate_lf_sha256": "97e165e5129acdb4eda1b1320f41ca1c58e3bef121a0a434596c051b36f8d40f"
+      "candidate_lf_sha256": "2d936cf991cb7aea55a447e2e12c2f4266fbd92f1d53fd3a10fd5d26b2027768"
     },
     {
       "path": "tests/test_production_units_week_totals.py",
       "status": "NEW",
       "reason": "Synthetic unit, total, CSV/XLSX/PDF and UI invariants.",
-      "candidate_lf_sha256": "70040eaab07b3abd3a494ae63d0b7ce6cd7095477739184663a6e96ea6837eb7"
+      "candidate_lf_sha256": "e889115ba9be0530196c67e985060e2d318879ae58d8499724ddeea741c23d3f"
     },
     {
       "path": "tests/test_producers_over_quota_overall_total.py",
@@ -1035,7 +1035,7 @@
       "path": "app/services/quota_lease_adjustment_ui.py",
       "status": "NEW",
       "reason": "Task 5 weekly stock report and append-only lease adjustments.",
-      "candidate_lf_sha256": "a68158b2d6b7ff004fec22ba003452d476bd2528aef6471d888921b4b54e5e1e"
+      "candidate_lf_sha256": "adaa8b9cd423d4533f366a5c747a9b198a658fdb856fb7adee5f133c92c409aa"
     },
     {
       "path": "data/quota_lease_adjustments.py",
@@ -1095,13 +1095,13 @@
       "path": "app/pages/7_Quota_Registrations.py",
       "status": "MODIFIED",
       "reason": "Separate read-only lessee relationship and effective outgoing lease status; unchanged stored transaction table/count. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
-      "candidate_lf_sha256": "51c274b8ce3b8240fc2f8d83eef4a625a71a4f54a20b2d2cfb20d633301af513"
+      "candidate_lf_sha256": "a46f75a1214469d7ce9e4807d5da6b8a40cf123196f5b95a5910541d401d5978"
     },
     {
       "path": "app/services/quota_lease_display.py",
       "status": "NEW",
       "reason": "Read-only lease relationship projection reusing confirmed daily lease resolvers.",
-      "candidate_lf_sha256": "52d62f3b4aadeae514316a62966061164880331ce0659678fe450b23ae36fbaa"
+      "candidate_lf_sha256": "173095a577b16fbb235071a1cb332353c17df228dae2f2b7d96566b2eb6be1f9"
     },
     {
       "path": "tests/test_quota_lease_display.py",
@@ -1277,7 +1277,7 @@
       "path": "tests/test_flock_activity_entry.py",
       "status": "ADDED",
       "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "75b59d7da4c43b6e30bc713aa64de97fb221aabf21f2bae693cef611dad9afa4"
+      "candidate_lf_sha256": "d955ed47fae8fd91c2886467c34334d3d5355d8f572d403e9ad863fec50d650d"
     },
     {
       "path": "tests/test_flock_disposal_entry.py",
@@ -1330,6 +1330,32 @@
       "status": "MODIFIED",
       "reason": "Restore Flock-page disposal editing, scheduled END and legacy plant choices without a Disposal transaction type.",
       "candidate_lf_sha256": "c7f3d323d678e359d98966e4eaa0c34db88135bc210ec341e65764a80d442e9e"
+    }
+  ],
+  "entry_display_fixes_20261129": [
+    {
+      "path": "app/services/quota_display.py",
+      "status": "ADDED",
+      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting.",
+      "candidate_lf_sha256": "18849cf74aa2e601b4a2bf873fbcee812603268088666e35173ee54ce03982f1"
+    },
+    {
+      "path": "data/flock_quantity.py",
+      "status": "MODIFIED",
+      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting.",
+      "candidate_lf_sha256": "21215156b9856096be87712aa59730d6b053d9b6148be1f9fbad9e3c595fd63b"
+    },
+    {
+      "path": "tests/test_account_usage_quantity.py",
+      "status": "MODIFIED",
+      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting.",
+      "candidate_lf_sha256": "356276347693c9b102ca2119e2ee144b15634ed7516d50d978628a52a48260b0"
+    },
+    {
+      "path": "tests/test_daily_quota_entry.py",
+      "status": "MODIFIED",
+      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting.",
+      "candidate_lf_sha256": "2f5276a844634b7c9eb41bfef5d0717467ec98d6a5107beadf80aa857552b404"
     }
   ]
 }

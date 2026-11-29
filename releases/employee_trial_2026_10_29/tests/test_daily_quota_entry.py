@@ -126,5 +126,5 @@ def test_legacy_credit_decimal_and_optional_account_are_visible_and_preserved(ch
     app.session_state['_efns_record_8_Quota_Transactions_view'] = 'list'
     app.run()
     assert not app.exception
-    assert any('1,234.125' in f.value.get('QUOTA_COUNT', pd.Series(dtype=object)).tolist()
+    assert any('1,234.1250' in f.value.get('QUOTA_COUNT', pd.Series(dtype=object)).tolist()
                for f in app.dataframe)

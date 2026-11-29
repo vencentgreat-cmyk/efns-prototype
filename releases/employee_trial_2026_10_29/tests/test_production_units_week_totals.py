@@ -42,11 +42,14 @@ def build(layout):
     return frame,metadata
 
 
-@pytest.mark.parametrize('dozens,boxes',[(29,1),(30,2),(44,2),(45,3),(0,0),(-1,-1)])
-def test_named_box_factor_and_exact_floor(dozens,boxes):
+@pytest.mark.parametrize('dozens,boxes',[(29,Decimal('1.9')),(30,Decimal('2.0')),(44,Decimal('2.9')),(45,Decimal('3.0')),(0,Decimal('0.0')),(-1,Decimal('-0.1'))])
+def test_named_box_factor_and_exact_half_up(dozens,boxes):
     assert type(DOZENS_PER_BOX) is int and DOZENS_PER_BOX==15
     assert boxes_from_dozens(Decimal(dozens))==boxes
     assert boxes_from_dozens(None) is None
+    assert boxes_from_dozens(Decimal('32.4'))==Decimal('2.2')
+    assert boxes_from_dozens(Decimal('31.8'))==Decimal('2.1')
+    assert boxes_from_dozens(Decimal('6.75'))==Decimal('0.5')
 
 
 @pytest.mark.parametrize('layout',LAYOUTS)
@@ -63,7 +66,7 @@ def test_dozens_preserves_every_existing_row_and_csv_value(layout):
 
 @pytest.mark.parametrize('layout',LAYOUTS)
 @pytest.mark.parametrize('unit',['Dozens','Boxes'])
-def test_week_producer_grand_invariants_and_boxes_are_sums_of_converted_rows(layout,unit):
+def test_week_producer_grand_invariants_and_boxes_use_own_dozens(layout,unit):
     original,_=build(layout)
     view=production_report_view(original,unit)
     data=view.loc[view['Row Type'].eq('Data')]
@@ -71,22 +74,22 @@ def test_week_producer_grand_invariants_and_boxes_are_sums_of_converted_rows(lay
     weeks=view.loc[view['Row Type'].eq('Week Total')]
     assert weeks.Week.tolist()==[202601,202602]
     final=view.iloc[-1]
-    for col in AMOUNTS:
-        for _,row in weeks.iterrows(): assert row[col]==data.loc[data.Week.eq(row.Week),col].sum()
-        assert final[col]==data[col].sum()==weeks[col].sum()
-    if layout=='producer':
-        for _,row in view.loc[view['Row Type'].eq('Producer Total')].iterrows():
-            for col in AMOUNTS: assert row[col]==data.loc[data['Reg No'].eq(row['Reg No']),col].sum()
-    if unit=='Boxes':
-        old=original.loc[original['Row Type'].eq('Data')].reset_index(drop=True)
-        converted=data.reset_index(drop=True)
-        for i in range(len(old)):
-            for col in COMPONENTS: assert converted.loc[i,col]==old.loc[i,col]//DOZENS_PER_BOX
-            assert converted.loc[i,'Levy']==sum(converted.loc[i,list(COMPONENTS)[:8]])
-            assert converted.loc[i,'NonLevy']==sum(converted.loc[i,list(COMPONENTS)[8:]])
-            assert converted.loc[i,'Total']==converted.loc[i,'Levy']+converted.loc[i,'NonLevy']
-        assert final['Total'] < original.iloc[-1]['Total']//DOZENS_PER_BOX
-        pd.testing.assert_frame_equal(converted.drop(columns=AMOUNTS),old.drop(columns=AMOUNTS),check_exact=True)
+    if unit=='Dozens':
+        for col in AMOUNTS:
+            for _,row in weeks.iterrows(): assert row[col]==data.loc[data.Week.eq(row.Week),col].sum()
+            assert final[col]==data[col].sum()==weeks[col].sum()
+        if layout=='producer':
+            for _,row in view.loc[view['Row Type'].eq('Producer Total')].iterrows():
+                for col in AMOUNTS: assert row[col]==data.loc[data['Reg No'].eq(row['Reg No']),col].sum()
+    else:
+        dozens_view=production_report_view(original,'Dozens')
+        assert list(view)==list(dozens_view) and len(view)==len(dozens_view)
+        for col in AMOUNTS:
+            for actual,source in zip(view[col],dozens_view[col]):
+                expected=boxes_from_dozens(source)
+                assert actual==('' if expected is None else expected)
+        assert final['Total']==boxes_from_dozens(original.iloc[-1]['Total'])
+        pd.testing.assert_frame_equal(view.drop(columns=AMOUNTS),dozens_view.drop(columns=AMOUNTS),check_exact=True)
     assert 'J2' not in production_table_frame(view)
 
 

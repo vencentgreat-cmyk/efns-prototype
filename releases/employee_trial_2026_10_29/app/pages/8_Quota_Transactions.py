@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.services.quota_display import quota_display_frame, quota_count_text
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
@@ -67,15 +68,7 @@ def transaction_title(record):
 
 
 def display_quantity(value):
-    """Display the stored fraction without imposing integer rounding."""
-    try:
-        quantity = Decimal(str(value))
-        if not quantity.is_finite():
-            return '—'
-        result = format(quantity, ',f')
-        return result.rstrip('0').rstrip('.') if '.' in result else result
-    except (InvalidOperation, ValueError, TypeError):
-        return '—'
+    return quota_count_text(value, grouped=True)
 
 
 def display_price(value):
@@ -151,7 +144,7 @@ if view.name == "list":
         if 'Owner Account ID' in components:
             components['Owner Account'] = components.pop('Owner Account ID').map(
                 lambda value: owner_labels.get(stored_text(value).casefold()) or owner_ids.get(stored_text(value).casefold(), value))
-        st.dataframe(components, hide_index=True, width='stretch')
+        st.dataframe(quota_display_frame(components), hide_index=True, width='stretch')
     except Exception:
         st.caption('Calculation draft unavailable for this record')
     if display.empty:
@@ -264,7 +257,7 @@ else:
             effective_date = left.date_input("Effective Date *", value=as_date(current.get("EFFECTIVE_DATE"), None if view.record_id else halifax_today()), key="quota_tx_form_effective")
             end_date = left.date_input("End Date", value=as_date(current.get("END_DATE")), key="quota_tx_form_end")
             count_help = 'Use a negative number for a decrease' if transaction_type == 'Adjustment' else 'Enter a positive quantity. Zero is not allowed.'
-            quota_count = left.text_input("Quota Count *",value=stored_text(current.get("QUOTA_COUNT")),key='quota_tx_form_count',help=count_help) if view.record_id else left.number_input("Quota Count *", min_value=None if transaction_type == 'Adjustment' else 0.0, value=float(current.get("QUOTA_COUNT") or 0), step=1.0, key="quota_tx_form_count",help=count_help)
+            quota_count = left.text_input("Quota Count *",value=quota_count_text(current.get("QUOTA_COUNT"), missing=""),key='quota_tx_form_count',help=count_help) if view.record_id else left.number_input("Quota Count *", min_value=None if transaction_type == 'Adjustment' else 0.0, value=float(current.get("QUOTA_COUNT") or 0), step=1.0, key="quota_tx_form_count",help=count_help)
             related_label = 'Related Account *' if quota_related_account_required(transaction_type) else 'Related Account'
             related_account_label = right.selectbox(related_label, list(optional_accounts), index=option_index(list(optional_accounts), label_for_id(optional_accounts, current.get("RELATED_ACCOUNT_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_account", help='Required for Purchase, Sale and Lease In/Out (including historical labels); provisional - confirm with business.')
             related_quota_label = right.selectbox("Related Quota", list(optional_quotas), index=option_index(list(optional_quotas), label_for_id(optional_quotas, current.get("RELATED_QUOTA_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_quota")

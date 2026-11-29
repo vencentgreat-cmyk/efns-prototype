@@ -12,6 +12,7 @@ from app.security import Permission
 from app.navigation import format_timestamp, list_command_bar, open_module, open_view, read_record_view, record_command_bar, selected_row_index, timestamp_column
 from app.ui import apply_theme, clear_widget_prefix, page_header, show_data_error, optional_form_date
 from data.constants import FLOCK_TRANSACTION_TYPES
+from data.flock_quantity import latest_count_date
 from data.repositories import get_repository
 from app.services.selector_options import unique_identity_options
 from data.repositories.base import RepositoryError
@@ -134,7 +135,7 @@ else:
                     st.session_state['flock_tx_form_apply_'+reviewed['FLOCK_ID']]=False
                 observed=st.session_state[review_key]
                 st.session_state.setdefault(version_key,observed['UPDATED_AT'])
-                st.caption(f"Reviewed Bird Count: {observed.get('BIRD_COUNT')}. Confirmed Count replaces it, including a genuine zero observation; Removal deducts a positive quantity once. Partial removal does not clear the Flock; Status and Birds Disposed are not changed. Only today's (Halifax) confirmed activity may apply; older rows remain activity only.")
+                st.caption(f"Reviewed Bird Count: {observed.get('BIRD_COUNT')}. Confirmed Count replaces it, including a genuine zero observation; Removal deducts a positive quantity once. Partial removal does not clear the Flock; Status and Birds Disposed are not changed. Past or future entries can apply when dated on or after the latest Count; earlier entries are kept as history.")
                 if st.button('Reload reviewed Bird Count',key='flock_tx_form_reload_quantity'):
                     st.session_state['flock_tx_form_quantity_reason_draft']=st.session_state.get('flock_tx_form_quantity_reason','')
                     st.session_state[review_key]={'UPDATED_AT':reviewed.get('UPDATED_AT'),'BIRD_COUNT':reviewed.get('BIRD_COUNT')}
@@ -143,11 +144,10 @@ else:
                     st.session_state['flock_tx_form_quantity_intent']=False
                     st.session_state.pop('flock_tx_form_quantity_request',None)
                     st.rerun()
-                is_today = transaction_date == halifax_today()
-                if not is_today:
-                    reset_quantity_confirmation()
-                    st.caption("Only today's Count/Removal can update Bird Count. Other dates are saved as activity only.")
-                apply_current=st.checkbox('Apply this confirmed current Count/Removal to Bird Count',key='flock_tx_form_apply_'+reviewed['FLOCK_ID'],disabled=not is_today or not can_current(Permission.UPDATE_DATA))
+                latest_count = latest_count_date(transactions, reviewed['FLOCK_ID'])
+                if latest_count is not None and transaction_date is not None and transaction_date < latest_count:
+                    st.caption(f'A later Count exists ({latest_count}). This entry will be saved as history without changing Bird Count.')
+                apply_current=st.checkbox('Apply this confirmed current Count/Removal to Bird Count',key='flock_tx_form_apply_'+reviewed['FLOCK_ID'],disabled=not can_current(Permission.UPDATE_DATA))
                 if 'flock_tx_form_quantity_reason' not in st.session_state:
                     st.session_state['flock_tx_form_quantity_reason']=st.session_state.get('flock_tx_form_quantity_reason_draft','')
                 st.session_state['flock_tx_form_quantity_intent']=bool(apply_current)
@@ -162,10 +162,15 @@ else:
             try:
                 if apply_current:
                     saved_id=repo.record_current_flock_quantity(record,st.session_state.flock_tx_form_quantity_request,st.session_state.get(version_key),quantity_reason,confirmed=True,expected_bird_count=st.session_state[review_key]['BIRD_COUNT'])
+                    latest_count = latest_count_date(repo.get_flock_transactions(), record['FLOCK_ID'])
+                    if latest_count is not None and transaction_date is not None and transaction_date < latest_count:
+                        st.session_state['_flock_tx_activity_notice']='The transaction was saved as history. Bird Count was not changed because a later Count exists.'
                 else:
                     saved_id=save_form(repo,'FLOCK_TRANSACTION',record,current,'flock_tx_form_')
                     if not view.record_id:
-                        st.session_state['_flock_tx_activity_notice']='Bird Count was not changed. The transaction was saved as activity only.'
+                        latest_count = latest_count_date(transactions, record['FLOCK_ID'])
+                        older_count = transaction_type in ('Count','Removal') and latest_count is not None and transaction_date < latest_count
+                        st.session_state['_flock_tx_activity_notice']=('The transaction was saved as history. Bird Count was not changed because a later Count exists.' if older_count else 'Bird Count was not changed. The transaction was saved as activity only.')
                 open_saved_record(saved_id)
             except Exception as exc:
                 st.session_state['flock_tx_form_quantity_intent']=False

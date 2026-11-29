@@ -1,4 +1,5 @@
 """Role-scoped append-only lease adjustments; existing void remains separate."""
+from app.services.quota_display import quota_count_text
 from decimal import Decimal, InvalidOperation
 import pandas as pd
 import streamlit as st
@@ -25,7 +26,7 @@ def render_lease_adjustments(repo, current):
     if adjustments:
         rows=[{'Adjustment':row['KIND'],'Effective Date':str(row['EFFECTIVE_DATE']),
                'Quota End Date':str(row.get('NEW_END_DATE') or ''),
-               'Returned Amount':str(row.get('RETURNED_AMOUNT') or '')} for row in adjustments]
+               'Returned Amount':quota_count_text(row.get('RETURNED_AMOUNT'), missing='')} for row in adjustments]
         st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
     if is_voided(current):return
     target=dict(current,_LEASE_ADJUSTMENTS=adjustments)
