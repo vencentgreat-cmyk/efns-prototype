@@ -21,7 +21,7 @@
       "status": "MODIFIED",
       "reason": "R3 F5/F6: preserve distinct Account/Facility/Flock filter identities and include historical result values; existing report/export query unchanged.",
       "baseline_lf_sha256": "83e5f95c8b5d029712938449aed6984cea2a4d639b68cd5aab47ce928e9e5f1e",
-      "candidate_lf_sha256": "126666e6051ea9c35c822e9997ec8fb6f5149d1af26c7b7f8a2cb0f688f4fb1f"
+      "candidate_lf_sha256": "b4dc9f857cfc86939baa709fc2ee43180d3a28eb405161dbfbdaab311c35079b"
     },
     {
       "path": "app/pages/11_Facilities.py",
@@ -1356,6 +1356,14 @@
       "status": "MODIFIED",
       "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting.",
       "candidate_lf_sha256": "2f5276a844634b7c9eb41bfef5d0717467ec98d6a5107beadf80aa857552b404"
+    }
+  ],
+  "salmonella_report_notice_20261129": [
+    {
+      "path": "app/services/salmonella_reporting.py",
+      "status": "MODIFIED",
+      "reason": "Remove report-only invoice fields and add the exact EFNS testing notification.",
+      "candidate_lf_sha256": "b0488b260d464f690300c54a4df7b28a99f8ff2f2907d7625a57143541f21c0f"
     }
   ]
 }

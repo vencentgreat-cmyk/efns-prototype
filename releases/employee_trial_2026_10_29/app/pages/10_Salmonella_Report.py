@@ -8,7 +8,7 @@ import streamlit as st
 from app.auth import require_page_permission
 from app.security import Permission
 from app.services.export import spreadsheet_safe
-from app.services.salmonella_reporting import build_salmonella_report
+from app.services.salmonella_reporting import build_salmonella_report, SALMONELLA_TESTING_NOTICE
 from app.services.report_pdf_ui import pdf_download_button
 from app.ui import apply_theme, page_header, section_intro
 from data.constants import SALMONELLA_RESULTS
@@ -22,7 +22,7 @@ if "repo" not in st.session_state:
 repo = st.session_state.repo
 page_header("Salmonella Test Report", "Filter flock testing activity and export a spreadsheet-safe result.", "REPORTING")
 
-filter_keys = ("sal_rpt_account", "sal_rpt_facility", "sal_rpt_flock", "sal_rpt_permit", "sal_rpt_dates", "sal_rpt_result", "sal_rpt_inspector", "sal_rpt_case", "sal_rpt_invoice")
+filter_keys = ("sal_rpt_account", "sal_rpt_facility", "sal_rpt_flock", "sal_rpt_permit", "sal_rpt_dates", "sal_rpt_result", "sal_rpt_inspector", "sal_rpt_case")
 def reset_filters():
     for key in filter_keys:
         st.session_state.pop(key, None)
@@ -44,16 +44,16 @@ date_range = row2[0].date_input("Testing Date range", value=(), key="sal_rpt_dat
 result = row2[1].selectbox("Test Result", ["All", *historical_filter_options(SALMONELLA_RESULTS, tests.get("TEST_RESULT", []))], key="sal_rpt_result")
 inspectors = sorted(tests["INSPECTOR"].dropna().astype(str).unique()) if not tests.empty else []
 inspector = row2[2].selectbox("Inspector", ["All", *inspectors], key="sal_rpt_inspector")
-row3 = st.columns(2)
-case_number = row3[0].text_input("Case / File Number", key="sal_rpt_case")
-invoice_number = row3[1].text_input("Invoice Number", key="sal_rpt_invoice")
+case_number = st.text_input("Case / File Number", key="sal_rpt_case")
+for paragraph in SALMONELLA_TESTING_NOTICE:
+    st.caption(paragraph)
 date_from = date_range[0] if len(date_range) >= 1 else None
 date_to = date_range[1] if len(date_range) >= 2 else None
 report = build_salmonella_report(
     repo, account_id=account_labels.get(account), facility_id=facility_labels.get(facility),
     flock_id=flock_labels.get(flock), permit_number=None if permit == "All" else permit,
     test_result=None if result == "All" else result, inspector=None if inspector == "All" else inspector,
-    case_number=case_number or None, invoice_number=invoice_number or None,
+    case_number=case_number or None,
     date_from=date_from, date_to=date_to,
 )
 section_intro(f"Results · {len(report):,} records", "Dates, numbers, and unassigned relationships use a consistent display.")
@@ -71,5 +71,5 @@ else:
 pdf_download_button(user,report,'Salmonella Test Report',[
     f'Account: {account} · Facility: {facility} · Flock: {flock} · Permit: {permit}',
     f'Sample dates: {date_from or "All"} to {date_to or "All"} · Result: {result} · Inspector: {inspector}',
-    f'Case / File Number: {case_number} · Invoice Number: {invoice_number}'],
-    'salmonella_test_report.pdf','salmonella-report',key='salmonella_report_pdf',target=pdf_col if not report.empty else st)
+    f'Case / File Number: {case_number}'],
+    'salmonella_test_report.pdf','salmonella-report',notes=SALMONELLA_TESTING_NOTICE,key='salmonella_report_pdf',target=pdf_col if not report.empty else st)
