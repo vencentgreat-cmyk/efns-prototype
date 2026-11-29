@@ -48,7 +48,7 @@ REPORT_CATALOG = (
     ReportDefinition('quota-leases', 'Quota Leases Report', 'Quota', 'Operational Report', 'Active Lease (Out) rows with unexpired or empty End Date, including future starts.', ('As of Date', 'Quota Type'), Permission.VIEW_REPORTS, 'Available', 'quota_leases', ('CSV','XLSX')),
     ReportDefinition('quota-leases-by-end-date', 'Quota Leases Sorted by End Date', 'Quota', 'Operational Report', 'The same Lease (Out) rows ordered by End Date descending; real calendar dates.', ('As of Date', 'Quota Type'), Permission.VIEW_REPORTS, 'Available', 'quota_leases_by_end_date', ('CSV','XLSX')),
     ReportDefinition('quota-history', 'Quota History Report', 'Quota', 'Operational Report', 'Owner transaction history and running balances reconciled to confirmed quota positions.', ('As of Date', 'Quota Type', 'Account'), Permission.VIEW_REPORTS, 'Available', 'quota_history', ('CSV','XLSX')),
-    ReportDefinition("flock-status-producer", "Flock Status Report by Producer", "Flock", "Operational Report", "Selected Account Flock Status with province-wide allocation and Account issuance.", ("Report Date", "Mortality", "Quota Type", "Account"), Permission.VIEW_REPORTS, "Available", "flock_status_producer", ("CSV", "XLSX")),
+    ReportDefinition("flock-status-producer", "Flock Status Report by Producer", "Flock", "Operational Report", "Selected producers with province-wide allocation, issuance and utilization.", ("Report Date", "Mortality", "Quota Type", "Account"), Permission.VIEW_REPORTS, "Available", "flock_status_producer", ("CSV", "XLSX")),
     ReportDefinition("flock-salmonella-schedule", "Flock Salmonella Testing Schedule", "Flock", "Operational Report", "Current Flock Age inventory within inclusive age bounds; unknown inventory excluded.", ("Report Date", "Mortality", "Quota Type", "Flock Minimum Age", "Flock Maximum Age"), Permission.VIEW_REPORTS, "Available", "flock_salmonella_schedule", ("CSV", "XLSX")),
     ReportDefinition("scheduled-flock-placements", "Scheduled Flock Placements", "Flock", "Operational Report", "Upcoming placements with initial Delivery quantities and confirmed Account quota at the start date. Mortality is unused.", ("Mortality", "Quota Type", "Scheduled Placements Date Start", "Scheduled Placements End Date"), Permission.VIEW_REPORTS, "Available", "scheduled_flock_placements", ("CSV", "XLSX")),
     ReportDefinition("quota-summary", "Quota Summary Report", "Quota", "Summary Report", "One row per Account. Issuance is the confirmed owner quota position at the as-of date; unknown when state evidence is unavailable.", ("As of Date", "Quota Type", "Account", "Status"), Permission.VIEW_REPORTS, "Available", "quota_summary", ("CSV", "XLSX")),
@@ -60,7 +60,7 @@ REPORT_CATALOG = (
     ReportDefinition("flocks-needing-counts", "Flocks Needing Counts Report", "Flock", "Operational Report", "Placed current Flocks without a Count of the selected type; one row per Flock.", ("Report Date", "Quota Type", "From Age", "To Age", "Count Type"), Permission.VIEW_REPORTS, "Available", "flocks_needing_counts", ("CSV", "XLSX")),
     ReportDefinition("flock-disposals", "Flock Disposals Report", "Flock", "Operational Report", "Actual disposals with Account totals, legacy fixture-derived Disposal Age and earliest Delivery Placed quantities.", ("Flock Disposal Start Date", "Flock Disposal End Date", "Quota Type"), Permission.VIEW_REPORTS, "Available", "flock_disposals", ("CSV", "XLSX")),
     ReportDefinition("flock-current", "Flock Current Report", "Flock", "Operational Report", "Count-based inventory with monthly mortality; inclusion policy is provisional.", ("Report date", "Mortality (% per month)", "Quota Type"), Permission.VIEW_REPORTS, "Available", "flock_current", ("CSV", "XLSX")),
-    ReportDefinition("flock-current-producer", "Flock Current Report by Producer", "Flock", "Operational Report", "Flock Current calculations for a selected Account.", ("As of Date", "Mortality", "Quota Type", "Account"), Permission.VIEW_REPORTS, "Available", "flock_current_producer", ("CSV", "XLSX")),
+    ReportDefinition("flock-current-producer", "Flock Current Report by Producer", "Flock", "Operational Report", "Flock Current calculations for selected producers.", ("As of Date", "Mortality", "Quota Type", "Account"), Permission.VIEW_REPORTS, "Available", "flock_current_producer", ("CSV", "XLSX")),
     ReportDefinition("salmonella-report", "Salmonella Test Report", "Salmonella", "Operational Report", "Existing filterable Salmonella testing report.", ("Testing Date", "Result", "Account", "Facility", "Flock"), Permission.VIEW_REPORTS, "Available", "salmonella_report", ("CSV", "XLSX"), "SALMONELLA_TEST"),
     ReportDefinition("salmonella-form", "EIMS Salmonella Testing Form", "Forms and Letters", "Form", "Legacy Salmonella Enteritidis notification with selected testing results.", ("Registration number", "Permit number", "Pass/Fail", "Sample date start", "Sample date end"), Permission.VIEW_REPORTS, "Available", "salmonella_form_pdf", ("PDF",), "SALMONELLA_TEST"),
     ReportDefinition("salmonella-letter", "EIMS Salmonella Testing Letter", "Forms and Letters", "Letter", "Printable source template, recipient rules, and approved wording are required.", ("Salmonella Test",), Permission.VIEW_REPORTS, "Not included in this trial", None, (), "SALMONELLA_TEST"),
@@ -68,6 +68,11 @@ REPORT_CATALOG = (
     ReportDefinition("flock-permit", "Flock Permit Form", "Forms and Letters", "Form", "Legacy Pullet Placement Permit for paired Layer and Pullet permits.", ("Layer permit number", "Pullet permit number"), Permission.VIEW_REPORTS, "Available", "flock_permit_pdf", ("PDF",), "FLOCK"),
     ReportDefinition("custom-builder", "Customize Report", "Custom", "Custom Report", "Build a report from curated datasets and allowlisted fields.", ("Dataset", "Fields", "Filters", "Grouping", "Sorting", "Aggregations"), Permission.USE_REPORT_BUILDER, "Available", "custom", ("CSV", "XLSX")),
 )
+
+
+REPORT_CATALOG = tuple(replace(report, parameters=tuple(p for p in report.parameters if p != 'Account')+('Producers',))
+    if report.category in {'Flock','Quota'} and report.status == 'Available' else report
+    for report in REPORT_CATALOG)
 
 
 # Every available tabular export shares the same PDF presentation capability.
@@ -163,7 +168,7 @@ def quota_account_label(account):
     return f"{name} · {registration or _quota_text(account.get('ACCOUNT_ID'))[:8]}"
 
 
-def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status):
+def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids=None):
     """Read existing repository methods only; registration dates do not limit listing."""
     require_permission(user, Permission.VIEW_REPORTS)
     if not isinstance(as_of_date, (dt.date, dt.datetime, pd.Timestamp)) or pd.isna(as_of_date):
@@ -179,8 +184,10 @@ def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, statu
         if quota_type_key(row.get('QUOTA_TYPE')) == quota_type_key(quota_type)
         and (status in (None, 'All') or _quota_text(row.get('STATUS')).casefold() == status.casefold())]
     owners = {guid(row.get('ACCOUNT_ID')) for row in selected}
+    from app.services.report_producers import selected_ids
+    identities = selected_ids(account_ids,account_id)
     listed = [row for row in accounts.to_dict('records') if guid(row.get('ACCOUNT_ID')) in owners
-              and (not account_id or guid(row.get('ACCOUNT_ID')) == guid(account_id))]
+              and (identities is None or guid(row.get('ACCOUNT_ID')) in identities)]
     def order(row):
         value = _quota_text(row.get('REGISTRATION_NUMBER'))
         identity = guid(row['ACCOUNT_ID'])
@@ -196,6 +203,10 @@ def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, statu
     if not listed:
         return [], []
     transactions = repo.get_quota_transactions()
+    if identities is not None:
+        # Keep the original single-row lease when either party is selected.
+        transactions = transactions.loc[transactions.get('OWNER_ACCOUNT_ID',pd.Series(index=transactions.index,dtype=object)).map(guid).isin(identities)
+            | transactions.get('RELATED_ACCOUNT_ID',pd.Series(index=transactions.index,dtype=object)).map(guid).isin(identities)]
     inactive_ids = get_inactive_quota_transaction_ids(repo,
         transactions.get('QUOTA_TRANSACTION_ID', pd.Series(dtype=object)).tolist(), user=user)
     rules = load_rules()
@@ -221,8 +232,8 @@ def _quota_notes(accounts, positions):
 
 
 def build_quota_summary(repo, *, user: User, as_of_date, quota_type: str,
-                        account_id=None, status='Active'):
-    accounts, positions = _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status)
+                        account_id=None, status='Active', account_ids=None):
+    accounts, positions = _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids)
     values = [position['net_position'] for position in positions]
     count = sum(value is not None and value > 0 for value in values)
     total = known_sum(values)
@@ -234,9 +245,9 @@ def build_quota_summary(repo, *, user: User, as_of_date, quota_type: str,
 
 
 def build_quota_summary_details(repo, *, user: User, as_of_date, quota_type: str,
-                                account_id=None, status='Active'):
+                                account_id=None, status='Active', account_ids=None):
     """Historical increasing types plus signed new leases; one eligibility source."""
-    accounts, positions = _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status)
+    accounts, positions = _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids)
     rows, totals = [], []
     for account, position in zip(accounts, positions):
         sums = position['per_type_sums']
@@ -428,6 +439,8 @@ def report_xlsx(user: User, frame: pd.DataFrame, sheet_name="EFNS Report", *, no
                     for cell in list(sheet.columns)[index-1][1:]:
                         if cell.data_type == 'n': cell.number_format = '0.0'
 
+        if frame.attrs.get('producer_parameters'):
+            spreadsheet_safe(pd.DataFrame({'Parameter':frame.attrs['producer_parameters']})).to_excel(writer,index=False,sheet_name='Parameters')
         if notes is not None:
             spreadsheet_safe(notes).to_excel(writer, index=False, sheet_name='Notes')
     return buffer.getvalue()

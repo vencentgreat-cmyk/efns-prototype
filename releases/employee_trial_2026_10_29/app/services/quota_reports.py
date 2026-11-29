@@ -1,4 +1,5 @@
 """Pure read-only quota report projections. No repository or Streamlit access."""
+from app.services.report_producers import selected_ids
 from decimal import Decimal
 
 import pandas as pd
@@ -58,13 +59,19 @@ def _index(frame, field):
     return dict(zip(ids, rows))
 
 
-def _sources(accounts, registrations, transactions, inactive_ids, quota_type, *, active_registrations=True, as_of=None, range_start=None):
+def _sources(accounts, registrations, transactions, inactive_ids, quota_type, *, active_registrations=True, as_of=None, range_start=None, account_ids=None):
     """No date restriction on registrations. Preserve each stored transaction.
 
     Explicit DEV_TEST prefixes on identities, names, numbers or Comments mark
     test data. Related test Accounts are excluded too. Missing state evidence
     cannot establish Active rows: no report rows are produced in that case.
     """
+    identities = selected_ids(account_ids)
+    if identities is not None:
+        mask = transactions.get('OWNER_ACCOUNT_ID',pd.Series(index=transactions.index,dtype=object)).map(guid).isin(identities)
+        # Single-row new leases must retain their lessee side before projection.
+        mask |= transactions.get('RELATED_ACCOUNT_ID',pd.Series(index=transactions.index,dtype=object)).map(guid).isin(identities)
+        transactions = transactions.loc[mask]
     if as_of is not None:
         transactions = projected_lease_rows(registrations,transactions,as_of,range_start)
     owners = _index(accounts, 'ACCOUNT_ID')
@@ -90,7 +97,7 @@ def _sources(accounts, registrations, transactions, inactive_ids, quota_type, *,
         if is_lease(row) and row.get('_LEASE_SIDE'):
             valid_registration = (quota_type_key(row.get('_LEASE_QUOTA_TYPE')) == quota_type_key(quota_type)
                 and any(guid(reg.get('ACCOUNT_ID'))==owner for reg in regs.values()))
-        if (not valid_registration or owner not in owners
+        if ((identities is not None and owner not in identities) or not valid_registration or owner not in owners
                 or (guid(row.get('_LEASE_SOURCE_ID')) or guid(row.get('QUOTA_TRANSACTION_ID'))) in inactive
                 or _test(row, ('QUOTA_TRANSACTION_ID','COMMENTS'))):
             continue
@@ -126,11 +133,11 @@ def _metadata(header, notes, **values):
 
 
 def build_quota_transactions_report(accounts, registrations, transactions, inactive_transaction_ids,
-                                    start_date, end_date, quota_type='Egg Production'):
+                                    start_date, end_date, quota_type='Egg Production', *, account_ids=None, account_id=None):
     start, end = _required_date(start_date), _required_date(end_date)
     if start > end:
         raise ValueError('Start Date must be on or before End Date.')
-    owners, _regs, source, notes = _sources(accounts, registrations, transactions, inactive_transaction_ids, quota_type, as_of=end, range_start=start)
+    owners, _regs, source, notes = _sources(accounts, registrations, transactions, inactive_transaction_ids, quota_type, as_of=end, range_start=start, account_ids=selected_ids(account_ids,account_id))
     rows = []
     for transaction in source:
         when, until, kind = day(transaction.get('EFFECTIVE_DATE')), day(transaction.get('END_DATE')), _kind(transaction)
@@ -146,9 +153,9 @@ def build_quota_transactions_report(accounts, registrations, transactions, inact
 
 
 def build_quota_leases_report(accounts, registrations, transactions, inactive_transaction_ids,
-                              as_of_date, quota_type='Egg Production', *, by_end_date=False):
+                              as_of_date, quota_type='Egg Production', *, by_end_date=False, account_ids=None, account_id=None):
     as_of = _required_date(as_of_date)
-    owners, _regs, source, notes = _sources(accounts, registrations, transactions, inactive_transaction_ids, quota_type, as_of=as_of)
+    owners, _regs, source, notes = _sources(accounts, registrations, transactions, inactive_transaction_ids, quota_type, as_of=as_of, account_ids=selected_ids(account_ids,account_id))
     rows, missing = [], 0
     for transaction in source:
         if _kind(transaction) != 'Lease (Out)':
@@ -180,14 +187,14 @@ def build_quota_leases_report(accounts, registrations, transactions, inactive_tr
 
 
 def build_quota_history_report(accounts, registrations, transactions, inactive_transaction_ids,
-                               as_of_date, quota_type='Egg Production', account_id=None, *, rules):
+                               as_of_date, quota_type='Egg Production', account_id=None, *, rules, account_ids=None):
     as_of = _required_date(as_of_date)
     owners, regs, source, notes = _sources(accounts, registrations, transactions, inactive_transaction_ids,
-                                          quota_type, active_registrations=True, as_of=as_of)
+                                          quota_type, active_registrations=True, as_of=as_of, account_ids=selected_ids(account_ids,account_id))
     groups = {}
     for transaction in source:
         owner, when = guid(transaction.get('OWNER_ACCOUNT_ID')), day(transaction.get('EFFECTIVE_DATE'))
-        if (account_id is not None and owner != guid(account_id)) or _kind(transaction) in EXCLUDED:
+        if _kind(transaction) in EXCLUDED:
             continue
         if when is not None and when <= as_of:
             groups.setdefault(owner, []).append(transaction)

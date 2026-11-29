@@ -20,7 +20,7 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
                                start_week, end_week, mortality='0.4',
                                quota_type='Egg Production', group_by_producer=False, today=None,
                                *, registrations=None, quota_transactions=None,
-                               inactive_transaction_ids=None, rules=None):
+                               inactive_transaction_ids=None, rules=None, account_ids=None, account_id=None):
     """Evaluate prepared flock observations and confirmed quotas at each Friday.
 
     Source tables are read by the caller once. No full Status/Age builder is
@@ -39,10 +39,14 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
         raise ValueError('Duplicate Facility identity')
     kinds = sorted({'Egg Production', *(quota_type_key(v) or 'Not specified'
         for v in flocks.get('FLOCK_QUOTA_TYPE', []) if text(v) != 'Special Permit')})
+    from app.services.report_producers import selected_ids, flock_sources, provincial_snapshot
+    identities = selected_ids(account_ids,account_id)
     original_owners = set(accounts.get('ACCOUNT_ID', pd.Series(dtype=object)).map(str))
     flocks, accounts, _ = without_confirmed_test_account(flocks, accounts, {})
+    province_flocks, province_transactions, province_accounts = flocks, transactions, accounts
+    flocks, transactions, accounts = flock_sources(flocks,transactions,accounts,account_ids,account_id)
     owners = {str(row['ACCOUNT_ID']): row for row in accounts.to_dict('records')}
-    excluded_owners = original_owners - owners.keys()
+    excluded_owners = original_owners - set(province_accounts.get('ACCOUNT_ID',pd.Series(dtype=object)).map(str))
     prepared_flocks = []
     for flock in flocks.to_dict('records'):
         kind = quota_type_key(flock.get('FLOCK_QUOTA_TYPE')) or 'Not specified'
@@ -56,6 +60,7 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
             flock[field] = flock_day(flock.get(field))
         prepared_flocks.append((flock, kind))
     observations = prepare_observations(transactions)
+    province_observations = prepare_observations(province_transactions) if identities is not None and not group_by_producer else None
     # Reuse plain quota rows across snapshots and per-owner resolution rather
     # than serializing the quota transaction DataFrame for every position.
     quota_rows = quota_transactions.to_dict('records') if isinstance(quota_transactions, pd.DataFrame) else quota_transactions
@@ -85,10 +90,13 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
         quotas = {}
         if registrations is not None and quota_rows is not None:
             quotas, _count, reasons = build_flock_age_quotas(registrations, quota_rows,
-                accounts, as_of, inactive_transaction_ids, rules or {})
+                province_accounts, as_of, inactive_transaction_ids, rules or {})
             quotas = {identity: value for identity, value in quotas.items() if identity not in excluded_owners}
             notes.extend(reason for identity, values in reasons.items() if identity not in excluded_owners for reason in values)
         summary = flock_report_summary(inventories, groups, accounts, quotas)
+        if identities is not None and not group_by_producer:
+            province = provincial_snapshot(province_flocks,province_transactions,province_accounts,quotas,as_of,mortality,quota_type,observations=province_observations)
+            for name in ('NFPMC Allocation','Issuance for Province','Provincial Utilization'): summary[name] = province[name]
         totals = {identity: {kind: known_total(values) for kind, values in types.items()}
                   for identity, types in groups.items()}
         ordered_owners = sorted(totals, key=lambda identity: (
@@ -115,5 +123,7 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
         columns.insert(2, 'As-of Note')
         notes.append(f'Snapshots with Friday later than today are as of today (week in progress): {current.isoformat()}.')
     result = pd.DataFrame(output, columns=columns, dtype=object).where(lambda frame: frame.notna(), '—')
+    if identities is not None and not group_by_producer:
+        notes.append('NFPMC Allocation, Issuance and Utilization % are provincial; Total Inventory and quota-type inventory columns use only selected producers.')
     result.attrs['notes'] = list(dict.fromkeys(notes))
     return result

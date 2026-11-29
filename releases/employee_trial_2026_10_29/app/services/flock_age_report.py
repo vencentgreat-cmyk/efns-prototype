@@ -77,12 +77,15 @@ def flock_report_summary(inventories, owner_ids, accounts, quotas):
 
 
 def build_flock_age_report(flocks, transactions, accounts, facilities, quotas,
-                           report_date, mortality='0.4', quota_type='Egg Production'):
+                           report_date, mortality='0.4', quota_type='Egg Production', *, account_ids=None, account_id=None):
     """Return (result, summary); quotas maps Account IDs to confirmed positions.
 
     Special Permit is excluded even for All. Inventory/upcoming subtotals sum
     known measures, with missing detail values disclosed in Notes.
     """
+    from app.services.report_producers import selected_ids, flock_sources, provincial_snapshot, preserve_province
+    province = provincial_snapshot(flocks,transactions,accounts,quotas,report_date,mortality,quota_type) if selected_ids(account_ids,account_id) else None
+    flocks, transactions, accounts = flock_sources(flocks,transactions,accounts,account_ids,account_id)
     eligible = flocks.loc[flocks.get('FLOCK_QUOTA_TYPE', pd.Series(index=flocks.index, dtype=object)).map(text) != 'Special Permit']
     # Validate report parameters and parent identities even for an empty result.
     build_flock_current_report(eligible.iloc[:0], transactions.iloc[:0], accounts,
@@ -132,6 +135,7 @@ def build_flock_age_report(flocks, transactions, accounts, facilities, quotas,
             'Notes': '; '.join(notes)})
         output.append(total)
     summary = flock_report_summary(inventories, groups, accounts, quotas)
+    if province is not None: preserve_province(summary,province)
     result = pd.DataFrame(output, columns=COLUMNS, dtype=object)
     result = result.where(result.notna(), '—')
     if report_notes:

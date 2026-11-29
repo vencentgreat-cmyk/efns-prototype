@@ -190,7 +190,7 @@ def test_every_available_report_page_smoke(definition,case,tmp_path,monkeypatch)
         app.run()
         prefix=definition.handler
         if prefix=='flock_status_producer' and case!='empty':
-            app.selectbox(key=prefix+'_account').set_value('producer').run()
+            app.multiselect(key=prefix+'_producers').set_value(['producer']).run()
         if prefix=='production_management_grader':
             options=production_grader_options(app.session_state['_base_repo'].get_production_report_records(halifax_today().year*100+1,halifax_today().year*100+53),
                 app.session_state['_base_repo'].get_accounts(),halifax_today().year*100+1,halifax_today().year*100+53)

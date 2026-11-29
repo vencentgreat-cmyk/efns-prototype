@@ -182,7 +182,7 @@ def test_by_producer_limits_report_to_selected_account(tmp_path,monkeypatch):
     app.switch_page('app/pages/4_Reports.py').run()
     app.session_state['report_center_open_report']='flock-current-producer'
     app.run()
-    app.selectbox(key='flock_current_producer_account').select('other')
+    app.multiselect(key='flock_current_producer_producers').set_value(['other'])
     app.date_input(key='flock_current_producer_date').set_value(DAY)
     app.button(key='run_flock_current_producer').click().run()
     assert not app.exception and not app.error
