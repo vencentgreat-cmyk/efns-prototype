@@ -53,13 +53,10 @@ def test_changed_date_supersedes_active_end(chain, tmp_path, monkeypatch):
     assert events.iloc[-1].SUPERSEDES_EVENT_ID == first
 
 
-@pytest.mark.parametrize('mode', ['future', 'clear', 'facility'])
+@pytest.mark.parametrize('mode', ['clear', 'facility'])
 def test_invalid_disposal_or_movement_is_rejected_before_any_write(mode, chain, tmp_path, monkeypatch):
     repo, flock, app = disposal_form(chain, tmp_path, monkeypatch)
-    if mode == 'future':
-        from data.business_time import halifax_today
-        app.date_input(key='flock_form_disposal').set_value(halifax_today() + dt.timedelta(days=1))
-    elif mode == 'clear':
+    if mode == 'clear':
         repo._flocks.loc[repo._flocks.FLOCK_ID.eq(flock), 'DISPOSAL_DATE'] = dt.date(2026, 11, 20)
         app = editing(repo, '5_Flocks.py', '5_Flocks', 'flock', flock, tmp_path, monkeypatch)
         app.date_input(key='flock_form_disposal').set_value(None)
@@ -97,4 +94,15 @@ def test_partial_event_failure_has_no_overall_success_and_retries_once(chain, tm
     event = repo.get_flock_events(flock).iloc[0]
     original(flock, 'END', dt.datetime(2026, 11, 21, 16, tzinfo=dt.timezone.utc),
              'disposal entry', request, actor='user-a')
+    assert len(repo.get_flock_events(flock)) == 1
+
+
+def test_scheduled_end_is_allowed_from_existing_disposal_helper(chain, tmp_path, monkeypatch):
+    from data.business_time import halifax_today
+    repo, flock, app = disposal_form(chain, tmp_path, monkeypatch)
+    future = halifax_today() + dt.timedelta(days=7)
+    app.date_input(key='flock_form_disposal').set_value(future)
+    app.button(key='flock_record_save').click().run()
+    assert not app.exception and not app.error
+    assert pd.Timestamp(repo.get_flock(flock)['DISPOSAL_DATE']).date() == future
     assert len(repo.get_flock_events(flock)) == 1

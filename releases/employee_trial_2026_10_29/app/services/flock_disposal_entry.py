@@ -32,8 +32,6 @@ def save_flock_edit(repo, record, current, reason, *, actor, prefix='flock_form_
         day = pd.Timestamp(value).date()
     except (TypeError, ValueError, OverflowError) as exc:
         raise RepositoryError('Disposal Date must be a valid date.') from exc
-    if day > halifax_today():
-        raise RepositoryError('Disposal Date cannot be in the future (America/Halifax).')
     if not str(reason or '').strip():
         raise RepositoryError('A reason for the correction is required.')
 

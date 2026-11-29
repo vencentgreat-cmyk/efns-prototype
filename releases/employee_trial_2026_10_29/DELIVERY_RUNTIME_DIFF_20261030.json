@@ -63,7 +63,7 @@
       "status": "MODIFIED",
       "reason": "R3 confirmation protections retained; selected-record Change history now resolves only displayed actor IDs and uses record-specific staff labels; bounded flattened history is unchanged.",
       "baseline_lf_sha256": "cf9bd6b2bae4e2a90a4ad6891c6ed83bc811f300e2bafd0610cb99f5cae5d5d0",
-      "candidate_lf_sha256": "839ed3b73d4e4058c2b05e1593f2722d1f05e30cd70e7a020c2cc46dab38b31c"
+      "candidate_lf_sha256": "c13d1aa5ebd2fab204dba49437f67d23ccf96f2935d22f9010ed9fef82c0a29a"
     },
     {
       "path": "app/pages/4_Reports.py",
@@ -217,7 +217,7 @@
       "status": "MODIFIED",
       "reason": "2026-11-02: parameterized entity/ID-filtered, ordered, limited revision read; equivalent bounded memory path. No transaction/write logic changes.",
       "baseline_lf_sha256": "2d542fd6d12a2ac9acab51b2ac55bb7c29dfe64364d2a42f80b4312f569e7b7d",
-      "candidate_lf_sha256": "d08703d79e7d570e3eab09807ef45e4b0d1e1688b205ecce7040893be8e72e14"
+      "candidate_lf_sha256": "66661a7f43c91ab6f4e01f831cd6ea2cff9957aae1f3f82dc3308d410aa2d263"
     },
     {
       "path": "data/repositories/mock.py",
@@ -1265,7 +1265,7 @@
       "path": "app/services/flock_disposal_entry.py",
       "status": "MODIFIED",
       "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "aa93c7e6eacf0fa2e73210aff0ac5627285bb6f120026f06b0c541ee1ccde73e"
+      "candidate_lf_sha256": "a29e9c01eb13aa18a331af2e1a768d93e947730cfd87130b2ab27d47aca8fdd7"
     },
     {
       "path": "tests/history_actor_support.py",
@@ -1283,7 +1283,7 @@
       "path": "tests/test_flock_disposal_entry.py",
       "status": "MODIFIED",
       "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "2614c1f747c0e157db5b84b7158f982e3b8658969b497e64e629e5b51c221934"
+      "candidate_lf_sha256": "f651f84c56b8de1b66000bc418a8109416bd00409a24f656a46f09d5bfc08403"
     },
     {
       "path": "tests/test_import_audit_actor.py",
@@ -1347,13 +1347,19 @@
       "path": "docs/codex_reports/FLOCK_DISPOSAL_TRANSACTIONS_20261127.md",
       "status": "MODIFIED",
       "reason": "Explicit Disposal workflow, scheduled END and protected Flock form fields; synthetic tests and operator report.",
-      "candidate_lf_sha256": "6e734e16d039ab42733191950ee4a97b59129865ddbee359abb050b15dd9345a"
+      "candidate_lf_sha256": "73b0847fe43d1dde48a95b4335ab318c579a87e96a4f7024a0628c1e3df77645"
     },
     {
       "path": "tests/test_flock_disposal_transactions.py",
       "status": "MODIFIED",
       "reason": "Explicit Disposal workflow, scheduled END and protected Flock form fields; synthetic tests and operator report.",
       "candidate_lf_sha256": "d6f2addec4da2975f789ad50cf195d5ba1baa2bb8c39ce015fc0d9c618972624"
+    },
+    {
+      "path": "tests/test_scheduled_disposal.py",
+      "status": "ADDED",
+      "reason": "Explicit Disposal workflow, scheduled END and protected Flock form fields; synthetic tests and operator report.",
+      "candidate_lf_sha256": "69949848a274fb3e1d789425ccaf6b87fdf43c92ab8139af20a66b038176a4ae"
     }
   ]
 }

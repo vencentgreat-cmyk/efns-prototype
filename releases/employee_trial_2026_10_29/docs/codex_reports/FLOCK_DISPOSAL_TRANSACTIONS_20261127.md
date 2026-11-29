@@ -67,3 +67,26 @@ connection if named differently. Deploy only this release's `snowflake.yml` bund
 not the root prototype. No schema migration or data backfill is required. Reopen
 the app and verify Disposal entry, retry, scheduled as-of behavior, read-only Flock
 fields, a current Count/Removal, and unchanged Delivery/Sale activity behavior.
+
+## Commit 2: scheduled disposal
+
+END alone now allows a future business time. The old Flock disposal helper's
+future-date check is removed; Record History's date picker accepts a future END
+and resets a future date when switching back to Move. MOVE and INITIAL_POSITION
+still reject future times. No as-of/report formula changed: a future END is not
+active in position history before its effective time, and daily reports include
+the Flock before its disposal date and exclude it from that date onward.
+
+Remaining restrictions (scanned, not removed): required valid dates and positive
+whole Disposal quantity; plant/method lengths; existing Flock and authenticated
+actor/request; valid active supersession target; strictly chronological events
+relative to other active movements; no movement after an unsuperseded END;
+confirmed original/destination and same-Account Facility for MOVE/INITIAL_POSITION;
+ordinary-edit lifecycle guard; Flock creation/correction date checks against Hatch
+and Placement dates; unsupported clearing of an END; and the unchanged Halifax
+today-only rule for applying Count/Removal. Imports reject Disposal explicitly.
+
+A later-dated Disposal supersedes a scheduled END. An earlier backdated entry
+does not move the maximum Disposal date earlier; it retains the requested latest
+Transaction Date/Created On ordering. Correcting/removing a mistaken existing
+Disposal row needs a separately reviewed correction workflow; it is not enabled.

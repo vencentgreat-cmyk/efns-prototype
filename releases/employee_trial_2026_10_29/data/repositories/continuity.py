@@ -623,8 +623,8 @@ class ContinuityRepository:
         if event_type in {'MOVE', 'INITIAL_POSITION'} and position_confirmed is not True:
             raise RepositoryError("Confirm the recorded origin/destination and business time from evidence; current location alone is not proof of a past movement.")
         effective = utc_time(effective_at)
-        if effective > dt.datetime.now(dt.timezone.utc).replace(tzinfo=None):
-            raise RepositoryError("An actual movement/end cannot be a future estimate.")
+        if event_type != 'END' and effective > dt.datetime.now(dt.timezone.utc).replace(tzinfo=None):
+            raise RepositoryError("An actual movement/initial position cannot be a future estimate.")
         event_id = stable_id("flock-event", flock_id, request_id)
         with self._continuity_transaction() as tx:
             history = self.get_flock_events(flock_id)
