@@ -8,7 +8,18 @@ from data.constants import UNASSIGNED_LABEL
 from data.repositories.base import BaseRepository
 
 
+SALMONELLA_TESTING_NOTICE = (
+    "Notification of Testing",
+    "This is to notify you of the Salmonella Enteritidis testing at the farm noted below.",
+    "Please note: Per EFNS Board motion eggs from the sampled barns cannot go to the table market from the sample date until a negative Salmonella enteritidis result is received.",
+    "This includes Farm Gate sales.",
+    "Notification of results will be forwarded upon receipt from the lab. Notifications will be provided by EFNS",
+)
+
+
 def build_salmonella_report(repo: BaseRepository, **filters) -> pd.DataFrame:
+    # Accept obsolete caller kwargs without retaining the removed report filter.
+    filters.pop("invoice_number", None)
     tests = repo.get_salmonella_tests(**filters)
     columns = [
         "Account",
@@ -22,8 +33,6 @@ def build_salmonella_report(repo: BaseRepository, **filters) -> pd.DataFrame:
         "Date Received",
         "Date Result Sent",
         "Case/File Number",
-        "Invoice Number",
-        "Invoice Date",
         "Comments",
     ]
     if tests.empty:
@@ -50,8 +59,6 @@ def build_salmonella_report(repo: BaseRepository, **filters) -> pd.DataFrame:
         "DATE_RECEIVED": "Date Received",
         "DATE_RESULT_SENT": "Date Result Sent",
         "CASE_FILE_NUMBER": "Case/File Number",
-        "INVOICE_NUMBER": "Invoice Number",
-        "INVOICE_DATE": "Invoice Date",
         "COMMENTS": "Comments",
     }
     result = result.rename(columns=mapping)
