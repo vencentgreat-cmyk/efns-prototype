@@ -17,9 +17,9 @@ def test_non_today_entry_clears_stale_confirmation_and_saves_activity(chain, tmp
     app.checkbox(key='flock_tx_form_apply_'+fid).check().run()
     app.date_input(key='flock_tx_form_date').set_value(halifax_today()+dt.timedelta(days=offset)).run()
     box = app.checkbox(key='flock_tx_form_apply_'+fid)
-    assert box.disabled and not box.value
+    assert not box.disabled and not box.value
     assert not app.session_state['flock_tx_form_quantity_intent']
-    assert any("Only today's Count/Removal" in x.value for x in app.caption)
+    assert any("Past or future entries can apply" in x.value for x in app.caption)
     app.button(key='flock_tx_record_save').click().run()
     assert not app.exception and not app.error
     assert len(r.get_flock_transactions(fid)) == 1 and r.get_flock(fid)['BIRD_COUNT'] == 10

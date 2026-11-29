@@ -107,7 +107,8 @@ def test_create_save_uses_defaults_without_initial_position_or_delivery(chain,tm
     app.number_input(key='flock_form_birds').set_value(10)
     app.date_input(key='flock_form_hatch').set_value(date(2026,1,1)).run()
     assert not app.checkbox(key='flock_form_initial_confirmed').value
-    assert not app.checkbox(key='flock_form_delivery').value
+    assert app.checkbox(key='flock_form_delivery').value
+    app.checkbox(key='flock_form_delivery').uncheck()
     app.button(key='flock_record_save').click().run()
     assert not app.exception and not app.error
     saved = repo.get_flocks().loc[lambda frame: frame.FLOCK_NUMBER.eq('SYNTHETIC date permit')].iloc[0]

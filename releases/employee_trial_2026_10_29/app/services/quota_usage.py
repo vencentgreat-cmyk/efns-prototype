@@ -6,6 +6,7 @@ from data.producer_identity import text
 from data.quota_position import quota_position, load_rules
 from data.business_time import halifax_today
 from data.quota_types import quota_type_key
+from app.services.quota_display import quota_count_text
 
 # Staff trial: hide this provisional panel; retain contexts and rendering for re-enabling.
 SHOW_QUOTA_USAGE_PANEL = False
@@ -125,13 +126,13 @@ def render_account_usage(repo, account_id, *, quota_type=None):
         with st.container(border=True):
             st.write('Quota type:',row['quota_type'])
             columns=st.columns(4)
-            columns[0].metric('Current usable quota',str(row['applicable_quota']) if row['applicable_quota'] is not None else 'Not established')
+            columns[0].metric('Current usable quota',quota_count_text(row['applicable_quota']) if row['applicable_quota'] is not None else 'Not established')
             columns[1].metric('Recorded Bird Count total',str(row['known_bird_count']) if row['known_bird_count'] is not None else 'Unknown')
             columns[2].metric('Current occupancy',str(row['current_occupancy']) if row['current_occupancy'] is not None else 'Not established')
             columns[3].metric('Usage percentage',str(row['usage_percent'])+'%' if row['usage_percent'] is not None else 'Not established')
             components = row['position']['components']
             if components:
-                st.dataframe(pd.DataFrame([{'Transaction Type': k, 'Recorded component quantity (not a balance)': v}
+                st.dataframe(pd.DataFrame([{'Transaction Type': k, 'Recorded component quantity (not a balance)': quota_count_text(v)}
                                            for k, v in components.items()]), hide_index=True, width='stretch')
             st.caption(f"{row['flock_count']} unique Flocks: {row['known_count']} known / {row['missing_count']} missing Bird Count.")
     st.caption('Calculation basis pending confirmation.')

@@ -10,6 +10,7 @@ import pandas as pd
 
 from app.security import Permission, User, has_permission, require_permission
 from app.services.export import spreadsheet_safe
+from app.services.quota_display import quota_export_frame
 from data.constants import QUOTA_TYPES
 from data.quota_types import quota_type_key, supported_quota_type
 from app.services.report_relationships import report_relationships
@@ -411,14 +412,22 @@ def build_custom_report(
 
 def report_csv(user: User, frame: pd.DataFrame) -> bytes:
     require_permission(user, Permission.EXPORT_REPORT)
-    return spreadsheet_safe(frame).to_csv(index=False).encode("utf-8-sig")
+    return spreadsheet_safe(quota_export_frame(frame)).to_csv(index=False).encode("utf-8-sig")
 
 
 def report_xlsx(user: User, frame: pd.DataFrame, sheet_name="EFNS Report", *, notes=None) -> bytes:
     require_permission(user, Permission.EXPORT_REPORT)
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        spreadsheet_safe(frame).to_excel(writer, index=False, sheet_name=sheet_name[:31])
+        spreadsheet_safe(quota_export_frame(frame)).to_excel(writer, index=False, sheet_name=sheet_name[:31])
+        if frame.attrs.get('unit') == 'Boxes':
+            from app.services.production_reports import AMOUNTS
+            sheet = writer.sheets[sheet_name[:31]]
+            for index, column in enumerate(frame.columns, 1):
+                if column in AMOUNTS:
+                    for cell in list(sheet.columns)[index-1][1:]:
+                        if cell.data_type == 'n': cell.number_format = '0.0'
+
         if notes is not None:
             spreadsheet_safe(notes).to_excel(writer, index=False, sheet_name='Notes')
     return buffer.getvalue()

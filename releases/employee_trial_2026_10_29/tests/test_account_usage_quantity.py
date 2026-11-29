@@ -128,6 +128,9 @@ def test_snowflake_quantity_cas_and_actual_rollback_contract(chain,kind,quantity
         def query(self,sql,params=None):
             self.calls.append(sql)
             if 'SELECT CONVERT_TIMEZONE' in sql:return pd.DataFrame([{'RECORDED_AT':dt.datetime.now()}])
+            if 'MAX(TRANSACTION_DATE)' in sql:
+                from data.flock_quantity import latest_count_date
+                return pd.DataFrame([{'LATEST_COUNT_DATE':latest_count_date(r._flock_transactions,params[0])}])
             if '.FLOCK_TRANSACTION ' in sql:return r._flock_transactions[r._flock_transactions.FLOCK_TRANSACTION_ID==params[0]].copy()
             if '.RECORD_REVISION ' in sql:return pd.DataFrame([v for v in r._continuity_rows['RECORD_REVISION'] if v['REVISION_ID']==params[0]])
             if '.FLOCK ' in sql:
@@ -172,7 +175,14 @@ def test_unknown_count_overdraw_and_historical_activity(chain):
     historical=dict(FLOCK_ID=fid,TRANSACTION_TYPE='Count',QUANTITY=999,TRANSACTION_DATE=dt.date.today()-dt.timedelta(days=1))
     r.upsert_flock_transaction(historical)
     assert r.get_flock(fid)['BIRD_COUNT']==4
-    with pytest.raises(RepositoryError): r.record_current_flock_quantity(historical,'old',r.get_flock(fid)['UPDATED_AT'],'Historical observation',confirmed=True,actor=ACTOR, expected_bird_count=(r.get_flock((historical).get('FLOCK_ID')) or {}).get('BIRD_COUNT'))
+    saved = r.record_current_flock_quantity(historical,'old',r.get_flock(fid)['UPDATED_AT'],'Historical observation',confirmed=True,actor=ACTOR, expected_bird_count=(r.get_flock((historical).get('FLOCK_ID')) or {}).get('BIRD_COUNT'))
+    assert saved and r.get_flock(fid)['BIRD_COUNT']==4
+    future=dict(historical,TRANSACTION_DATE=dt.date.today()+dt.timedelta(days=1),QUANTITY=7)
+    version=r.get_flock(fid)['UPDATED_AT']
+    result=r.record_current_flock_quantity(future,'future',version,'Synthetic future Count',confirmed=True,actor=ACTOR,expected_bird_count=4)
+    assert r.get_flock(fid)['BIRD_COUNT']==7
+    assert r.record_current_flock_quantity(future,'future',version,'Synthetic future Count',confirmed=True,actor=ACTOR,expected_bird_count=4)==result
+
 
 
 def test_current_count_not_deducted_again_by_disposed_attribute(chain):

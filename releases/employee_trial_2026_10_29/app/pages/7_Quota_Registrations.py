@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.services.quota_display import quota_display_frame
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
@@ -167,7 +168,7 @@ else:
             if transactions.empty:
                 st.info("No Quota Transactions are connected to this registration.")
             else:
-                related_records_table("Quota Transactions", transactions, id_column="QUOTA_TRANSACTION_ID", label_column="TRANSACTION_TYPE", page_slug="Quota_Transactions", key="quota_related_transactions")
+                related_records_table("Quota Transactions", quota_display_frame(transactions), id_column="QUOTA_TRANSACTION_ID", label_column="TRANSACTION_TYPE", page_slug="Quota_Transactions", key="quota_related_transactions")
             from app.services.quota_lease_display import incoming_lease_activity, lease_activity, render_lease_activity
             from data.quota_leases import is_lease
             today = halifax_today()

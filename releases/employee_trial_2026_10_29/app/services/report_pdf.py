@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from app.services.printable_form_text import FORM_BLUE
+from app.services.quota_display import quota_export_frame
 from app.services.production_pdf import (uses_production_layout, production_pdf_rows,
     production_table_layout, production_pdf_notes, PRODUCTION_CAPTION, PRODUCTION_REPORT_IDS)
 from app.services.production_reports import production_table_frame
@@ -100,7 +101,7 @@ def csv_display_rows(frame):
     if not len(frame.columns):
         return []
     return [[display_text(cell) for cell in row]
-            for row in csv.reader(StringIO(frame.to_csv(index=False))) ]
+            for row in csv.reader(StringIO(quota_export_frame(frame).to_csv(index=False))) ]
 
 
 def group_quantity(value):
@@ -128,7 +129,11 @@ def pdf_display_rows(frame,report_id=None):
     positions=[index for index,column in enumerate(rows[0]) if column in allowed]
     for row in rows[1:]:
         for index in positions:
-            row[index]=group_quantity(row[index])
+            value = row[index]
+            if frame.attrs.get('unit') == 'Boxes' and report_id in PRODUCTION_REPORT_IDS and QUANTITY.fullmatch(value):
+                row[index] = format(Decimal(value.replace(',', '')), ',f')
+            else:
+                row[index]=group_quantity(value)
     return rows
 
 
