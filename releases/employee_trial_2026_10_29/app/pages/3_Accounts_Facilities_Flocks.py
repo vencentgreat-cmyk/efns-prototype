@@ -144,7 +144,7 @@ if view.name == "list":
         )
 
 else:
-    current = repo.get_account(view.record_id) if view.record_id else None
+    current = repo.get_account(view.record_id, include_archived=True) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None:
         st.session_state["account_list_warning"] = "The selected Account no longer exists. The list has been refreshed."
         st.session_state.pop("account_selected_id", None)
@@ -170,6 +170,8 @@ else:
 
 
     if not is_form:
+        from app.services.archive_visibility import render_archive_control
+        render_archive_control(repo,'ACCOUNT',current,key='account_archive')
         audit_left, audit_right = st.columns(2)
         audit_left.caption(f"Created On: {format_timestamp(current.get('CREATED_AT'))}")
         audit_right.caption(f"Modified On: {format_timestamp(current.get('UPDATED_AT'))}")

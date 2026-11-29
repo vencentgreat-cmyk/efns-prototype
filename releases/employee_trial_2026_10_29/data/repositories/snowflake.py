@@ -6,6 +6,8 @@ from data.quota_types import quota_type_filter
 from data.producer_identity import text as optional_reference
 from data.business_time import advance_version_sql
 
+from data.archive_scope import archive_checked_import
+
 import json
 import io
 import os
@@ -1319,6 +1321,8 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
                         entity,
                         contract["entities"][entity],
                     )
+                    from data.archive_scope import reject_archived_import
+                    reject_archived_import(self,records)
                     if entity == "PRODUCTION_RECORD":
                         existing_batch = tx.query(f"SELECT IMPORT_ID FROM {self._table('IMPORT_BATCH', self.schema_raw)} WHERE IMPORT_ID = %s", (batch_id,))
                         if existing_batch.empty:
@@ -1451,6 +1455,8 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
             }
         counts: dict[str, int] = {}
         with self._continuity_transaction() as tx:
+            from data.archive_scope import reject_archived_import
+            reject_archived_import(self,preview.core_rows)
             sources = tx.query(source_sql, (batch_id,))
             validate_correction_sources(batch_id, preview.rows, sources)
             if existing_batch is None:
@@ -1544,9 +1550,11 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
                 production_id = str(uuid.uuid4())
             params.append((production_id, import_id, *bound_values))
         return executor.executemany(sql, params) if params else 0
+    @archive_checked_import
     def insert_production_records(self, records, import_id):
-        with self._executor().transaction() as tx: return self._insert_production(tx, records, import_id)
+        with self._continuity_transaction() as tx: return self._insert_production(tx, records, import_id)
 
+    @archive_checked_import
     def import_production_bundle(self, batch, raw_rows, records, allow_duplicate=False):
         import_id, file_hash = batch.get("IMPORT_ID") or str(uuid.uuid4()), batch.get("FILE_HASH")
         with self._continuity_transaction() as tx:
@@ -1561,6 +1569,7 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
                 raise RepositoryError("Snowflake did not finalize the Import Batch record.")
         return import_id, count
 
+    @archive_checked_import
     def import_flock_quota_batch(self, batch, quota_records, flock_records):
         """Recheck and commit one mixed Flock and Quota batch transactionally."""
         import_id = batch.get("IMPORT_ID") or str(uuid.uuid4())
@@ -1693,6 +1702,7 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
             "status": "Committed",
         }
 
+    @archive_checked_import
     def import_operational_flock_quota_batch(self, batch, records_by_entity, raw_rows):
         """Recheck parents and commit accepted daily rows in one transaction."""
         import_id = batch.get("IMPORT_ID") or str(uuid.uuid4())

@@ -54,8 +54,8 @@ def label_for_id(mapping, value):
 
 
 def get_facility(record_id):
-    match = facilities[facilities["FACILITY_ID"] == record_id]
-    return match.iloc[0].to_dict() if not match.empty else None
+    return repo.get_facility(record_id, include_archived=True)
+
 
 
 if view.name == "list":
@@ -101,6 +101,8 @@ else:
     if action == "edit": start_new_form("facility_form_"); open_view("edit", view.record_id)
     if action == "delete" and view.record_id: st.session_state['facility_form___delete_pending']=view.record_id
     if not is_form:
+        from app.services.archive_visibility import render_archive_control
+        render_archive_control(repo,'FACILITY',current,key='facility_archive')
         st.caption(f"Created On: {format_timestamp(current.get('CREATED_AT'))} · Updated On: {format_timestamp(current.get('UPDATED_AT'))}")
         summary, related = st.tabs(["Summary", "Related Records"])
         with summary:
@@ -122,7 +124,7 @@ else:
                     right.markdown(f"**{label}**  \n{facility_detail_value(field, current.get(field), timestamp_formatter=format_timestamp)}")
             render_source_description(st,repo,view.record_id)
         with related:
-            if st.button("New Facility Detail", icon=":material/add:", type="primary"):
+            if st.button("New Facility Detail", icon=":material/add:", type="primary", disabled=repo.get_facility(view.record_id) is None):
                 open_module("Facility_Details", "new", facility_id=view.record_id)
             for heading, frame, key, label, slug in (
                 ("Facility Details", repo.get_facility_details(view.record_id), "FACILITY_DETAIL_ID", "DETAIL_NAME", "Facility_Details"),

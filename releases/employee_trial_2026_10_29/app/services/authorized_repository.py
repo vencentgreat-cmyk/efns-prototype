@@ -6,6 +6,8 @@ from functools import wraps
 import datetime as dt
 import uuid
 
+import pandas as pd
+
 from app.security import AuthStore, Permission, User, Role, require_permission
 from data.repositories.base import RepositoryError
 
@@ -66,6 +68,7 @@ class AuthorizedRepository:
             repository._history_auth_store = auth_store
         self.actor = actor
         self.repository_name = type(repository).__name__.replace("Repository", "")
+        self._archive_read_cache = None
         self.last_audit_warning = None
         self.audit_alerts = getattr(repository,'_secondary_audit_alerts',[])
         repository._secondary_audit_alerts=self.audit_alerts
@@ -161,6 +164,7 @@ class AuthorizedRepository:
             def continuity_call(*args, **kwargs):
                 self._require(Permission.CREATE_DATA if name in {"create_manual_production", "create_flock_with_initial_position"} else Permission.UPDATE_DATA)
                 kwargs["actor"] = {'user_id':self.actor.user_id,'email':self.actor.email} if name in {'revise_record','create_manual_production'} else self.actor.user_id
+                self._archive_read_cache = None
                 result = attribute(*args, **kwargs)
                 if name in {'revise_record','create_manual_production'}:return result
                 entity_id = args[0] if name == "match_production_producer" else result
@@ -181,22 +185,68 @@ class AuthorizedRepository:
         if name == "check_connection":
             return self._authorized_call(attribute, Permission.VIEW_DIAGNOSTICS)
         if name.startswith(("get_", "find_")):
-            return self._authorized_call(attribute, Permission.VIEW_DATA)
+            return self._authorized_call(attribute, Permission.VIEW_DATA, method_name=name)
         return attribute
 
-    def _authorized_call(self, method, permission: Permission):
+    def _authorized_call(self, method, permission: Permission, method_name=None):
         @wraps(method)
         def call(*args, **kwargs):
             self._require(permission)
-            return method(*args, **kwargs)
+            include_archived = kwargs.pop('include_archived', False)
+            statuses = kwargs.get('statuses')
+            if statuses and 'Archived' in statuses:
+                include_archived = True  # Inactive saved views explicitly include archived records.
+            value = method(*args, **kwargs)
+            if include_archived or not method_name or any(part in method_name for part in
+                    ('revision','history','audit','migration','source','raw','import','backup','event')):
+                return value
+            scope = self._current_archive_scope()
+            if method_name == 'get_dashboard_metrics' and scope.any:
+                value = dict(value)
+                for key, frame in (('active_account_count',scope.account_rows),
+                        ('active_facility_count',scope.facility_rows),('active_flock_count',scope.flock_rows)):
+                    visible = scope.visible(frame)
+                    value[key] = int(visible.get('STATUS',pd.Series(dtype=object)).eq('Active').sum())
+                value['active_quota_count'] = len(scope.visible(self.repository.get_quota_registrations(active_only=True)))
+                quotas = scope.visible(self.repository.get_quota_transactions())
+                from data.business_time import halifax_today
+                cutoff = halifax_today() - dt.timedelta(days=30)
+                value['recent_quota_transaction_count'] = int(pd.to_datetime(quotas.get('EFFECTIVE_DATE',pd.Series(dtype=object)),errors='coerce').dt.date.ge(cutoff).sum())
+                tests = scope.visible(self.repository.get_salmonella_tests())
+                value['pending_salmonella_count'] = int(tests.get('TEST_RESULT',pd.Series(dtype=object)).eq('Pending').sum())
+                value['attention_salmonella_count'] = int(tests.get('TEST_RESULT',pd.Series(dtype=object)).isin(['Positive','Inconclusive']).sum())
+                if scope.accounts: value['production_record_count'] = len(scope.visible(self.repository.get_production_records()))
+            if method_name == 'get_production_summary_metrics' and scope.any:
+                value = dict(value)
+                value['account_count'],value['flock_count'] = len(scope.visible(scope.account_rows)),len(scope.visible(scope.flock_rows))
+                if scope.accounts:
+                    production = scope.visible(self.repository.get_production_records())
+                    value['production_record_count'] = len(production)
+                    for key, column in (('total_received','TOTAL_RECEIVED'),('total_accepted','TOTAL_ACCEPTED'),('total_rejected','REJECTED'),('total_loss','LOSS')):
+                        total = pd.to_numeric(production.get(column,pd.Series(dtype=object)),errors='coerce').sum(min_count=1)
+                        value[key] = None if pd.isna(total) else float(total)
+            scope.prepare_related(self.repository,value)
+            return scope.visible(value)
 
         return call
+
+    def _current_archive_scope(self):
+        from data.archive_scope import archive_scope
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+        context = get_script_run_ctx(suppress_warning=True)
+        cached = self._archive_read_cache
+        if context is not None and cached is not None and cached[0] is context:
+            return cached[1]
+        scope = archive_scope(self.repository)
+        self._archive_read_cache = (context,scope) if context is not None else None
+        return scope
 
     def _authorized_upsert(self, name, method):
         entity_type, id_field = UPSERT_METHODS[name]
 
         @wraps(method)
         def call(record, *args, **kwargs):
+            self._archive_read_cache = None
             action = "UPDATE" if record.get(id_field) else "CREATE"
             permission = Permission.UPDATE_DATA if action == "UPDATE" else Permission.CREATE_DATA
             from data.quota_leases import is_lease
@@ -258,6 +308,7 @@ class AuthorizedRepository:
             self._require(Permission.IMPORT_DATA)
             if name in {"archive_source_file", "record_source_parse", "stage_production_upload", "commit_staged_production", "commit_staged_operational"}:
                 kwargs["actor"] = self.actor.user_id
+            self._archive_read_cache = None
             result = method(*args, **kwargs)
             if name in {"import_flock_quota_batch", "import_operational_flock_quota_batch", "commit_staged_operational"} and isinstance(result, dict):
                 entity_id = result.get("import_id")

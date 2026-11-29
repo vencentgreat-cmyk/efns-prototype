@@ -15,7 +15,9 @@ user = require_page_permission(Permission.IMPORT_DATA)
 apply_theme()
 if "repo" not in st.session_state:
     st.session_state.repo = get_repository()
-repo = st.session_state.repo
+from app.services.archive_visibility import ArchiveReadView
+repo = ArchiveReadView(st.session_state.repo)
+st.caption('Imports cannot target archived Accounts, Facilities or Flocks. Restore the parent before importing.')
 mapping = load_mapping()
 
 page_header(

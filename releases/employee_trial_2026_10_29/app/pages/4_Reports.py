@@ -54,6 +54,8 @@ apply_theme()
 if "repo" not in st.session_state:
     st.session_state.repo = get_repository()
 repo = st.session_state.repo
+from app.services.archive_visibility import refresh_report_archive_scope
+refresh_report_archive_scope(repo,st.session_state)
 
 page_header("Report Center", "Run operational reports or choose fields for a custom report.", "REPORTING")
 section = st.radio("Report Center section", ["Report Library", "Customize Report", "Saved Reports"], horizontal=True, key="report_center_section")
@@ -132,6 +134,15 @@ if section == "Report Library":
     open_id = st.session_state.get("report_center_open_report")
     if open_id:
         definition = report_definition(open_id)
+        from app.services.archive_visibility import ArchiveReadView, HISTORICAL_ARCHIVE_HANDLERS, clear_report_results, annotate_archive_result
+        include_archived = False
+        if definition.handler in HISTORICAL_ARCHIVE_HANDLERS:
+            include_archived = st.checkbox('Include archived',value=False,key='report_include_archived_'+definition.report_id)
+            st.caption('Archive visibility uses current status, not the historical as-of date. Include archived restores parent-hidden source records; existing report status/date rules still apply.')
+            mode_key = '_archive_report_mode_'+definition.report_id
+            if mode_key in st.session_state and st.session_state[mode_key] != include_archived: clear_report_results(st.session_state)
+            st.session_state[mode_key] = include_archived
+            if include_archived: repo = ArchiveReadView(repo)
         st.divider(); section_intro(definition.name, definition.description)
         if st.button("Close report", icon=":material/arrow_back:", key="close_library_report"):
             st.session_state.pop("report_center_open_report", None); st.rerun()
@@ -184,7 +195,7 @@ if section == "Report Library":
                         result,metadata = build_production_report(source_records,source_accounts,*bounds,types,layout=layout,account_ids=selected_accounts,grader_key=grader_key)
                         result = production_report_view(result,unit,weekly_totals_only=weekly_only)
                         metadata = production_view_metadata(metadata,unit,weekly_totals_only=weekly_only)
-                    st.session_state[prefix+'_result'] = result
+                    st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                     st.session_state[prefix+'_metadata'] = metadata
                 except ValueError as exc:
                     show_data_error(exc)
@@ -251,7 +262,7 @@ if section == "Report Library":
                         result, metadata = build_quota_history_report(*args, as_of, selected_type, account_id, rules=load_rules())
                     else:
                         result, metadata = build_quota_leases_report(*args, as_of, selected_type, by_end_date=prefix == 'quota_leases_by_end_date')
-                    st.session_state[prefix+'_result'] = result
+                    st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                     st.session_state[prefix+'_metadata'] = metadata
                     st.session_state[prefix+'_applied_account'] = account_label
                 except ValueError as exc:
@@ -300,7 +311,7 @@ if section == "Report Library":
                 try:
                     builder = build_quota_summary if prefix == 'quota_summary' else build_quota_summary_details
                     result, metrics = builder(repo, user=user, as_of_date=as_of, quota_type=quota_type, account_id=account_options[account_label], status=None if status == "All" else status)
-                    st.session_state[prefix+'_result'] = result
+                    st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                     st.session_state[prefix+'_metrics'] = metrics
                     st.session_state[prefix+'_execution'] = dt.datetime.now(dt.timezone.utc)
                     st.session_state[prefix+'_parameters'] = {
@@ -366,7 +377,7 @@ if section == "Report Library":
                                     repo.get_facilities(), calendar, first, last, mortality, quota_type, grouped,
                                     registrations=registrations, quota_transactions=quota_transactions,
                                     inactive_transaction_ids=inactive_ids, rules=load_rules())
-                            st.session_state['flock_summary_result'] = result
+                            st.session_state['flock_summary_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                             st.session_state['flock_summary_parameters'] = [f'Production Week: {first} to {last}', f'Quota Type: {quota_type} · Mortality: {mortality}% per month', WEEKLY_INVENTORY_CAPTION]
                             audit('RUN_REPORT', definition.report_id, {'row_count':len(result)})
                         except ValueError as exc:
@@ -393,7 +404,7 @@ if section == "Report Library":
                     quotas, reasons = load_flock_report_quotas(source_accounts, as_of)
                     result, summary = build_producers_over_quota_report(source_flocks, repo.get_flock_transactions(),
                         source_accounts, repo.get_facilities(), quotas, as_of, mortality, selected_type)
-                    st.session_state[handler+'_result'] = result
+                    st.session_state[handler+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                     st.session_state[handler+'_summary'] = summary
                     st.session_state[handler+'_reasons'] = reasons
                 except ValueError as exc:
@@ -491,7 +502,7 @@ if section == "Report Library":
                     else:
                         result = build_flock_disposals_report(source_flocks, source_accounts, quotas, start, as_of, selected_type, transactions=repo.get_flock_transactions(transaction_type='Delivery'))
                         reasons = [*reasons, *result.attrs.get('notes', [])]
-                    st.session_state[handler+'_result'] = result
+                    st.session_state[handler+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                     st.session_state[handler+'_summary'] = summary
                     st.session_state[handler+'_reasons'] = reasons
                     applied = f'As of/end date: {as_of} · Quota Type: {selected_type}'
@@ -595,7 +606,7 @@ if section == "Report Library":
                 st.session_state.pop(prefix+'_result', None)
                 try:
                     result = build_flock_current_report(source_flocks, repo.get_flock_transactions(), repo.get_accounts(), report_date, mortality, selected_type)
-                    st.session_state[prefix+'_result'] = result
+                    st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                     st.session_state[prefix+'_parameters'] = f'Report date: {report_date} · Mortality: {mortality}% per month · Quota Type: {selected_type}' + (f' · Account: {account_labels[selected_account]}' if selected_account is not None else '')
                 except ValueError as exc:
                     show_data_error(exc)

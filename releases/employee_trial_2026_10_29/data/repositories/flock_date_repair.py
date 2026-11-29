@@ -382,6 +382,8 @@ class FlockDateRepairRepository:
                         raise ConcurrencyError('Source, contract, scope, history or current values changed; preview again.')
                     ready=[r for r in fresh['rows'] if r['status']=='READY']
                     if not ready: raise RepositoryError('No eligible date corrections.')
+                    from data.archive_scope import reject_archived_import
+                    reject_archived_import(self,ready)
                     total = len(ready)
                     mapping_hash = fresh['mapping_hash']
                     written=[]
@@ -466,6 +468,8 @@ class FlockDateRepairRepository:
                 return dict(operation_id=reverse_id,changed=0,already_committed=True)
             fresh=self._date_reversal_preview(operation_id,basis,tx)
             if fresh['review_token']!=review_token: raise ConcurrencyError('Reversal preview changed; nothing committed.')
+            from data.archive_scope import reject_archived_import
+            reject_archived_import(self,fresh['rows'])
             written=[]
             for row in fresh['rows']:
                 after=self._date_update(tx,row['after'],row['before'])

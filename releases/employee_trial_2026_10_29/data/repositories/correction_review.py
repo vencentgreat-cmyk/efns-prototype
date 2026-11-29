@@ -200,6 +200,8 @@ class CorrectionReviewRepository:
             if preview.review_token!=review_token:
                 raise ConcurrencyError('Decisions or validation changed after preview. Revalidate and review before committing.')
             if not preview.core_rows: raise RepositoryError('There are no validated eligible corrections.')
+            from data.archive_scope import reject_archived_import
+            reject_archived_import(self,preview.core_rows)
             validate_correction_sources(batch_id,preview.rows,raw)
             now=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
             counts={}

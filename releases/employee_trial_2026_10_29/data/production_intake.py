@@ -18,6 +18,8 @@ def prepare_workbook(raw, file_id, accounts):
     errors, warnings = validate_eims_records(raw)
     records = normalize_eims_records(raw)
     raw_rows = build_raw_rows(raw, "VALID", errors + warnings)
+    from data.archive_scope import archive_scope_from_frames
+    scope = archive_scope_from_frames(accounts, pd.DataFrame(), pd.DataFrame())
     accepted = []
     for record, source in zip(records.to_dict("records"), raw_rows):
         ordinal = int(record["SOURCE_ROW_NUMBER"])
@@ -28,6 +30,10 @@ def prepare_workbook(raw, file_id, accounts):
         decision = resolve_producer(record, accounts)
         record.update(PRODUCER_ACCOUNT_ID=decision["account_id"], MATCH_STATUS=decision["status"],
                       MATCH_METHOD=decision["method"], MATCH_BASIS=decision["basis"])
+        if scope.any and scope.hidden(pd.DataFrame([record])).iloc[0]:
+            error = f'Excel row {ordinal}: producer Account is archived (or has an archived parent). Restore it before importing.'
+            errors.append(error)
+            source['VALIDATION_MESSAGES'] = [error]
         source["MATCH_STATUS"] = decision["status"]
         source['REVIEWED_PRODUCER_ACCOUNT_ID']=decision['account_id']
         row_errors = [error for error in errors if error.startswith(f"Excel row {ordinal}:") or error.startswith("Missing required columns:")]
