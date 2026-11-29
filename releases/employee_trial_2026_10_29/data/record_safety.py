@@ -84,6 +84,8 @@ def validate_edit(repo,entity,before,changes):
     from data.repositories.snowflake import MODEL,DATE_FIELDS,normalize_numeric_bind
     updated=dict(before,**changes)
     if not set(changes)<=set(MODEL[entity][1].split()):raise RepositoryError('Unknown or immutable attribute.')
+    if entity == 'FLOCK_TRANSACTION' and changes.get('TRANSACTION_TYPE') == 'Disposal':
+        raise RepositoryError('Create a new Disposal on Flock Transactions; an existing activity cannot be converted to Disposal.')
     required={
       'ACCOUNT':('ORGANIZATION_NAME',),'FARM_LOCATION':('LOCATION_NAME','ACCOUNT_ID'),
       'FACILITY':('FACILITY_NAME','ACCOUNT_ID'),'FACILITY_DETAIL':('DETAIL_NAME','FACILITY_ID'),

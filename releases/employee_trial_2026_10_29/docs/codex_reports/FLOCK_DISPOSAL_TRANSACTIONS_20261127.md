@@ -90,3 +90,25 @@ A later-dated Disposal supersedes a scheduled END. An earlier backdated entry
 does not move the maximum Disposal date earlier; it retains the requested latest
 Transaction Date/Created On ordering. Correcting/removing a mistaken existing
 Disposal row needs a separately reviewed correction workflow; it is not enabled.
+
+## Commit 3: changing values leave the Flock edit form
+
+Existing Flocks show Bird Count, Birds Disposed, Disposal Date, Disposal Plant and
+Disposal Method as read-only text, with the requested Flock Transactions caption.
+The edit payload excludes all five fields, and obsolete form capture mappings are
+pruned so a pre-deployment browser session cannot re-inject an old widget value.
+Create keeps its initial Bird Count input and has no actual disposal inputs.
+Estimated Disposal Date remains editable; it is a separate planning field.
+
+The old save_flock_edit path is removed. The same disposal-entry module remains
+in use for transaction request receipts and unconfirmed-save reporting. Facility
+movement guards, Status, other editable fields, correction reasons, revision and
+audit paths, initial-position and initial-Delivery logic are retained. Historical
+import/controlled repair workflows are not converted into manual transactions.
+
+Rejected import originals and RAW review retention remain unchanged; the Disposal
+block prevents CORE business writes, including valid siblings in a mixed upload.
+
+An ordinary Count/Delivery/Removal/Sale cannot be retagged as Disposal: that would
+bypass metadata and END synchronization. Its edit dropdown excludes Disposal and
+the service rejects conversion; other supported type corrections are unchanged.

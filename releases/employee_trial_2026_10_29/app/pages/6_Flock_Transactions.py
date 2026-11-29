@@ -115,11 +115,12 @@ else:
             st.session_state.setdefault(expected_key, current.get("UPDATED_AT"))
         with st.container(border=True):
             flock_label = st.selectbox("Flock *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="flock_tx_form_flock")
-            transaction_type = st.selectbox("Transaction Type *", stored_options(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(list(FLOCK_TRANSACTION_TYPES), current.get("TRANSACTION_TYPE"))), key="flock_tx_form_type")
+            transaction_types = tuple(kind for kind in FLOCK_TRANSACTION_TYPES if kind != 'Disposal') if view.record_id else FLOCK_TRANSACTION_TYPES
+            transaction_type = st.selectbox("Transaction Type *", stored_options(transaction_types,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(transaction_types,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(list(transaction_types), current.get("TRANSACTION_TYPE"))), key="flock_tx_form_type")
             quantity_minimum=0 if transaction_type == 'Count' else 1
             stored_quantity=current.get('QUANTITY')
             quantity_default=1 if stored_quantity is None or pd.isna(stored_quantity) else int(stored_quantity)
-            quantity = st.text_input("Quantity *",value=stored_text(stored_quantity),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=1, key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale and unconfirmed activity require a positive whole number.')
+            quantity = st.text_input("Quantity *",value=stored_text(stored_quantity),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=1, key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale, Disposal and unconfirmed activity require a positive whole number.')
             transaction_date = st.date_input("Transaction Date *", value=(optional_form_date(current.get("TRANSACTION_DATE")) if view.record_id else halifax_today()), key="flock_tx_form_date", on_change=reset_quantity_confirmation)
             disposal_plant = disposal_method = None
             if not view.record_id and transaction_type == 'Disposal':
