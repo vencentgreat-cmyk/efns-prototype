@@ -60,15 +60,13 @@ def audit_actor_email(repo, tx, actor):
     return email
 
 
-def history_audit(repo,tx,entity,record_id,request,actor,reason,kind,before,after,*,report_change_confirmation=None,disposal_metadata=None):
+def history_audit(repo,tx,entity,record_id,request,actor,reason,kind,before,after,*,report_change_confirmation=None):
     from data.repositories.continuity import stable_id
     audit=dict(AUDIT_ID=stable_id('record-audit',entity,record_id,request,kind),
         ACTOR_USER_ID=actor_id(actor),ACTOR_EMAIL=audit_actor_email(repo,tx,actor),
         ACTION=kind if kind in ('CREATE','DELETE') else 'UPDATE',ENTITY_TYPE=entity,ENTITY_ID=record_id,
         DETAILS={'reason':reason,'request_id':request,'history_kind':kind},
         OCCURRED_AT=dt.datetime.now(dt.timezone.utc))
-    if disposal_metadata is not None:
-        audit['DETAILS']['disposal'] = copy.deepcopy(disposal_metadata)
     if report_change_confirmation is not None:
         audit['DETAILS']['report_change_confirmation']=report_change_confirmation
     if repo._is_memory:repo._review_insert(tx,'AUDIT_EVENT',audit)
@@ -84,8 +82,6 @@ def validate_edit(repo,entity,before,changes):
     from data.repositories.snowflake import MODEL,DATE_FIELDS,normalize_numeric_bind
     updated=dict(before,**changes)
     if not set(changes)<=set(MODEL[entity][1].split()):raise RepositoryError('Unknown or immutable attribute.')
-    if entity == 'FLOCK_TRANSACTION' and changes.get('TRANSACTION_TYPE') == 'Disposal':
-        raise RepositoryError('Create a new Disposal on Flock Transactions; an existing activity cannot be converted to Disposal.')
     required={
       'ACCOUNT':('ORGANIZATION_NAME',),'FARM_LOCATION':('LOCATION_NAME','ACCOUNT_ID'),
       'FACILITY':('FACILITY_NAME','ACCOUNT_ID'),'FACILITY_DETAIL':('DETAIL_NAME','FACILITY_ID'),
@@ -159,7 +155,7 @@ def validate_edit(repo,entity,before,changes):
             if pd.Timestamp(updated[end])<pd.Timestamp(updated[start]):raise RepositoryError(f'{end} cannot be earlier than {start}.')
     return changes
 
-def create_once(repo,entity,record,request_id,actor,*,disposal_metadata=None):
+def create_once(repo,entity,record,request_id,actor):
     from data.repositories.snowflake import MODEL
     if entity not in ENTITIES or not request_id or not actor_id(actor):raise RepositoryError('Record type, recorder and request identity are required.')
     key=MODEL[entity][0]
@@ -167,7 +163,7 @@ def create_once(repo,entity,record,request_id,actor,*,disposal_metadata=None):
     values={k:v for k,v in record.items() if k!=key}
     if not set(values)<=set(MODEL[entity][1].split()):raise RepositoryError('Unknown or immutable creation field.')
     target=stable_id('record-create',entity,request_id);revision=stable_id('record-create-revision',entity,request_id)
-    fingerprint=evidence_json(dict(record=values,actor=actor_id(actor),**({'disposal':disposal_metadata} if disposal_metadata is not None else {})))
+    fingerprint=evidence_json(dict(record=values,actor=actor_id(actor)))
     with repo._continuity_transaction() as tx:
         saved=repo._history_rows('RECORD_REVISION','REVISION_ID',revision,tx)
         if not saved.empty:
@@ -185,8 +181,8 @@ def create_once(repo,entity,record,request_id,actor,*,disposal_metadata=None):
         getattr(repo,ENTITIES[entity][1])(dict(values,**{key:target}))
         after=read_record(repo,entity,target,tx)
         if not after:raise RepositoryError('Created record could not be verified.')
-        repo._append_history(tx,'RECORD_REVISION',dict(REVISION_ID=revision,ENTITY_TYPE=entity,ENTITY_ID=target,CHANGE_KIND='CREATE',BUSINESS_AT=None,RECORDED_AT=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None),RECORDED_BY=actor_id(actor),REASON='Explicit new record',BEFORE_DATA=None,AFTER_DATA={**after,'_CREATE_REQUEST':fingerprint,**({'_DISPOSAL':copy.deepcopy(disposal_metadata)} if disposal_metadata is not None else {})}))
-        history_audit(repo,tx,entity,target,request_id,actor,'Explicit new record','CREATE',None,after,disposal_metadata=disposal_metadata)
+        repo._append_history(tx,'RECORD_REVISION',dict(REVISION_ID=revision,ENTITY_TYPE=entity,ENTITY_ID=target,CHANGE_KIND='CREATE',BUSINESS_AT=None,RECORDED_AT=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None),RECORDED_BY=actor_id(actor),REASON='Explicit new record',BEFORE_DATA=None,AFTER_DATA={**after,'_CREATE_REQUEST':fingerprint}))
+        history_audit(repo,tx,entity,target,request_id,actor,'Explicit new record','CREATE',None,after)
     return target
 
 def delete_with_history(repo,entity,record_id,method,actor,request_id,reason):

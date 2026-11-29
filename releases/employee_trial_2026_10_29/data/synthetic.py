@@ -62,7 +62,6 @@ _FACILITY_TYPES = ["Pullet", "Layer", "Other"]
 _EGG_COLOURS = ["White", "Brown", "Mostly White", "Mostly Brown"]
 _DISPOSAL_METHODS = ["Cull", "Render", "Sold Live", "Compost", "Natural"]
 _SIZE_BANDS = ["Jumbo", "Extra Large", "Large", "Medium", "Small", "PeeWee"]
-# Disposal is an explicit staff lifecycle workflow, not synthetic activity.
 _TRANSACTION_TYPES = ["Count", "Delivery", "Removal", "Sale"]
 
 

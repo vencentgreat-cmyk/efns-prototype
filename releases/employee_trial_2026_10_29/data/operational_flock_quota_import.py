@@ -467,11 +467,9 @@ def _validate_row(
             values["FLOCK_ID"] = flock["FLOCK_ID"]
             merged["FLOCK_ID"] = flock["FLOCK_ID"]
         from types import SimpleNamespace
-        from data.validation import validate_flock_transaction, DISPOSAL_IMPORT_ERROR
+        from data.validation import validate_flock_transaction
         from data.business_time import same_value
-        if merged.get('TRANSACTION_TYPE') == 'Disposal':
-            errors.append(DISPOSAL_IMPORT_ERROR)
-        elif action=='CREATE' or any(not same_value(merged.get(k),(existing or {}).get(k)) for k in ('FLOCK_ID','TRANSACTION_TYPE','QUANTITY','TRANSACTION_DATE')):
+        if action=='CREATE' or any(not same_value(merged.get(k),(existing or {}).get(k)) for k in ('FLOCK_ID','TRANSACTION_TYPE','QUANTITY','TRANSACTION_DATE')):
             errors.extend(validate_flock_transaction(SimpleNamespace(get_flock=lambda _id:flock),merged))
     elif entity == "QUOTA_TRANSACTION":
         quota = _resolve_reference(quotas, _LOOKUPS["QUOTA_REGISTRATION"], merged.get("QUOTA_ID"), "Quota Registration", errors, True)
@@ -592,12 +590,4 @@ def analyze_operational_files(
         row.source_file_hash = digest
         rows.append(row)
     rows += invalid_rows
-    from data.validation import DISPOSAL_IMPORT_ERROR
-    if any(DISPOSAL_IMPORT_ERROR in row.messages for row in rows):
-        # A Disposal cannot be silently omitted while the rest of this upload commits.
-        for row in rows:
-            if row.status == 'Ready':
-                row.status = 'Rejected'
-                row.messages.append(DISPOSAL_IMPORT_ERROR)
-                row.write_record = None
     return OperationalReport(files, rows, package_hash)
