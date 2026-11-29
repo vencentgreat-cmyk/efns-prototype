@@ -80,3 +80,65 @@ def test_partial_known_total_retains_stock_value_and_discloses_excluded_unknown(
     result=build_flock_summary_report(f,t,a,b,synthetic_efc_calendar(2026),202601,202601,mortality='0')
     assert result['Total Inventory'].tolist()==[10]
     assert sum('unavailable' in note for note in result.attrs['notes'])==1
+
+def test_prepared_weekly_inventory_and_confirmed_quota_match_status_at_two_dates(monkeypatch):
+    from app.services.flock_age_report import build_flock_age_quotas
+    from data.quota_position import load_rules
+    import app.services.flock_reports as status_module
+    f,t,a,b=sources()
+    registrations=pd.DataFrame([dict(QUOTA_ID='q'+identity,ACCOUNT_ID=identity,
+        QUOTA_TYPE='Egg Production',STATUS='Active') for identity in ('a','b','test')])
+    quota_tx=pd.DataFrame([dict(QUOTA_TRANSACTION_ID='base'+identity,QUOTA_ID='q'+identity,
+        OWNER_ACCOUNT_ID=identity,TRANSACTION_TYPE='Base',EFFECTIVE_DATE='2025-01-01',
+        CREATED_AT='2025-01-01',QUOTA_COUNT=200) for identity in ('a','b','test')]+[
+        dict(QUOTA_TRANSACTION_ID='change',QUOTA_ID='qa',OWNER_ACCOUNT_ID='a',
+             TRANSACTION_TYPE='Adjustment',EFFECTIVE_DATE='2026-01-05',QUOTA_COUNT=10),
+        dict(QUOTA_TRANSACTION_ID='inactive',QUOTA_ID='qa',OWNER_ACCOUNT_ID='a',
+             TRANSACTION_TYPE='Adjustment',EFFECTIVE_DATE='2026-01-05',QUOTA_COUNT=900)])
+    # Exercise source ties, Count-over-Delivery, upcoming fallback, unknown
+    # inventory, disposal precedence, Special Permit and explicit test exclusion.
+    extra=[];activity=[]
+    for identity,updates in [('upcoming',dict(PLACEMENT_DATE='2026-03-01')),
+            ('unknown',{}),('disposed',dict(DISPOSAL_DATE='2026-01-05',EST_DISPOSAL='2027-01-01')),
+            ('special',dict(FLOCK_QUOTA_TYPE='Special Permit')),
+            ('test',dict(ACCOUNT_ID='test'))]:
+        extra.append(dict(f.iloc[0],FLOCK_ID=identity,PERMIT_NUMBER=identity,FLOCK_NUMBER=identity,**updates))
+        if identity not in {'upcoming','unknown'}:
+            activity.append(dict(t.iloc[0],FLOCK_ID=identity,FLOCK_TRANSACTION_ID=identity))
+    f=pd.concat([f,pd.DataFrame(extra)],ignore_index=True)
+    a=pd.concat([a,pd.DataFrame([dict(ACCOUNT_ID='test',ORGANIZATION_NAME='Synthetic test',
+        REGISTRATION_NUMBER='pr.12345regis',PRODUCER_ROLE=True)])],ignore_index=True)
+    t=pd.concat([t,pd.DataFrame(activity),pd.DataFrame([
+        dict(t.iloc[0],FLOCK_TRANSACTION_ID='tie',COUNT_SOURCE_LABEL=''),
+        dict(t.iloc[0],FLOCK_TRANSACTION_ID='delivery',TRANSACTION_TYPE='Delivery',QUANTITY=500),
+        dict(t.iloc[0],FLOCK_TRANSACTION_ID='later',TRANSACTION_DATE='2026-01-05',QUANTITY=80)])],ignore_index=True)
+    calendar=synthetic_efc_calendar(2026);rules=load_rules();inactive={'inactive'}
+    options=dict(today=date(2027,1,1),registrations=registrations,quota_transactions=quota_tx,
+                 inactive_transaction_ids=inactive,rules=rules)
+    for selected in ('All','Egg Production','Commercial Pullet Grower'):
+        result=build_flock_summary_report(f,t,a,b,calendar,202601,202602,quota_type=selected,**options)
+        grouped=build_flock_summary_report(f,t,a,b,calendar,202601,202602,quota_type=selected,group_by_producer=True,**options)
+        for row in result.to_dict('records'):
+            as_of=date.fromisoformat(row['Week Ending Date'])
+            quotas,_,_=build_flock_age_quotas(registrations,quota_tx,a,as_of,inactive,rules)
+            status,summary=build_flock_status_report(f,t,a,b,quotas,as_of,quota_type=selected)
+            assert row['Total Inventory']==summary['Inventory Birds']
+            assert row['NFPMC Allocation']==summary['NFPMC Allocation']
+            assert row['Issuance']==summary['Issuance for Province']
+            assert row['Utilization %']==summary['Provincial Utilization']
+            assert 'Week Start' not in row and 'As-of Date' not in row
+            for kind in ('Egg Production','Commercial Pullet Grower'):
+                if selected not in {'All',kind}:continue
+                _,expected=build_flock_status_report(f,t,a,b,quotas,as_of,quota_type=kind)
+                assert row[kind]==expected['Inventory Birds']
+            totals=status.loc[status['Permit No'].eq('Total')].set_index('Reg No')
+            for producer in grouped.loc[grouped.Week.eq(row['Week'])].to_dict('records'):
+                expected=totals.loc[producer['Reg No']]
+                assert producer['Total Inventory']==expected['Inventory']
+                assert producer['Quota']==expected['Quota']
+                assert producer['Util.']==expected['Util.']
+    # Ensure future refactors cannot reintroduce the full builders in the loop.
+    def forbidden(*args,**kwargs):
+        raise AssertionError('Weekly snapshots must not invoke the full Status builder')
+    monkeypatch.setattr(status_module,'build_flock_status_report',forbidden)
+    build_flock_summary_report(f,t,a,b,calendar,202601,202602,quota_type='All',**options)

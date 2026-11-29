@@ -26,7 +26,7 @@ LABEL='as of today (week in progress)'
 ])
 def test_snapshot_cap_and_completed_weeks(today,week,expected,capped):
     args=sources();result=build_flock_summary_report(*args,synthetic_efc_calendar(2026),week,week,today=today)
-    assert result['As-of Date'].tolist()==[expected]
+    assert result['Week Ending Date'].tolist()==[expected]
     assert ('As-of Note' in result.columns)==capped
     if capped:assert result['As-of Note'].tolist()==[LABEL]
     _,reference=build_flock_status_report(*args,{},date.fromisoformat(expected))
@@ -45,7 +45,7 @@ def test_mixed_weeks_preserve_completed_row_and_never_add_week_totals():
 def test_capped_label_and_date_are_in_csv_xlsx_and_pdf():
     result=build_flock_summary_report(*sources(),synthetic_efc_calendar(2026),202602,202602,today=date(2026,1,5))
     csv=pd.read_csv(BytesIO(report_csv(user(),result)))
-    assert csv['As-of Note'].tolist()==[LABEL] and csv['As-of Date'].tolist()==['2026-01-05']
+    assert csv['As-of Note'].tolist()==[LABEL] and csv['Week Ending Date'].tolist()==['2026-01-05']
     book=load_workbook(BytesIO(report_xlsx(user(),result,notes=pd.DataFrame({'Note':result.attrs['notes']}))))
     assert LABEL in list(book['EFNS Report'].values)[1]
     pdf=render_report_pdf('Flock Summary',[],result,notes=result.attrs['notes'],report_id='flock-summary')

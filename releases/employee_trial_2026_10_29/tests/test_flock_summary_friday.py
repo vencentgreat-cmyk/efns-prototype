@@ -30,18 +30,18 @@ def test_friday_uses_friday_count_not_saturday_and_exports_same_snapshot(grouped
     assert resolve_production_week(calendar,202601)==(date(2025,12,28),date(2026,1,3))
     result=build_flock_summary_report(flocks,tx,accounts,facilities,calendar,202601,202601,
         group_by_producer=grouped)
-    assert result['As-of Date'].tolist()==['2026-01-02']
-    assert result['Week Start'].tolist()==['2025-12-28']
+    assert result['Week Ending Date'].tolist()==['2026-01-02']
+    assert 'Week Start' not in result.columns
     assert result['Total Inventory'].tolist()==[120]
     assert ('Account' in result.columns)==grouped
     assert result.attrs['notes']==[WEEKLY_INVENTORY_CAPTION]
     assert 'Friday' in WEEKLY_INVENTORY_CAPTION and 'last day' not in WEEKLY_INVENTORY_CAPTION
     assert 'Friday' in report_definition('flock-summary').description
     csv=pd.read_csv(BytesIO(report_csv(user(),result)))
-    assert csv['As-of Date'].tolist()==['2026-01-02'] and csv['Total Inventory'].tolist()==[120]
+    assert csv['Week Ending Date'].tolist()==['2026-01-02'] and csv['Total Inventory'].tolist()==[120]
     book=load_workbook(BytesIO(report_xlsx(user(),result,notes=pd.DataFrame({'Note':result.attrs['notes']}))))
     rows=list(book['EFNS Report'].values)
-    assert rows[1][rows[0].index('As-of Date')]=='2026-01-02'
+    assert rows[1][rows[0].index('Week Ending Date')]=='2026-01-02'
     assert str(rows[1][rows[0].index('Total Inventory')])=='120'
     assert any('Friday' in str(value) for row in book['Notes'].values for value in row)
     pdf=render_report_pdf('Flock Summary',[WEEKLY_INVENTORY_CAPTION],result,
@@ -61,7 +61,7 @@ def test_each_week_reuses_status_at_friday_without_summing_weeks(grouped):
         start,end=resolve_production_week(calendar,code)
         friday=start+timedelta(days=5)
         assert friday.weekday()==4 and end.weekday()==5 and (end-start).days==6
-        assert set(rows['As-of Date'])=={friday.isoformat()}
+        assert set(rows['Week Ending Date'])=={friday.isoformat()}
         _,expected=build_flock_status_report(flocks,tx,accounts,facilities,{},friday,quota_type='All')
         assert sum(rows['Total Inventory'])==expected['Inventory Birds']
         assert all(row['Total Inventory']==row['Egg Production']+row['Commercial Pullet Grower']
@@ -73,12 +73,12 @@ def test_each_week_reuses_status_at_friday_without_summing_weeks(grouped):
 def test_friday_date_across_52_and_53_week_year_boundary(last,first,monkeypatch):
     import app.services.flock_summary_report as module
     calendar=pd.concat([synthetic_efc_calendar(last//100),synthetic_efc_calendar(first//100)])
-    seen=[];original=module.build_flock_status_report
-    def status(*args,**kwargs):
-        seen.append(args[5]);return original(*args,**kwargs)
-    monkeypatch.setattr(module,'build_flock_status_report',status)
+    seen=[];original=module.flock_is_in_current_report
+    def eligible(flock,as_of,kind):
+        seen.append(as_of);return original(flock,as_of,kind)
+    monkeypatch.setattr(module,'flock_is_in_current_report',eligible)
     build_flock_summary_report(*sources(),calendar,last,first,today=date(2030,1,1))
-    assert seen==[resolve_production_week(calendar,code)[0]+timedelta(days=5) for code in (last,first)]
+    assert sorted(set(seen))==[resolve_production_week(calendar,code)[0]+timedelta(days=5) for code in (last,first)]
     assert resolve_production_week(calendar,last)[1]+timedelta(days=1)==resolve_production_week(calendar,first)[0]
 
 
@@ -105,8 +105,8 @@ def test_page_caption_parameters_and_both_downloads_use_friday(entrypoint,tmp_pa
     assert any(item.value==WEEKLY_INVENTORY_CAPTION for item in app.caption)
     app.button(key='run_flock_summary').click().run()
     assert not app.exception and not app.error
-    assert app.session_state['flock_summary_result']['As-of Date'].tolist()==['2026-01-02']
+    assert app.session_state['flock_summary_result']['Week Ending Date'].tolist()==['2026-01-02']
     assert WEEKLY_INVENTORY_CAPTION in app.session_state['flock_summary_parameters']
-    assert pd.read_csv(BytesIO(captured['csv']))['As-of Date'].tolist()==['2026-01-02']
+    assert pd.read_csv(BytesIO(captured['csv']))['Week Ending Date'].tolist()==['2026-01-02']
     book=load_workbook(BytesIO(captured['xlsx']))
     assert any(WEEKLY_INVENTORY_CAPTION in row for row in book['Notes'].values)

@@ -35,7 +35,7 @@ def test_bad_final_week_does_not_change_earlier_report_values_or_csv(grouped):
 @pytest.mark.parametrize('operation',['single','range','defaults','report'])
 def test_requested_bad_week_names_it_and_never_builds_inventory(operation,monkeypatch):
     import app.services.flock_summary_report as report
-    monkeypatch.setattr(report,'build_flock_status_report',lambda *a,**k:pytest.fail('No numbers for an invalid range'))
+    monkeypatch.setattr(report,'flock_inventory',lambda *a,**k:pytest.fail('No numbers for an invalid range'))
     calendar=calendar_with_bad_edge()
     with pytest.raises(ValueError,match=r'Week 203101 is not a complete Sunday-to-Saturday week'):
         if operation=='single':resolve_production_week(calendar,203101)

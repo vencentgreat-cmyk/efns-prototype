@@ -352,7 +352,16 @@ if section == "Report Library":
                     if st.button('Run Report', type='primary', key='run_flock_summary'):
                         st.session_state.pop('flock_summary_result', None)
                         try:
-                            result = build_flock_summary_report(flocks, repo.get_flock_transactions(), repo.get_accounts(), repo.get_facilities(), calendar, first, last, mortality, quota_type, grouped)
+                            with st.spinner('Building weekly flock snapshots…'):
+                                accounts = repo.get_accounts()
+                                registrations = repo.get_quota_registrations()
+                                quota_transactions = repo.get_quota_transactions()
+                                inactive_ids = get_inactive_quota_transaction_ids(repo,
+                                    quota_transactions.get('QUOTA_TRANSACTION_ID', pd.Series(dtype=object)).tolist(), user=user)
+                                result = build_flock_summary_report(flocks, repo.get_flock_transactions(), accounts,
+                                    repo.get_facilities(), calendar, first, last, mortality, quota_type, grouped,
+                                    registrations=registrations, quota_transactions=quota_transactions,
+                                    inactive_transaction_ids=inactive_ids, rules=load_rules())
                             st.session_state['flock_summary_result'] = result
                             st.session_state['flock_summary_parameters'] = [f'Production Week: {first} to {last}', f'Quota Type: {quota_type} · Mortality: {mortality}% per month', WEEKLY_INVENTORY_CAPTION]
                             audit('RUN_REPORT', definition.report_id, {'row_count':len(result)})
