@@ -70,7 +70,7 @@
       "status": "MODIFIED",
       "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "00f0b5b4fd68c0cdd14554aa8c290a840c89b1101013335d02496012cd377b01"
+      "candidate_lf_sha256": "848bc6639c13e97d407abe5254457cace61ce6ba57c4e79539d19d1047baba34"
     },
     {
       "path": "app/pages/5_Flocks.py",
