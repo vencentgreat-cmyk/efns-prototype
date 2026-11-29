@@ -7,7 +7,6 @@ import pandas as pd
 import streamlit as st
 
 from app.services.form_safety import preserve_form, save_form
-from data.business_time import halifax_today
 from data.repositories.base import RepositoryError
 from data.repositories.continuity import changed_attributes
 from data.source_evidence import evidence_json
@@ -32,8 +31,10 @@ def save_flock_edit(repo, record, current, reason, *, actor, prefix='flock_form_
         day = pd.Timestamp(value).date()
     except (TypeError, ValueError, OverflowError) as exc:
         raise RepositoryError('Disposal Date must be a valid date.') from exc
-    if day > halifax_today():
-        raise RepositoryError('Disposal Date cannot be in the future (America/Halifax).')
+    for field, label in (('PLACEMENT_DATE', 'Placement Date'), ('HATCH_DATE', 'Hatch Date')):
+        prior = record.get(field, current.get(field))
+        if prior is not None and not pd.isna(prior) and day < pd.Timestamp(prior).date():
+            raise RepositoryError(f'Disposal Date cannot be earlier than {label}.')
     if not str(reason or '').strip():
         raise RepositoryError('A reason for the correction is required.')
 

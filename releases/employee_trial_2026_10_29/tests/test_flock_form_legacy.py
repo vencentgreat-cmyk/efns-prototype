@@ -24,6 +24,7 @@ def form_chain(chain):
     repo._flocks['PERMIT_NUMBER']='SYN EXISTING'
     repo._flocks['HATCHERY']='Historical Hatchery outside Accounts'
     repo._flocks['BREEDER']=' Historical Breeder '
+    repo._flocks['DISPOSAL_METHOD']='Retained legacy method'
     return repo,account,facility,flock
 
 
@@ -86,9 +87,14 @@ def test_identifier_removed_from_default_list_summary_details_and_form(form_chai
     assert any('<h1 class="efns-page-title">SYN EXISTING</h1>' in block.value for block in app.markdown)
     fields=next(grid.value.Field.tolist() for grid in app.dataframe if 'Field' in grid.value)
     assert 'Flock Number' not in fields and 'Permit Number' in fields
+    assert 'Disposal Method' not in fields
     app.button(key='flock_record_edit').click().run()
     assert 'flock_form_number' not in [widget.key for widget in app.text_input]
     assert app.text_input(key='flock_form_permit').disabled
+    assert 'flock_form_birds_text' not in [widget.key for widget in app.text_input]
+    assert any(block.value == 'Change Bird Count on Flock Transactions (Count, Removal, Delivery or Sale).' for block in app.caption)
+    assert not any(widget.label == 'Disposal Method' for widget in app.selectbox)
+    assert any(widget.key == 'flock_form_disposal_plant' for widget in app.selectbox)
     assert any('Permit Number cannot be changed here' in block.value for block in app.caption)
     assert app.selectbox(key='flock_form_hatchery').value=='Historical Hatchery outside Accounts'
     assert app.selectbox(key='flock_form_breeder').value==' Historical Breeder '
@@ -115,6 +121,7 @@ def test_create_permit_only_and_hatchery_breeder_round_trip(form_chain,tmp_path,
     fid=app.session_state['_efns_record_5_Flocks_id']
     row=repo.get_flock(fid)
     assert row['PERMIT_NUMBER']==row['FLOCK_NUMBER']=='SYN NEW'
+    assert row['BIRD_COUNT']==12
     assert row['HATCHERY']=='Synthetic Hatchery' and row['BREEDER']=='Synthetic Breeder'
     assert repo.get_flock_transactions(fid).empty
     revision=repo.get_record_revisions().iloc[0]
@@ -166,13 +173,18 @@ def test_legacy_duplicates_and_tampered_readonly_permit_do_not_rewrite_identifie
     app=open_page(form_chain,tmp_path,monkeypatch,entry,prefix,'flock','edit')
     assert app.text_input(key='flock_form_permit').disabled
     app.text_input(key='flock_form_permit').set_value('ATTEMPTED PERMIT CHANGE')
+    for field in ('BIRD_COUNT','DISPOSAL_METHOD'):
+        key='flock_form_stale_'+field
+        app.session_state[key]='attempted edit'
+        app.session_state['flock_form___review']['fields'][field]=[key]
+        app.session_state['flock_form___review']['widgets'][key]='old value'
     app.text_area(key='flock_form_comments').input('Synthetic comment correction')
     app.text_input(key='flock_form_revision_reason').input('Comment only')
     app.button(key='flock_record_save').click().run()
     assert not app.error and not app.exception
     assert written==[{'COMMENTS':'Synthetic comment correction'}]
     row=repo.get_flock(flock)
-    for field in ('FLOCK_NUMBER','PERMIT_NUMBER','HATCHERY','BREEDER'):
+    for field in ('FLOCK_NUMBER','PERMIT_NUMBER','HATCHERY','BREEDER','BIRD_COUNT','DISPOSAL_METHOD'):
         assert row[field]==old[field]
     assert repo.get_flock('synthetic-duplicate')['FLOCK_NUMBER']=='Other legacy number'
 

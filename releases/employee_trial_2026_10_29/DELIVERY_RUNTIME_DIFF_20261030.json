@@ -77,7 +77,7 @@
       "status": "MODIFIED",
       "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
       "baseline_lf_sha256": "8eb8d27e3379901149137a653c473303f83335812aa634a10c60f9e8bf05afc3",
-      "candidate_lf_sha256": "df1b38f896008ace5f738073994fd61f03bc2ecc686f882439f8b9da24a52f8f"
+      "candidate_lf_sha256": "23dd2d53365440d38064422aae1275277b09ac2162f86f13dd04c265165678b3"
     },
     {
       "path": "app/pages/6_Flock_Transactions.py",
@@ -779,7 +779,7 @@
       "path": "tests/test_flock_form_legacy.py",
       "status": "NEW",
       "reason": "Both-entrypoint permit-only create/readonly edit, duplicate protection without legacy edit blocking, role-name preservation and creation retry regressions.",
-      "candidate_lf_sha256": "4f11ddfe9216cb421fea49f8113b2dc9fbee507e92c886b88e14b97476869efb"
+      "candidate_lf_sha256": "728f0c47a3d5f137bc8502b7f707299de7cfe3264cd46de9677ce93cb2a05fff"
     },
     {
       "path": "tests/test_staff_workflow_ui.py",
@@ -1265,7 +1265,7 @@
       "path": "app/services/flock_disposal_entry.py",
       "status": "MODIFIED",
       "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "f0f13d44af9cdedf3f10bce84409f8fb174786c5910b7dec063632837cb17919"
+      "candidate_lf_sha256": "0c94e013be9f01b59e31fe8c2df7ca513e9e527f581d7545eb64247038357cdf"
     },
     {
       "path": "tests/history_actor_support.py",
@@ -1277,13 +1277,13 @@
       "path": "tests/test_flock_activity_entry.py",
       "status": "ADDED",
       "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "54705df81e783687cbd9f27384ae9e511911ebc066a62d14b773fe0f51708a01"
+      "candidate_lf_sha256": "75b59d7da4c43b6e30bc713aa64de97fb221aabf21f2bae693cef611dad9afa4"
     },
     {
       "path": "tests/test_flock_disposal_entry.py",
       "status": "MODIFIED",
       "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "2614c1f747c0e157db5b84b7158f982e3b8658969b497e64e629e5b51c221934"
+      "candidate_lf_sha256": "3c829697cbf589d528c443bcb4fee5a8815e2d1cdd269edb633ed074ccc7f849"
     },
     {
       "path": "tests/test_import_audit_actor.py",
@@ -1321,13 +1321,13 @@
   "flock_disposal_on_flock_page_20261129": [
     {
       "path": "app/services/disposal_choices.py",
-      "status": "ADDED",
+      "status": "MODIFIED",
       "reason": "Restore Flock-page disposal editing, scheduled END and legacy plant choices without a Disposal transaction type.",
       "candidate_lf_sha256": "f424341b78e379ac80becd751bd545a43442aabb1525559214153f931453d6d6"
     },
     {
       "path": "tests/test_scheduled_disposal.py",
-      "status": "ADDED",
+      "status": "MODIFIED",
       "reason": "Restore Flock-page disposal editing, scheduled END and legacy plant choices without a Disposal transaction type.",
       "candidate_lf_sha256": "c7f3d323d678e359d98966e4eaa0c34db88135bc210ec341e65764a80d442e9e"
     }

@@ -70,3 +70,20 @@ def test_delivery_sale_remain_activity_only(chain, tmp_path, monkeypatch, kind):
     assert not app.exception and not app.error
     assert len(r.get_flock_transactions(fid)) == 1 and r.get_flock(fid)['BIRD_COUNT'] == 10
     assert any('Bird Count was not changed' in x.value for x in app.info)
+    # Retained DEV-style Disposal rows remain readable, but cannot be newly entered.
+    import pandas as pd
+    row = r.get_flock_transactions(fid).iloc[0].to_dict()
+    r._flock_transactions = pd.concat([r._flock_transactions, pd.DataFrame([dict(row, FLOCK_TRANSACTION_ID='synthetic-retained-disposal', TRANSACTION_TYPE='Disposal')])], ignore_index=True)
+    app.session_state['_efns_record_6_Flock_Transactions_view']='list'
+    app.session_state['_efns_record_6_Flock_Transactions_id']=None
+    app.switch_page('app/pages/6_Flock_Transactions.py').run()
+    assert not app.exception and not app.error
+    assert len(app.dataframe[0].value)==2
+    app.session_state['_efns_record_6_Flock_Transactions_view']='detail'
+    app.session_state['_efns_record_6_Flock_Transactions_id']='synthetic-retained-disposal'
+    app.run()
+    assert not app.exception and not app.error
+    assert any('Disposal' in block.value for block in app.markdown)
+    app.button(key='flock_tx_record_back').click().run()
+    app.button(key='flock_tx_list_new').click().run()
+    assert app.selectbox(key='flock_tx_form_type').options == ['Count','Delivery','Removal','Sale']
