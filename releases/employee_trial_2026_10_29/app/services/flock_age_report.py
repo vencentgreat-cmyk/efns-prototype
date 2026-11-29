@@ -25,9 +25,11 @@ def build_flock_age_quotas(registrations, transactions, accounts, report_date,
     active = registrations.loc[
         registrations.get('STATUS', pd.Series(index=registrations.index, dtype=object)).map(text).str.casefold().eq('active')
         & registrations.get('QUOTA_TYPE', pd.Series(index=registrations.index, dtype=object)).map(quota_type_key).eq('Egg Production')]
+    registration_rows = registrations.to_dict('records')
+    transaction_rows = transactions.to_dict('records') if isinstance(transactions, pd.DataFrame) else transactions
     quotas, reasons = {}, {}
     for account_id in active.get('ACCOUNT_ID', pd.Series(dtype=object)).dropna().unique():
-        position = confirmed_quota_position(registrations, transactions, account_id,
+        position = confirmed_quota_position(registration_rows, transaction_rows, account_id,
             'Egg Production', report_date, inactive_transaction_ids, rules)
         quotas[str(account_id)] = position['net_position']
         reasons[str(account_id)] = position['reasons']
@@ -58,6 +60,20 @@ def quota_from_summary(frame, metrics):
     if any(quantity(value) is None for value in frame.ISSUANCE):
         return None
     return quantity(metrics.get('total_issuance'))
+
+
+def flock_report_summary(inventories, owner_ids, accounts, quotas):
+    """Status/weekly summary share identical unknown-quota and rounding rules."""
+    quota_scope = {**{owner_id: None for owner_id in owner_ids}, **quotas}
+    quota_values = [quantity(v) for v in quota_scope.values()]
+    allocation = sum(quota_values) if quota_values and all(v is not None for v in quota_values) else None
+    inventory = known_total(inventories)
+    summary = {'Inventory Birds': inventory, 'NFPMC Allocation': allocation,
+        'Provincial Utilization': utilization(inventory, allocation),
+        'Issuance for Province': allocation,
+        'Producers with Quota': producers_with_positive_quota(accounts, quotas),
+        'Notes': f'{quota_values.count(None)} Account quota(s) unavailable; {inventories.count(None)} flock Inventory value(s) excluded'}
+    return summary
 
 
 def build_flock_age_report(flocks, transactions, accounts, facilities, quotas,
@@ -115,15 +131,7 @@ def build_flock_age_report(flocks, transactions, accounts, facilities, quotas,
             'Util.': utilization(inventory, quota),
             'Notes': '; '.join(notes)})
         output.append(total)
-    quota_scope = {**{owner_id: None for owner_id in groups}, **quotas}
-    quota_values = [quantity(v) for v in quota_scope.values()]
-    allocation = sum(quota_values) if quota_values and all(v is not None for v in quota_values) else None
-    inventory = known_total(inventories)
-    summary = {'Inventory Birds': inventory, 'NFPMC Allocation': allocation,
-        'Provincial Utilization': utilization(inventory, allocation),
-        'Issuance for Province': allocation,
-        'Producers with Quota': producers_with_positive_quota(accounts, quotas),
-        'Notes': f'{quota_values.count(None)} Account quota(s) unavailable; {inventories.count(None)} flock Inventory value(s) excluded'}
+    summary = flock_report_summary(inventories, groups, accounts, quotas)
     result = pd.DataFrame(output, columns=COLUMNS, dtype=object)
     result = result.where(result.notna(), '—')
     if report_notes:

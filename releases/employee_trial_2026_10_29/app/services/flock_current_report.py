@@ -84,18 +84,63 @@ def latest_observation(observations):
     return latest_day, selected, quantities[0], note
 
 
-def build_flock_current_report(flocks, transactions, accounts, report_date,
-                               mortality='0.4', quota_type='Egg Production'):
-    """Return only report rows. Subtotals sum known measures and disclose gaps."""
-    report_date = day(report_date)
-    if report_date is None:
-        raise ValueError('Report date is required.')
+def prepare_observations(transactions):
+    """Resolve each flock/date once; date-scoped Count/Delivery ties stay shared."""
+    grouped = {}
+    for row in transactions.to_dict('records'):
+        if text(row.get('TRANSACTION_TYPE')) not in {'Count', 'Delivery'}:
+            continue
+        when = day(row.get('TRANSACTION_DATE'))
+        if when is not None:
+            row = dict(row, TRANSACTION_DATE=when)
+            grouped.setdefault(str(row.get('FLOCK_ID')), {}).setdefault(when, []).append(row)
+    return {identity: (sorted(dates), [latest_observation(dates[when]) for when in sorted(dates)])
+            for identity, dates in grouped.items()}
+
+
+def flock_inventory(flock, report_date, rate, latest_day, observation, counted):
+    """Shared exact inventory/placement rule; inputs are resolved observations."""
+    notes = []
+    placement = day(flock.get('PLACEMENT_DATE'))
+    inventory = upcoming = None
+    if placement is None:
+        notes.append('Placement date unavailable')
+    elif counted is not None:
+        if placement > report_date:
+            inventory, upcoming = 0, int(counted)
+        else:
+            inventory = floor(Fraction(counted) * (1 - Fraction(rate) * 12
+                              * (report_date - latest_day).days / 36500))
+            upcoming = 0
+    elif placement > report_date and observation is None:
+        inventory = 0
+        upcoming = quantity(flock.get('BIRD_COUNT'))
+        if upcoming is None:
+            notes.append('Invalid stored Bird Count for upcoming flock')
+        else:
+            upcoming = int(upcoming)
+            notes.append('Stored Bird Count used for upcoming flock without an as-of observation')
+    return inventory, upcoming, notes
+
+
+def mortality_rate(mortality):
+    """Validate a report parameter once before preparing snapshots."""
     try:
         rate = Decimal(str(mortality))
     except (InvalidOperation, ValueError, TypeError):
         raise ValueError('Mortality must be finite and non-negative.') from None
     if not rate.is_finite() or rate < 0:
         raise ValueError('Mortality must be finite and non-negative.')
+    return rate
+
+
+def build_flock_current_report(flocks, transactions, accounts, report_date,
+                               mortality='0.4', quota_type='Egg Production'):
+    """Return only report rows. Subtotals sum known measures and disclose gaps."""
+    report_date = day(report_date)
+    if report_date is None:
+        raise ValueError('Report date is required.')
+    rate = mortality_rate(mortality)
     for frame, key in ((flocks, 'FLOCK_ID'), (accounts, 'ACCOUNT_ID')):
         if not frame.empty and (frame[key].isna().any() or frame[key].duplicated().any()):
             raise ValueError('Missing or duplicate report parent identity: ' + key)
@@ -122,24 +167,9 @@ def build_flock_current_report(flocks, transactions, accounts, report_date,
             report_notes.append(f"{account_label}, "
                 f"permit {text(flock.get('PERMIT_NUMBER')) or '—'}: {observation_note}")
         placement, hatch = day(flock.get('PLACEMENT_DATE')), day(flock.get('HATCH_DATE'))
-        inventory = upcoming = None
-        if placement is None:
-            notes.append('Placement date unavailable')
-        elif counted is not None:
-            if placement > report_date:
-                inventory, upcoming = 0, int(counted)
-            else:
-                inventory = floor(Fraction(counted) * (1 - Fraction(rate) * 12
-                                  * (report_date - latest_day).days / 36500))
-                upcoming = 0
-        elif placement > report_date and observation is None:
-            inventory = 0
-            upcoming = quantity(flock.get('BIRD_COUNT'))
-            if upcoming is None:
-                notes.append('Invalid stored Bird Count for upcoming flock')
-            else:
-                upcoming = int(upcoming)
-                notes.append('Stored Bird Count used for upcoming flock without an as-of observation')
+        inventory, upcoming, inventory_notes = flock_inventory(
+            flock, report_date, rate, latest_day, observation, counted)
+        notes.extend(inventory_notes)
         row = dict(zip(COLUMNS, [text(owner.get('REGISTRATION_NUMBER')) or '—',
             text(owner.get('ORGANIZATION_NAME')) or owner_id, kind,
             text(flock.get('PERMIT_NUMBER')) or '—', latest_day, placement,
