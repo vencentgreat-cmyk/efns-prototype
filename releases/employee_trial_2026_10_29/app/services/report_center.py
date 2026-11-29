@@ -38,6 +38,7 @@ class ReportDefinition:
 
 
 REPORT_CATALOG = (
+    ReportDefinition('current-producer-quota-summary', 'Current Producer Quota Summary', 'Quota', 'Summary Report', 'Owned quota, effective leases and inventory by producer for the selected Quota Type.', ('As of Date','Quota Type','Mortality (% per month)'), Permission.VIEW_REPORTS, 'Available', 'current_producer_quota_summary', ('CSV','XLSX')),
     ReportDefinition('flock-summary', 'Flock Summary', 'Flock', 'Operational Report', 'Weekly Friday inventory, confirmed quota and utilization; capped at today for a week in progress and never summed across weeks.', ('Start Week','End Week','Mortality','Quota Type','Group by producer'), Permission.VIEW_REPORTS, 'Available', 'flock_summary', ('CSV','XLSX')),
     ReportDefinition('production-management-summary','Production Management Summary','Production','Operational Report','Weekly production in Dozens or Boxes with size components, week totals and range total.',('Start Week','End Week','Type','Unit of Measure','Weekly totals only'),Permission.VIEW_REPORTS,'Available','production_management_summary',('CSV','XLSX')),
     ReportDefinition('production-management-producer','Production Management by Producer','Production','Operational Report','Production by producer and week, with producer-range and grand totals.',('Start Week','End Week','Type','Unit of Measure','Weekly totals only'),Permission.VIEW_REPORTS,'Available','production_management_producer',('CSV','XLSX')),

@@ -18,6 +18,7 @@ from app.services.report_center import (
     report_definition, report_xlsx, visible_catalog, FLOCK_RECORD_COUNT, FLOCK_RECORD_COUNT_LABEL, transaction_type_options,
     quota_account_label,
 )
+from app.services.current_producer_quota_summary import build_current_producer_quota_summary, BASIS_NOTE, LEASE_NOTE, MEASURES as CURRENT_QUOTA_MEASURES
 from app.services.report_producers import producer_options, producer_line
 from app.services.flock_current_report import build_flock_current_report
 from app.services.quota_reports import (build_quota_transactions_report,
@@ -73,7 +74,7 @@ def downloads(frame: pd.DataFrame, stem: str, report_id: str, *, subtitle_lines=
     left, right, pdf_col = st.columns(3)
     if left.download_button("Export CSV", report_csv(user, frame), f"{stem}.csv", "text/csv", width="stretch"):
         audit("EXPORT", report_id, {"format": "CSV", "row_count": len(frame)})
-    xlsx_options = {"notes": pd.DataFrame({"Note": frame.attrs.get("notes", [])})} if report_id == "flock-summary" else {}
+    xlsx_options = {"notes": pd.DataFrame({"Note": frame.attrs.get("notes", [])})} if report_id in {"flock-summary", "current-producer-quota-summary"} else {}
     if right.download_button("Export XLSX", report_xlsx(user, frame, **xlsx_options), f"{stem}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch"):
         audit("EXPORT", report_id, {"format": "XLSX", "row_count": len(frame)})
     pdf_download_button(user,frame,report_definition(report_id).name,subtitle_lines,f'{stem}.pdf',report_id,
@@ -304,6 +305,47 @@ if section == "Report Library":
                     xlsx_col.download_button('Export XLSX',report_xlsx(user,result),prefix+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',key=prefix+'_xlsx')
                     pdf_download_button(user,result,definition.name,[metadata['header'],*(['Account: '+st.session_state[prefix+'_applied_account']] if prefix=='quota_history' else [])],
                         prefix+'.pdf',definition.report_id,notes=metadata['notes'],key=prefix+'_pdf',target=pdf_col)
+        elif definition.handler == 'current_producer_quota_summary':
+            prefix = definition.handler
+            params = st.columns(3)
+            as_of = params[0].date_input('As of Date', value=halifax_today(), key=prefix+'_as_of')
+            quota_type = params[1].selectbox('Quota Type', QUOTA_TYPES, key=prefix+'_type')
+            mortality = params[2].text_input('Mortality (% per month)', value='0.4', key=prefix+'_mortality')
+            st.caption(BASIS_NOTE)
+            st.caption(LEASE_NOTE)
+            if st.button('Run Report', type='primary', key='run_'+prefix):
+                st.session_state.pop(prefix+'_result', None)
+                try:
+                    registrations = repo.get_quota_registrations()
+                    transactions = repo.get_quota_transactions()
+                    inactive_ids = get_inactive_quota_transaction_ids(repo,
+                        transactions.get('QUOTA_TRANSACTION_ID', pd.Series(dtype=object)).tolist(), user=user)
+                    with st.spinner('Building producer quota summary…'):
+                        result = build_current_producer_quota_summary(producer_accounts, registrations,
+                            transactions, repo.get_flocks(), repo.get_flock_transactions(), as_of,
+                            quota_type, mortality, inactive_transaction_ids=inactive_ids,
+                            rules=load_rules(), account_ids=report_account_ids)
+                    result = producer_result(annotate_archive_result(result, include_archived))
+                    result.attrs['producer_parameters'] = [f'As of Date: {as_of}',
+                        f'Quota Type: {quota_type}', f'Mortality: {mortality}% per month', report_producer_line]
+                    st.session_state[prefix+'_result'] = result
+                    audit('RUN_REPORT', definition.report_id, {'row_count': len(result), 'quota_type': quota_type})
+                except Exception as exc:
+                    show_data_error(exc)
+            result = st.session_state.get(prefix+'_result')
+            if isinstance(result, pd.DataFrame):
+                for line in result.attrs.get('producer_parameters', []): st.caption(line)
+                if result.empty:
+                    st.info('No producers with Active Quota Registrations match these filters.')
+                else:
+                    st.dataframe(result.style.format({column: lambda value: quota_count_text(value, grouped=True)
+                        for column in CURRENT_QUOTA_MEASURES}), hide_index=True, width='stretch')
+                notes = result.attrs.get('notes', [])
+                if notes:
+                    with st.expander(f'Calculation notes ({len(notes)})', expanded=False):
+                        for note in notes: st.caption(note)
+                downloads(result, prefix+'_report', definition.report_id,
+                    subtitle_lines=result.attrs.get('producer_parameters', []), notes=notes)
         elif definition.handler in {"quota_summary", "quota_summary_details"}:
             prefix = definition.handler
             accounts = repo.get_accounts()
