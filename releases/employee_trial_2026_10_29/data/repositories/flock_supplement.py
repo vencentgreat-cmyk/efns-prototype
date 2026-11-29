@@ -124,6 +124,8 @@ class FlockSupplementRepository:
                 raise RepositoryError("Archived source differs from the reviewed file.")
             parsed=parse_associated_view(filename,restored)
             fresh=self._supplement_snapshot(parsed,binding)
+            from data.archive_scope import reject_archived_import
+            reject_archived_import(self,[row['record'] for row in fresh['rows']])
             if fresh['review_token'] != review_token:
                 raise ConcurrencyError("The reviewed target changed before the lock was acquired; preview again.")
             if not fresh['can_commit']:

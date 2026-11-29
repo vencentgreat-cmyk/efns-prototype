@@ -26,9 +26,9 @@ FLOCK_TRANSACTION_TYPES = ("Count", "Delivery", "Removal", "Sale")
 # values in addition to Active/Inactive; the inactive view intentionally means
 # every current non-active lifecycle state so records are never hidden.
 SAVED_VIEW_STATUS_GROUPS = {
-    "ACCOUNT": {"active": ("Active",), "inactive": ("Inactive",)},
+    "ACCOUNT": {"active": ("Active",), "inactive": ("Inactive", "Archived")},
     "FARM_LOCATION": {"active": ("Active",), "inactive": ("Inactive",)},
-    "FACILITY": {"active": ("Active",), "inactive": ("Inactive", "Closed")},
+    "FACILITY": {"active": ("Active",), "inactive": ("Inactive", "Closed", "Archived")},
     "FACILITY_DETAIL": {"active": ("Active",), "inactive": ("Inactive",)},
     "FLOCK": {"active": ("Active",), "inactive": ("Planned", "Depopulated")},
     "QUOTA_REGISTRATION": {"active": ("Active",), "inactive": ("Inactive", "Expired")},

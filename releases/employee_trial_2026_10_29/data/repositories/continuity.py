@@ -15,6 +15,7 @@ from data.producer_identity import resolve_producer, text
 from data.repositories.base import RepositoryError, ConcurrencyError
 from data.source_evidence import evidence_json
 from data.business_time import advance_version_sql
+from data.archive_scope import archive_checked_import
 
 NOW = "CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP())::TIMESTAMP_NTZ"
 TABLES = {"SOURCE_FILE": "RAW", "PRODUCTION_MATCH_DECISION": "RAW",
@@ -243,6 +244,7 @@ class ContinuityRepository:
                 self._insert_batch(tx,import_id,values);self._insert_raw(tx,import_id,raw_rows)
         return import_id
 
+    @archive_checked_import
     def commit_staged_operational(self, import_id, records_by_entity, actor=None):
         if not any(records_by_entity.values()): raise RepositoryError("There are no accepted business rows to commit.")
         with self._continuity_transaction():

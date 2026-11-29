@@ -8,6 +8,8 @@ from __future__ import annotations
 from data.quota_types import quota_type_key
 from data.producer_identity import text as optional_reference
 
+from data.archive_scope import archive_checked_import
+
 import datetime as dt
 import copy
 import uuid
@@ -708,6 +710,7 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
         return None
 
     @serialized_write
+    @archive_checked_import
     def import_production_bundle(
         self,
         batch: dict,
@@ -733,6 +736,7 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
             raise
 
     @serialized_write
+    @archive_checked_import
     def import_flock_quota_batch(
         self,
         batch: dict,
@@ -842,6 +846,7 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
             raise
 
     @serialized_write
+    @archive_checked_import
     def import_operational_flock_quota_batch(
         self,
         batch: dict,
@@ -1342,6 +1347,8 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
                     dict(row["NORMALIZED_DATA"]) for row in rows
                     if row["SOURCE_ENTITY"] == entity and row.get("NORMALIZED_DATA") is not None
                 ]
+                from data.archive_scope import reject_archived_import
+                if entity != 'PRODUCTION_RECORD': reject_archived_import(self,records)
                 if entity == "PRODUCTION_RECORD":
                     records = [normalize_production_period_fields(record) for record in records]
                     if not any(item.get("IMPORT_ID") == batch_id for item in self._import_batches):
@@ -1466,6 +1473,8 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
         row_snapshot = [dict(row) for row in self._migration_correction_rows]
         try:
             counts: dict[str, int] = {}
+            from data.archive_scope import reject_archived_import
+            reject_archived_import(self,preview.core_rows)
             for entity in ("QUOTA_REGISTRATION", "FLOCK_TRANSACTION", "QUOTA_TRANSACTION", "SALMONELLA_TEST"):
                 attribute, key = entity_frames[entity]
                 frame = getattr(self, attribute)
@@ -1521,6 +1530,7 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
             "Automatic migration cleanup is disabled: a DEV batch prefix does not prove synthetic provenance."
         )
 
+    @archive_checked_import
     def insert_production_records(self, records: pd.DataFrame, import_id: str) -> int:
         """Insert production records. Returns count inserted."""
         records = records.copy()

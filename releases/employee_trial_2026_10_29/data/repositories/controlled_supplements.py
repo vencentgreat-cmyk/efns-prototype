@@ -186,6 +186,8 @@ class ControlledSupplementRepository:
             session=self._cs_company(tx)
             if self._cs_receipt(op,tx):return self._cs_verify(op,'COUNT_LABEL',seal,'FLOCK_TRANSACTION',ids,tx)
             fresh,current=self._cs_count_fresh(plan,tx);processed=0
+            from data.archive_scope import reject_archived_import
+            reject_archived_import(self,list(current.values()))
             for part in batches(fresh['records']):
                 if self._is_memory:
                     frame=self._flock_transactions.copy();byid={gid(r['FLOCK_TRANSACTION_ID']):i for i,r in frame.iterrows()}
@@ -372,6 +374,8 @@ class ControlledSupplementRepository:
             if self._cs_receipt(op,tx):
                 result=self._cs_verify(op,'INCREMENT_'+phase,plan['case_hash'],entity,ids,tx);self._cs_verify_tracking(plan,phase,tx);return result
             self._cs_staged(plan,tx);fresh=self._cs_phase_preview(plan,phase,tx,proof)
+            from data.archive_scope import reject_archived_import
+            reject_archived_import(self,[row['core'] for row in rows])
             if fresh['review_token']!=review_token:raise ConcurrencyError('Reviewed parent/target versions changed; do not refresh approval to continue.')
             processed=0
             for part in batches(rows):

@@ -48,6 +48,8 @@ def replace_sets(repo, tx, records, accounts, import_id, actor):
     The existing memory transaction snapshots production/history. Its size-child
     frame needs this scoped rollback copy; the lock implementation is untouched.
     """
+    from data.archive_scope import reject_archived_import, archive_scope_from_frames
+    reject_archived_import(repo, records, scope=archive_scope_from_frames(accounts,pd.DataFrame(),pd.DataFrame()))
     keys = {producer_week(row,accounts) for row in records.to_dict('records')}
     if any(owner is None or week is None for owner,week in keys):
         raise RepositoryError('Producer and production week must be established for every uploaded row.')

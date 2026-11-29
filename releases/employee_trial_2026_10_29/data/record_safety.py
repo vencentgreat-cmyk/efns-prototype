@@ -218,6 +218,8 @@ def revise_entity(repo,entity,record_id,changes,reason,request_id,actor,business
             return record_id
         before=read_record(repo,entity,record_id,tx)
         if before is None:raise RepositoryError('The record no longer exists.')
+        from data.archive_scope import check_archive_transition
+        check_archive_transition(repo,entity,record_id,before,changes)
         if version_bind(before['UPDATED_AT'])!=version_bind(expected_updated_at):raise ConcurrencyError('Record changed after review; reload and confirm again.')
         if entity=='FLOCK_TRANSACTION':repo._guard_applied_quantity_transaction(record_id)
         if entity=='QUOTA_TRANSACTION':

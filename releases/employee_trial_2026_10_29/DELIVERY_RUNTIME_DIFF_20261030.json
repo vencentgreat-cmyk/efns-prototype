@@ -2,7 +2,7 @@
   "status": "LOCAL ONLY; no live query/deployment",
   "baseline": "RELEASE_SOURCE_MANIFEST.json saved deployment, LF-normalized review comparison",
   "baseline_files": 89,
-  "candidate_artifacts": 138,
+  "candidate_artifacts": 140,
   "runtime_changes": [
     {
       "path": "data/importing.py",
@@ -28,7 +28,7 @@
       "status": "MODIFIED",
       "reason": "R3 F6: current-first historical Facility-type filter union only; unchanged new-entry type choices and all save paths. Parent list/Summary additionally expose stored Housing System read-only with the Facility Type label; edit, filter and Report Center export behavior unchanged. Legacy display-only list order, Facility Layout wording, friendly labels and stored field Summary rows; form options/save behavior unchanged. Legacy Facility entry choices and existing maintained field controls, optional Farm Location, unchanged save/revision/audit/permission helpers and historical/unshown-field preservation.",
       "baseline_lf_sha256": "029972a156e38efe9a6f92fef4cae4909af42df7506e36aba1fe6271ebe86f84",
-      "candidate_lf_sha256": "11ec5430d1b442872855c9ef5949de40e97b9c532f0f292e2f143dfe6c717f37"
+      "candidate_lf_sha256": "c111ce63d7e4862a6baf11c224570218a8682ea8266e63f479f4482efd95ba5f"
     },
     {
       "path": "app/pages/13_Facility_Details.py",
@@ -56,7 +56,7 @@
       "status": "MODIFIED",
       "reason": "R3 F1: distinguish explicit unknown COMMIT outcome, persist per-package resubmission guard; only claim no write for explicit pre-BEGIN marker; otherwise safe error rendering.",
       "baseline_lf_sha256": "164a879719568f28d015d2a7603dd2c42597f681d2b0a967fcb6ba6fb071adb4",
-      "candidate_lf_sha256": "f8d1b5b34bd0540341efb1ed24b7a2719d85af11455e8a87f61fab3f4db72e61"
+      "candidate_lf_sha256": "7d080383e6c70ba6881e1731bd139533351567cac546428b86859ba97c97fd76"
     },
     {
       "path": "app/pages/21_Record_History.py",
@@ -70,7 +70,7 @@
       "status": "MODIFIED",
       "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "7c071519093b180513e659ea54a180fcb8385b5ca30e518fe01c9e93adabbf12"
+      "candidate_lf_sha256": "9bf68b5553ff8d042db44cca85a087c9e563651b11761f4e6425d26558951b21"
     },
     {
       "path": "app/pages/5_Flocks.py",
@@ -147,7 +147,7 @@
       "status": "MODIFIED",
       "reason": "Three canonical quota types and six current transaction choices, plus legacy lease input compatibility.",
       "baseline_lf_sha256": "1a559581d60da2a165859fbe21fac6cb28dceb630ac3b7f28625d65f41a8bd04",
-      "candidate_lf_sha256": "b6f2c2f8ddc126488830c7b555e755be3d201188cc77aea16884c7b2fc62e27e"
+      "candidate_lf_sha256": "9112815c254ffb885be76000272a965f81d179575326a64a811523cec10cc555"
     },
     {
       "path": "data/flock_quota_import.py",
@@ -203,7 +203,7 @@
       "status": "MODIFIED",
       "reason": "Signed Adjustment corrections and type-only sign guard; unchanged historical values preserved, with existing CAS/transaction/audit protection retained.",
       "baseline_lf_sha256": "814cc38fb0fba545d419a49e4132d3a5e10fe7d4f5ac6707725df04831e80579",
-      "candidate_lf_sha256": "4a5eed20c15f074f9b30f1e017158e0ad6cc43a124c89cdeeed928d958a8427d"
+      "candidate_lf_sha256": "2b878d8c1568fd4bc76cc77f10a82d8e3547aecc209fbd62e4c46d565545d92b"
     },
     {
       "path": "data/repositories/base.py",
@@ -217,21 +217,21 @@
       "status": "MODIFIED",
       "reason": "2026-11-02: parameterized entity/ID-filtered, ordered, limited revision read; equivalent bounded memory path. No transaction/write logic changes.",
       "baseline_lf_sha256": "2d542fd6d12a2ac9acab51b2ac55bb7c29dfe64364d2a42f80b4312f569e7b7d",
-      "candidate_lf_sha256": "be973897420f4a0cebca8696fc3858f1e1910b51466b6aea76667bd85ada536a"
+      "candidate_lf_sha256": "c3f6732f79525cef95c61c5fd7370f6e77b8c790e218d42ce08ed6a9a75cd4be"
     },
     {
       "path": "data/repositories/mock.py",
       "status": "MODIFIED",
       "reason": "Existing alias-compatible reads plus shared daily quota validation at commit, before writer, preserving rollback behavior.",
       "baseline_lf_sha256": "0c19af988ddc3596ae25e5e871740bb0b23fddcaceed72d0ec8c82c6d7532330",
-      "candidate_lf_sha256": "68f327916eb5d068f091aef537dd566e99ce07eba62c41210db9a8e2406767cd"
+      "candidate_lf_sha256": "b5edd82012f6c217bc511939c73b0f9937884a09f75bd7ffa3269cd2b8b8c281"
     },
     {
       "path": "data/repositories/snowflake.py",
       "status": "MODIFIED",
       "reason": "Existing alias-compatible reads plus shared daily quota validation and unique parent checks inside existing commit transaction; no executor/transaction implementation change.",
       "baseline_lf_sha256": "b7f42aa1c5f14fd888d8d7f3ea01f7baacf9850f9bfcb51b4ab04c184f7af5e3",
-      "candidate_lf_sha256": "ec4afd72e1c0e068546ee81f882eb5ca3fb4b47e502fff865a850da38d730920"
+      "candidate_lf_sha256": "4ed72d2ddc2b2b6ff1169ffa4d2be2c399c3da091f31b5f3cb40cd3d4576d5f9"
     },
     {
       "path": "data/validation.py",
@@ -913,13 +913,13 @@
       "path": "app/pages/1_Production_Import.py",
       "status": "MODIFIED",
       "reason": "Task 3 scoped production replacement / lease void, offline validation and report. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
-      "candidate_lf_sha256": "f30d8a2e3a633c86d8cc4ef4c55005bb57b4f912606a46a2ab115e39c9d1542f"
+      "candidate_lf_sha256": "e1fc1fbb16838b79926f1b6a0e298401707e16b3ada8d039f004d42191f23b5d"
     },
     {
       "path": "app/services/authorized_repository.py",
       "status": "MODIFIED",
       "reason": "Task 3 scoped production replacement / lease void, offline validation and report.",
-      "candidate_lf_sha256": "042a75bc0311a1105c914b419c3acb256d8e8fc3398869775c6dd7e94d57c7cf"
+      "candidate_lf_sha256": "323bf9a96e2b84401c59e7e5c40adeb76791223c5d8158196d6f95dbf20a61d5"
     },
     {
       "path": "tests/test_continuity.py",
@@ -1003,7 +1003,7 @@
       "path": "data/repositories/production_replacement.py",
       "status": "NEW",
       "reason": "Task 3 scoped production replacement / lease void, offline validation and report.",
-      "candidate_lf_sha256": "abe9d0b984229a200a6a4293a00a972c80668e6897ca0120d57a8db738bde549"
+      "candidate_lf_sha256": "4732f028758d6fcc0251abd20c7c525a3a353701ba7bdab704dd42cf7840fb71"
     }
   ],
   "flock_summary_lease_adjust_20261120_artifacts": [
@@ -1075,7 +1075,7 @@
       "path": "data/production_intake.py",
       "status": "MODIFIED",
       "reason": "Retain zero-only duplicate rows and expose a non-blocking source-row warning through existing Production Import validation.",
-      "candidate_lf_sha256": "a4599c6f72f16d2adc82ecf4b54c6682181879c497a0f70d5ff8c460aa780fac"
+      "candidate_lf_sha256": "cc341ef5fb47fb4e155555aae2711c6ef856666d6174b264d71bd640cec1247a"
     },
     {
       "path": "tests/test_production_zero_duplicates.py",
@@ -1135,7 +1135,7 @@
       "path": "app/pages/3_Accounts_Facilities_Flocks.py",
       "status": "MODIFIED",
       "reason": "2026-11-23 review fixes / complete shipped-file coverage.",
-      "candidate_lf_sha256": "9940d8638b2e6ef9fa33aa1184f8aa51a3071c205fbb4a880cd736a2079049e6"
+      "candidate_lf_sha256": "144c4cff591f67f13f00ba2bc58a0e6164798240703a2889507c165daf62b832"
     },
     {
       "path": "data/lease_confirmation.py",
@@ -1364,6 +1364,50 @@
       "status": "MODIFIED",
       "reason": "Remove report-only invoice fields and add the exact EFNS testing notification.",
       "candidate_lf_sha256": "b0488b260d464f690300c54a4df7b28a99f8ff2f2907d7625a57143541f21c0f"
+    }
+  ],
+  "archive_restore_20261129": [
+    {
+      "path": "app/pages/17_Migration_Import.py",
+      "status": "MODIFIED",
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
+      "candidate_lf_sha256": "b828248a7ad8075171eb851178194f19277766dfba6d6e9beef02dda86d72482"
+    },
+    {
+      "path": "app/services/archive_visibility.py",
+      "status": "ADDED",
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
+      "candidate_lf_sha256": "50676b992ff8b0e6a4db72d2c51f8ca55fb14aba5f30d1d366c60835ffba0bd7"
+    },
+    {
+      "path": "data/archive_scope.py",
+      "status": "ADDED",
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
+      "candidate_lf_sha256": "68416c28e103f887f13dc9d45cc45e7a741b851d3fad5e792663027f159f7d8d"
+    },
+    {
+      "path": "data/repositories/controlled_supplements.py",
+      "status": "MODIFIED",
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
+      "candidate_lf_sha256": "d54392566fb59e4864b555ed09833eaef87303052efe6d3c562d11c0bef5c9e7"
+    },
+    {
+      "path": "data/repositories/correction_review.py",
+      "status": "MODIFIED",
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
+      "candidate_lf_sha256": "496b86799425455c22d921120c8ea094545f6171cfc6b9b3dcf3b24345598c13"
+    },
+    {
+      "path": "data/repositories/flock_date_repair.py",
+      "status": "MODIFIED",
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
+      "candidate_lf_sha256": "ba1f9cf2478e4caf3ee24452ff3c601de788b638756297ce5e37039521bd0239"
+    },
+    {
+      "path": "data/repositories/flock_supplement.py",
+      "status": "MODIFIED",
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
+      "candidate_lf_sha256": "5359ad969bd95bbe5d693d6a83f7f0c798ee5e7e066cc0b80bb0c9a09cfdf560"
     }
   ]
 }
