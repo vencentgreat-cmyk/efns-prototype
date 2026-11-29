@@ -1,4 +1,5 @@
 """Pure legacy flock report projections; no repository or Streamlit access."""
+from app.services.report_producers import flock_sources
 from app.services.flock_age_report import build_flock_age_report, known_total, utilization
 from app.services.flock_current_report import day, effective_disposal_date, flock_is_in_current_report, quantity, text
 from data.quota_types import quota_type_key
@@ -82,11 +83,11 @@ def _owner(flock, owners):
 
 
 def build_flock_status_report(flocks, transactions, accounts, facilities, quotas,
-                              report_date, mortality='0.4', quota_type='Egg Production'):
+                              report_date, mortality='0.4', quota_type='Egg Production', *, account_ids=None, account_id=None):
     """Shared Flock Age calculations, excluding the confirmed test Account."""
     flocks, accounts, quotas = without_confirmed_test_account(flocks, accounts, quotas)
     age, summary = build_flock_age_report(flocks, transactions, accounts, facilities,
-                                         quotas, report_date, mortality, quota_type)
+                                         quotas, report_date, mortality, quota_type, account_ids=account_ids, account_id=account_id)
     groups, details = [], []
     for row in age.to_dict('records'):
         if row['Account'] == 'Total' and row['Permit No'] == '—':
@@ -107,8 +108,9 @@ def build_flock_status_report(flocks, transactions, accounts, facilities, quotas
 
 def build_flock_salmonella_schedule(flocks, transactions, accounts, facilities,
                                     report_date, mortality='0.4', quota_type='Egg Production',
-                                    minimum_age=19, maximum_age=255):
+                                    minimum_age=19, maximum_age=255, *, account_ids=None, account_id=None):
     """Flat Age-report rows with known Inventory; DEV_TEST is not special-cased."""
+    flocks, transactions, accounts = flock_sources(flocks, transactions, accounts, account_ids, account_id)
     _age_bounds(minimum_age, maximum_age)
     age, _summary = build_flock_age_report(flocks, transactions, accounts, facilities,
                                            {}, report_date, mortality, quota_type)
@@ -125,13 +127,16 @@ def build_flock_salmonella_schedule(flocks, transactions, accounts, facilities,
 
 
 def build_flock_status_by_producer_report(flocks, transactions, accounts, facilities,
-                                          quotas, report_date, account_id,
-                                          mortality='0.4', quota_type='Egg Production'):
-    """Shared Status rows for one Account, retaining province-wide allocation.
+                                          quotas, report_date, account_id=None,
+                                          mortality='0.4', quota_type='Egg Production', *, account_ids=None):
+    """Status for selected producers with unchanged provincial metrics.
 
+    account_ids (including an empty list for All) uses the multi-producer path.
+    The legacy scalar account_id retains its existing summary and empty behavior.
     Select by stable Account ID, never by organization name or registration.
-    Missing selection returns an empty result and no summary.
     """
+    if account_ids is not None:
+        return build_flock_status_report(flocks,transactions,accounts,facilities,quotas,report_date,mortality,quota_type,account_ids=account_ids)
     flocks, accounts, quotas = without_confirmed_test_account(flocks, accounts, quotas)
     identity = text(account_id)
     selected_accounts = accounts.loc[accounts.get('ACCOUNT_ID', pd.Series(index=accounts.index, dtype=object)).map(text).eq(identity)]
@@ -161,12 +166,13 @@ def _age_bounds(lower, upper):
 
 
 def build_scheduled_flock_placements(flocks, transactions, accounts, facilities, quotas,
-                                      start_date, end_date, mortality='0.4', quota_type='Egg Production'):
+                                      start_date, end_date, mortality='0.4', quota_type='Egg Production', *, account_ids=None, account_id=None):
     """Initial quantities, without mortality. All recorded dated Deliveries are eligible.
 
     Conflicting latest Deliveries remain unknown; BIRD_COUNT is used only when
     no dated Delivery exists. Disposal is evaluated at the start date.
     """
+    flocks, transactions, accounts = flock_sources(flocks, transactions, accounts, account_ids, account_id)
     start, end = _range(start_date, end_date)
     try:
         rate = Decimal(str(mortality))
@@ -223,8 +229,9 @@ def build_scheduled_flock_placements(flocks, transactions, accounts, facilities,
 
 
 def build_flocks_counted_report(flocks, transactions, accounts, quotas, start_date,
-                                end_date, quota_type='Egg Production'):
+                                end_date, quota_type='Egg Production', *, account_ids=None, account_id=None):
     """One row per Count transaction; dates inclusive, no quantity deduplication."""
+    flocks, transactions, accounts = flock_sources(flocks, transactions, accounts, account_ids, account_id)
     start, end = _range(start_date, end_date)
     parents, owners = _index(flocks, 'FLOCK_ID'), _index(accounts, 'ACCOUNT_ID')
     output = []
@@ -249,8 +256,9 @@ def build_flocks_counted_report(flocks, transactions, accounts, quotas, start_da
 
 def build_flocks_needing_counts_report(flocks, transactions, accounts, report_date,
                                        quota_type='Egg Production', from_age=19,
-                                       to_age=299, count_type='All'):
+                                       to_age=299, count_type='All', *, account_ids=None, account_id=None):
     """Use Age inclusion plus placement/age scope; Deliveries never satisfy Count."""
+    flocks, transactions, accounts = flock_sources(flocks, transactions, accounts, account_ids, account_id)
     date = day(report_date)
     if date is None:
         raise ValueError('Report date is required.')
@@ -294,12 +302,13 @@ def legacy_disposal_age(hatch_date, disposal_date):
 
 
 def build_flock_disposals_report(flocks, accounts, quotas, start_date, end_date,
-                                  quota_type='Egg Production', *, transactions=None):
+                                  quota_type='Egg Production', *, transactions=None, account_ids=None, account_id=None):
     """Actual disposals with earliest Delivery quantity; notes in DataFrame.attrs.
 
     Empty/missing transaction input means no Delivery available. Same-day
     conflicting earliest quantities or undated Deliveries remain unknown.
     """
+    flocks, transactions, accounts = flock_sources(flocks, transactions, accounts, account_ids, account_id)
     start, end = _range(start_date, end_date)
     _index(flocks, 'FLOCK_ID')
     owners, groups = _index(accounts, 'ACCOUNT_ID'), {}

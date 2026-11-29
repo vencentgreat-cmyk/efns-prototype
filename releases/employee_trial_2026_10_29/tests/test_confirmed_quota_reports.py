@@ -154,6 +154,10 @@ def test_filters_membership_dates_multiple_registrations_numeric_sort_and_other_
     frame,_ = report(repo)
     assert frame['Reg No'].tolist() == ['', '2','10','a']
     assert report(repo,account_id='10')[0].Issuance.tolist() == [10,10]
+    scoped,metrics = report(repo,account_ids=['10','2'])
+    assert scoped['Reg No'].tolist() == ['', '2','10']
+    assert scoped.Issuance.tolist() == [12,2,10] and metrics['producer_count'] == 2
+    pd.testing.assert_frame_equal(report(repo,account_ids=[])[0],frame)
     repo.registrations.loc[repo.registrations.ACCOUNT_ID.eq('2'),'STATUS'] = 'Inactive'
     assert report(repo,status='Inactive')[0].Issuance.tolist() == [0,0]
     assert len(report(repo,status=None)[0]) == 4
@@ -196,7 +200,7 @@ def test_catalog_and_page_wiring(report_id,tmp_path,monkeypatch):
     assert len(app.dataframe) == 1 and len(app.get('download_button')) == 3
     assert not any('pending confirmation' in caption.value.lower() for caption in app.caption)
     assert 'QUOTA_TRANSACTION_ID' not in app.dataframe[0].value
-    app.selectbox(key=prefix+'_account').set_value('7022 · 7022')
+    app.multiselect(key=prefix+'_producers').set_value(['7022'])
     app.button(key='run_'+prefix).click().run()
     assert not app.error and not app.exception
     assert set(app.dataframe[0].value['Reg No']) == {'','7022'}
@@ -259,7 +263,7 @@ def test_page_null_registration_name_and_address(report_id,tmp_path,monkeypatch)
     app.run()
     prefix = report_definition(report_id).handler
     assert not app.error and not app.exception
-    labels = app.selectbox(key=prefix+'_account').options
+    labels = app.multiselect(key=prefix+'_producers').options
     assert not any('None' in label or '<NA>' in label or 'nan' in label for label in labels)
     app.button(key='run_'+prefix).click().run()
     assert not app.error and not app.exception

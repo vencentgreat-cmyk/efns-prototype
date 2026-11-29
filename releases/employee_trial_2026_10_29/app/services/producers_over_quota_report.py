@@ -21,7 +21,7 @@ def _date(value):
 
 
 def build_producers_over_quota_report(flocks, transactions, accounts, facilities, quotas,
-                                     report_date, mortality='0.4', quota_type='Egg Production'):
+                                     report_date, mortality='0.4', quota_type='Egg Production', *, account_ids=None, account_id=None):
     """List all positive-quota producers; flag over-quota totals for presentation.
 
     Provincial inventory/allocation use Flock Status's metrics. The producer
@@ -30,7 +30,11 @@ def build_producers_over_quota_report(flocks, transactions, accounts, facilities
     """
     flocks, accounts, quotas = without_confirmed_test_account(flocks, accounts, quotas)
     _, summary = build_flock_status_report(flocks, transactions, accounts, facilities,
-                                          quotas, report_date, mortality, quota_type)
+                                          quotas, report_date, mortality, quota_type, account_ids=account_ids, account_id=account_id)
+    from app.services.report_producers import flock_sources, selected_ids
+    identities = selected_ids(account_ids,account_id)
+    flocks, transactions, accounts = flock_sources(flocks,transactions,accounts,account_ids,account_id)
+    if identities is not None: quotas = {key:value for key,value in quotas.items() if str(key).strip().casefold() in identities}
     report_date = day(report_date)  # Validated by the shared builder, even if empty.
     owners = {str(row['ACCOUNT_ID']): row for row in accounts.to_dict('records')}
     activity = {str(key): group for key, group in transactions.groupby('FLOCK_ID')} if not transactions.empty else {}

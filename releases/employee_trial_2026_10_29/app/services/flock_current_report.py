@@ -1,4 +1,5 @@
 """Pure legacy Flock Current projection; independent of PENDING stock drafts."""
+from app.services.report_producers import flock_sources
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
@@ -135,8 +136,9 @@ def mortality_rate(mortality):
 
 
 def build_flock_current_report(flocks, transactions, accounts, report_date,
-                               mortality='0.4', quota_type='Egg Production'):
+                               mortality='0.4', quota_type='Egg Production', *, account_ids=None, account_id=None):
     """Return only report rows. Subtotals sum known measures and disclose gaps."""
+    flocks, transactions, accounts = flock_sources(flocks, transactions, accounts, account_ids, account_id)
     report_date = day(report_date)
     if report_date is None:
         raise ValueError('Report date is required.')

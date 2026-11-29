@@ -18,6 +18,7 @@ from app.services.report_center import (
     report_definition, report_xlsx, visible_catalog, FLOCK_RECORD_COUNT, FLOCK_RECORD_COUNT_LABEL, transaction_type_options,
     quota_account_label,
 )
+from app.services.report_producers import producer_options, producer_line
 from app.services.flock_current_report import build_flock_current_report
 from app.services.quota_reports import (build_quota_transactions_report,
     build_quota_leases_report, build_quota_history_report)
@@ -143,6 +144,23 @@ if section == "Report Library":
             if mode_key in st.session_state and st.session_state[mode_key] != include_archived: clear_report_results(st.session_state)
             st.session_state[mode_key] = include_archived
             if include_archived: repo = ArchiveReadView(repo)
+        report_account_ids = []
+        report_producer_line = 'Producers: All'
+        if definition.category in {'Flock','Quota'} and definition.status == 'Available':
+            producer_accounts = repo.get_accounts()
+            options = producer_options(producer_accounts)
+            labels = {identity:label for label,identity in options.items()}
+            selection_key = definition.handler+'_producers'
+            if selection_key in st.session_state:
+                st.session_state[selection_key] = [identity for identity in st.session_state[selection_key] if identity in labels]
+            report_account_ids = st.multiselect('Producers',list(labels),format_func=labels.get,
+                help='Leave empty for all producers.',key=selection_key)
+            report_producer_line = producer_line(producer_accounts,report_account_ids)
+            st.caption('NFPMC Allocation, Issuance for Province and Provincial Utilization remain province-wide. Producer rows and totals use the selected producers.')
+        def producer_result(frame):
+            if definition.category in {'Flock','Quota'}:
+                frame.attrs['producer_parameters'] = [report_producer_line]
+            return frame
         st.divider(); section_intro(definition.name, definition.description)
         if st.button("Close report", icon=":material/arrow_back:", key="close_library_report"):
             st.session_state.pop("report_center_open_report", None); st.rerun()
@@ -242,11 +260,8 @@ if section == "Report Library":
             else:
                 as_of = parameters[0].date_input('As of Date', value=halifax_today(), key=prefix+'_date')
             selected_type = parameters[2].selectbox('Quota Type', QUOTA_TYPES, index=QUOTA_TYPES.index('Egg Production'), key=prefix+'_type')
-            account_id, account_label = None, 'All Accounts'
+            account_label = report_producer_line.removeprefix('Producers: ')
             if prefix == 'quota_history':
-                account_options = {'All Accounts':None, **{quota_account_label(row)+' · '+str(row['ACCOUNT_ID']):row['ACCOUNT_ID'] for row in source_accounts.to_dict('records')}}
-                account_label = st.selectbox('Account', list(account_options), key=prefix+'_account')
-                account_id = account_options[account_label]
                 st.caption('Active owner transactions on Active Registrations; pre-Base and expired lease rows remain visible with zero Adjust. Stored rows are not split or merged.')
             else:
                 st.caption('Active owner transactions on Active Registrations; registration dates do not limit listing. Related Account is the counterparty. Explicit DEV_TEST data is excluded.')
@@ -257,18 +272,19 @@ if section == "Report Library":
                     inactive_ids = get_inactive_quota_transaction_ids(repo, source_transactions.get('QUOTA_TRANSACTION_ID',pd.Series(dtype=object)).tolist(), user=user)
                     args = (source_accounts, source_registrations, source_transactions, inactive_ids)
                     if prefix == 'quota_transactions':
-                        result, metadata = build_quota_transactions_report(*args, start, as_of, selected_type)
+                        result, metadata = build_quota_transactions_report(*args, start, as_of, selected_type, account_ids=report_account_ids)
                     elif prefix == 'quota_history':
-                        result, metadata = build_quota_history_report(*args, as_of, selected_type, account_id, rules=load_rules())
+                        result, metadata = build_quota_history_report(*args, as_of, selected_type, rules=load_rules(), account_ids=report_account_ids)
                     else:
-                        result, metadata = build_quota_leases_report(*args, as_of, selected_type, by_end_date=prefix == 'quota_leases_by_end_date')
-                    st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
+                        result, metadata = build_quota_leases_report(*args, as_of, selected_type, by_end_date=prefix == 'quota_leases_by_end_date', account_ids=report_account_ids)
+                    st.session_state[prefix+'_result'] = producer_result(annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result)
                     st.session_state[prefix+'_metadata'] = metadata
                     st.session_state[prefix+'_applied_account'] = account_label
                 except ValueError as exc:
                     show_data_error(exc)
             result = st.session_state.get(prefix+'_result')
             if isinstance(result,pd.DataFrame):
+                for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                 metadata = st.session_state[prefix+'_metadata']
                 st.markdown(metadata['header'])
                 if prefix == 'quota_history':
@@ -291,11 +307,10 @@ if section == "Report Library":
         elif definition.handler in {"quota_summary", "quota_summary_details"}:
             prefix = definition.handler
             accounts = repo.get_accounts()
-            account_options = {"All Accounts": None, **{quota_account_label(row): row['ACCOUNT_ID'] for row in accounts.to_dict('records')}}
             params = st.columns(4)
             as_of = params[0].date_input("As of Date", value=halifax_today(), key=prefix+"_as_of")
             quota_type = params[1].selectbox("Quota Type", QUOTA_TYPES, key=prefix+"_type")
-            account_label = params[2].selectbox("Account", list(account_options), key=prefix+"_account")
+            account_label = report_producer_line.removeprefix('Producers: ')
             status = params[3].selectbox("Status", ["Active", "Inactive", "Expired", "All"], key=prefix+"_status")
             st.write("Review quota by Account at the selected as-of date.")
             st.info("Amounts are unknown when transaction state evidence is unavailable.")
@@ -310,8 +325,8 @@ if section == "Report Library":
                 st.session_state.pop(prefix+'_result', None)
                 try:
                     builder = build_quota_summary if prefix == 'quota_summary' else build_quota_summary_details
-                    result, metrics = builder(repo, user=user, as_of_date=as_of, quota_type=quota_type, account_id=account_options[account_label], status=None if status == "All" else status)
-                    st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
+                    result, metrics = builder(repo, user=user, as_of_date=as_of, quota_type=quota_type, account_ids=report_account_ids, status=None if status == "All" else status)
+                    st.session_state[prefix+'_result'] = producer_result(annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result)
                     st.session_state[prefix+'_metrics'] = metrics
                     st.session_state[prefix+'_execution'] = dt.datetime.now(dt.timezone.utc)
                     st.session_state[prefix+'_parameters'] = {
@@ -323,6 +338,7 @@ if section == "Report Library":
             result = st.session_state.get(prefix+"_result")
             metrics = st.session_state.get(prefix+"_metrics")
             if isinstance(result, pd.DataFrame):
+                for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                 applied = st.session_state.get(prefix+"_parameters", {})
                 section_intro("Results")
                 st.caption(
@@ -376,14 +392,15 @@ if section == "Report Library":
                                 result = build_flock_summary_report(flocks, repo.get_flock_transactions(), accounts,
                                     repo.get_facilities(), calendar, first, last, mortality, quota_type, grouped,
                                     registrations=registrations, quota_transactions=quota_transactions,
-                                    inactive_transaction_ids=inactive_ids, rules=load_rules())
-                            st.session_state['flock_summary_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
+                                    inactive_transaction_ids=inactive_ids, rules=load_rules(), account_ids=report_account_ids)
+                            st.session_state['flock_summary_result'] = producer_result(annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result)
                             st.session_state['flock_summary_parameters'] = [f'Production Week: {first} to {last}', f'Quota Type: {quota_type} · Mortality: {mortality}% per month', WEEKLY_INVENTORY_CAPTION]
                             audit('RUN_REPORT', definition.report_id, {'row_count':len(result)})
                         except ValueError as exc:
                             st.info(str(exc))
                     result = st.session_state.get('flock_summary_result')
                     if isinstance(result, pd.DataFrame):
+                        for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                         if result.empty: st.info('No flock inventory rows match the selected weeks and parameters.')
                         else: st.dataframe(quota_display_frame(result), hide_index=True, width='stretch')
                         for note in result.attrs.get('notes', []):
@@ -397,20 +414,21 @@ if section == "Report Library":
             mortality = params[1].number_input('Mortality (% per month)', min_value=0.0, value=0.4, step=0.1, format='%.3f', key=handler+'_mortality')
             kinds = {str(value).strip() for value in source_flocks.get('FLOCK_QUOTA_TYPE', pd.Series(dtype=object)).dropna() if str(value).strip()}
             selected_type = params[2].selectbox('Quota Type', ['Egg Production', 'All', *sorted(kinds-{'Egg Production','All','Special Permit'})], key=handler+'_type')
-            st.caption('All producers with positive confirmed quota are listed. Over-quota Account Total percentages are highlighted red. Uses the Flock Status scope and confirmed Egg Production quota basis.')
+            st.caption('Selected producers with positive confirmed quota are listed (empty selection means all). Over-quota Account Total percentages are highlighted red. Uses the Flock Status scope and confirmed Egg Production quota basis.')
             if st.button('Run Report', type='primary', key='run_'+handler):
                 st.session_state.pop(handler+'_result', None)
                 try:
                     quotas, reasons = load_flock_report_quotas(source_accounts, as_of)
                     result, summary = build_producers_over_quota_report(source_flocks, repo.get_flock_transactions(),
-                        source_accounts, repo.get_facilities(), quotas, as_of, mortality, selected_type)
-                    st.session_state[handler+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
+                        source_accounts, repo.get_facilities(), quotas, as_of, mortality, selected_type, account_ids=report_account_ids)
+                    st.session_state[handler+'_result'] = producer_result(annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result)
                     st.session_state[handler+'_summary'] = summary
                     st.session_state[handler+'_reasons'] = reasons
                 except ValueError as exc:
                     show_data_error(exc)
             result = st.session_state.get(handler+'_result')
             if isinstance(result, pd.DataFrame):
+                for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                 summary = st.session_state[handler+'_summary']
                 summary_lines = pdf_summary_lines(summary, definition.report_id)
                 st.caption(result.attrs['header'])
@@ -447,14 +465,6 @@ if section == "Report Library":
                 kinds.discard('Special Permit')
             options = ['Egg Production', 'All', *sorted(kinds - {'Egg Production', 'All'})]
             selected_type = params[2].selectbox('Quota Type', options, key=handler+'_type')
-            account_id, account_label = None, ''
-            if handler == 'flock_status_producer':
-                account_labels = {str(row['ACCOUNT_ID']): f"{stored_text(row.get('ORGANIZATION_NAME')) or ''} · {stored_text(row.get('REGISTRATION_NUMBER')) or ''} · {row['ACCOUNT_ID']}" for row in source_accounts.to_dict('records')}
-                account_id = st.selectbox('Account', [None, *sorted(account_labels, key=lambda identity: account_labels[identity].casefold())], format_func=lambda identity: account_labels.get(identity, 'Select an Account'), key=handler+'_account')
-                account_label = account_labels.get(account_id, '')
-                if account_id is None:
-                    st.session_state.pop(handler+'_result', None)
-                    st.info('Select an Account to run Flock Status Report by Producer.')
             from_age, to_age, count_type = 19, 299, 'All'
             if handler == 'flock_salmonella_schedule':
                 extra = st.columns(2)
@@ -481,28 +491,28 @@ if section == "Report Library":
                     st.write('Quota uses confirmed Account Egg Production positions at the report/end date. Unavailable state evidence leaves quota unknown. Totals sum known values.')
             elif handler == 'flock_status_producer':
                 with st.expander('Calculation details', expanded=False):
-                    st.write('NFPMC Allocation is province-wide confirmed Egg Production quota. Issuance is the selected Account quota. Provincial Utilization divides Account inventory by province allocation; row Util. divides by Account quota. Unavailable evidence remains unknown.')
-            if st.button('Run Report', type='primary', key='run_'+handler, disabled=handler == 'flock_status_producer' and account_id is None):
+                    st.write('NFPMC Allocation, Issuance for Province and Provincial Utilization use all producers. Producer row Util. divides the producer inventory by its quota. Unavailable evidence remains unknown.')
+            if st.button('Run Report', type='primary', key='run_'+handler):
                 st.session_state.pop(handler+'_result', None)
                 try:
                     quotas, reasons = load_flock_report_quotas(source_accounts, start if handler == 'scheduled_flock_placements' else as_of) if handler not in {'flocks_needing_counts', 'flock_salmonella_schedule'} else ({}, [])
                     summary = None
                     if handler == 'flock_status_producer':
-                        result, summary = build_flock_status_by_producer_report(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), quotas, as_of, account_id, mortality, selected_type)
+                        result, summary = build_flock_status_by_producer_report(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), quotas, as_of, mortality=mortality, quota_type=selected_type, account_ids=report_account_ids)
                     elif handler == 'flock_salmonella_schedule':
-                        result = build_flock_salmonella_schedule(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), as_of, mortality, selected_type, from_age, to_age)
+                        result = build_flock_salmonella_schedule(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), as_of, mortality, selected_type, from_age, to_age, account_ids=report_account_ids)
                     elif handler == 'scheduled_flock_placements':
-                        result = build_scheduled_flock_placements(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), quotas, start, as_of, mortality, selected_type)
+                        result = build_scheduled_flock_placements(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), quotas, start, as_of, mortality, selected_type, account_ids=report_account_ids)
                     elif handler == 'flock_status':
-                        result, summary = build_flock_status_report(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), quotas, as_of, mortality, selected_type)
+                        result, summary = build_flock_status_report(source_flocks, repo.get_flock_transactions(), source_accounts, repo.get_facilities(), quotas, as_of, mortality, selected_type, account_ids=report_account_ids)
                     elif handler == 'flocks_counted':
-                        result = build_flocks_counted_report(source_flocks, repo.get_flock_transactions(), source_accounts, quotas, start, as_of, selected_type)
+                        result = build_flocks_counted_report(source_flocks, repo.get_flock_transactions(), source_accounts, quotas, start, as_of, selected_type, account_ids=report_account_ids)
                     elif handler == 'flocks_needing_counts':
-                        result = build_flocks_needing_counts_report(source_flocks, repo.get_flock_transactions(), source_accounts, as_of, selected_type, from_age, to_age, count_type)
+                        result = build_flocks_needing_counts_report(source_flocks, repo.get_flock_transactions(), source_accounts, as_of, selected_type, from_age, to_age, count_type, account_ids=report_account_ids)
                     else:
-                        result = build_flock_disposals_report(source_flocks, source_accounts, quotas, start, as_of, selected_type, transactions=repo.get_flock_transactions(transaction_type='Delivery'))
+                        result = build_flock_disposals_report(source_flocks, source_accounts, quotas, start, as_of, selected_type, transactions=repo.get_flock_transactions(transaction_type='Delivery'), account_ids=report_account_ids)
                         reasons = [*reasons, *result.attrs.get('notes', [])]
-                    st.session_state[handler+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
+                    st.session_state[handler+'_result'] = producer_result(annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result)
                     st.session_state[handler+'_summary'] = summary
                     st.session_state[handler+'_reasons'] = reasons
                     applied = f'As of/end date: {as_of} · Quota Type: {selected_type}'
@@ -512,8 +522,6 @@ if section == "Report Library":
                             applied += f' · Mortality: {mortality}% (unused)'
                     elif handler in {'flock_status', 'flock_status_producer'}:
                         applied += f' · Mortality: {mortality}% per month'
-                        if handler == 'flock_status_producer':
-                            applied += f' · Account: {account_label}'
                     elif handler == 'flock_salmonella_schedule':
                         applied += f' · Mortality: {mortality}% per month · Age: {from_age}–{to_age}'
                     else:
@@ -523,11 +531,12 @@ if section == "Report Library":
                     show_data_error(exc)
             result = st.session_state.get(handler+'_result')
             if isinstance(result, pd.DataFrame):
+                for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                 st.caption(st.session_state[handler+'_parameters'])
                 summary = st.session_state.get(handler+'_summary')
                 if summary is not None:
                     for label in ('Inventory Birds', 'NFPMC Allocation', 'Provincial Utilization', 'Issuance for Province', 'Producers with Quota'):
-                        st.metric(label, quota_count_text(summary[label]) if summary[label] is not None else '—')
+                        st.metric(label+' (province-wide)' if label in {'NFPMC Allocation','Issuance for Province'} else label, quota_count_text(summary[label]) if summary[label] is not None else '—')
                     st.caption(summary['Notes'])
                 for reason in st.session_state.get(handler+'_reasons', []):
                     st.caption(reason)
@@ -558,8 +567,8 @@ if section == "Report Library":
                 st.session_state.pop('flock_age_result', None)
                 try:
                     quotas, quota_reasons = load_flock_report_quotas(age_accounts, age_date)
-                    result, summary = build_flock_age_report(age_flocks, repo.get_flock_transactions(), age_accounts, repo.get_facilities(), quotas, age_date, age_mortality, age_type)
-                    st.session_state.flock_age_result = result
+                    result, summary = build_flock_age_report(age_flocks, repo.get_flock_transactions(), age_accounts, repo.get_facilities(), quotas, age_date, age_mortality, age_type, account_ids=report_account_ids)
+                    st.session_state.flock_age_result = producer_result(result)
                     st.session_state.flock_age_summary = summary
                     st.session_state.flock_age_quota_reasons = quota_reasons
                     st.session_state.flock_age_parameters = f'As of: {age_date} · Mortality: {age_mortality}% · Quota Type: {age_type}'
@@ -567,10 +576,11 @@ if section == "Report Library":
                     show_data_error(exc)
             result = st.session_state.get('flock_age_result')
             if isinstance(result, pd.DataFrame):
+                for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                 st.caption(st.session_state.flock_age_parameters)
                 summary = st.session_state.flock_age_summary
                 for label in ('Inventory Birds', 'NFPMC Allocation', 'Provincial Utilization', 'Issuance for Province', 'Producers with Quota'):
-                    st.metric(label, quota_count_text(summary[label]) if summary[label] is not None else '—')
+                    st.metric(label+' (province-wide)' if label in {'NFPMC Allocation','Issuance for Province'} else label, quota_count_text(summary[label]) if summary[label] is not None else '—')
                 st.caption(summary['Notes'])
                 for reason in st.session_state.get('flock_age_quota_reasons', []):
                     st.caption(reason)
@@ -587,16 +597,10 @@ if section == "Report Library":
         elif definition.handler in ('flock_current', 'flock_current_producer'):
             source_flocks = repo.get_flocks()
             prefix = 'flock_current_producer' if definition.handler == 'flock_current_producer' else 'flock_current'
-            selected_account = None
-            if definition.handler == 'flock_current_producer':
-                producer_accounts = repo.get_accounts()
-                account_labels = {str(r.ACCOUNT_ID): f"{stored_text(r.ORGANIZATION_NAME) or ''} · {stored_text(r.REGISTRATION_NUMBER) or ''} · {r.ACCOUNT_ID}" for r in producer_accounts.itertuples()}
-                selected_account = st.selectbox('Account', list(account_labels), format_func=account_labels.get, key=prefix+'_account') if account_labels else None
-                source_flocks = source_flocks.loc[source_flocks.ACCOUNT_ID.eq(selected_account)]
             kinds = sorted({str(value).strip() for value in source_flocks.get('FLOCK_QUOTA_TYPE', pd.Series(dtype=object)).dropna() if str(value).strip()})
             options = ['All', *kinds]
             params = st.columns(3)
-            report_date = params[0].date_input('As of Date' if selected_account is not None else 'Report date', value=halifax_today(), key=prefix+'_date')
+            report_date = params[0].date_input('Report date', value=halifax_today(), key=prefix+'_date')
             mortality = params[1].text_input('Mortality (% per month)', value='0.4', key=prefix+'_mortality')
             selected_type = params[2].selectbox('Quota Type', options, index=options.index('Egg Production') if 'Egg Production' in options else 0, key=prefix+'_type')
             st.warning('Provisional inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit.')
@@ -605,13 +609,14 @@ if section == "Report Library":
             if st.button('Run Report', type='primary', key='run_'+prefix):
                 st.session_state.pop(prefix+'_result', None)
                 try:
-                    result = build_flock_current_report(source_flocks, repo.get_flock_transactions(), repo.get_accounts(), report_date, mortality, selected_type)
-                    st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
-                    st.session_state[prefix+'_parameters'] = f'Report date: {report_date} · Mortality: {mortality}% per month · Quota Type: {selected_type}' + (f' · Account: {account_labels[selected_account]}' if selected_account is not None else '')
+                    result = build_flock_current_report(source_flocks, repo.get_flock_transactions(), repo.get_accounts(), report_date, mortality, selected_type, account_ids=report_account_ids)
+                    st.session_state[prefix+'_result'] = producer_result(annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result)
+                    st.session_state[prefix+'_parameters'] = f'Report date: {report_date} · Mortality: {mortality}% per month · Quota Type: {selected_type}'
                 except ValueError as exc:
                     show_data_error(exc)
             result = st.session_state.get(prefix+'_result')
             if isinstance(result, pd.DataFrame):
+                for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                 st.caption(st.session_state[prefix+'_parameters'])
                 if result.empty:
                     st.info('No Flocks match the report parameters.')

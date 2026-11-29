@@ -64,6 +64,15 @@ def test_bayview_legacy_rows_and_producer_summary():
     pd.testing.assert_frame_equal(result.reset_index(drop=True),province.loc[province['Reg No'].eq('7038')].reset_index(drop=True))
     assert summary['NFPMC Allocation'] == province_summary['NFPMC Allocation']
     assert province_summary['Inventory Birds'] == 17060
+    selected, selected_summary = build_flock_status_by_producer_report(f,t,a,b,q,DAY,account_ids=['a'])
+    pd.testing.assert_frame_equal(selected,result)
+    for key in ('NFPMC Allocation','Issuance for Province','Provincial Utilization'):
+        assert selected_summary[key] == province_summary[key]
+    for ids in (['a','b'],[]):
+        combined, combined_summary = build_flock_status_by_producer_report(f,t,a,b,q,DAY,account_ids=ids)
+        pd.testing.assert_frame_equal(combined,province)
+        for key in province_summary:
+            if key != 'Notes': assert combined_summary[key] == province_summary[key]
     for actual,before in zip((f,t,a,b),originals):
         pd.testing.assert_frame_equal(actual,before)
 
@@ -142,13 +151,13 @@ def test_page_selection_summary_exports_and_empty_message(tmp_path,monkeypatch):
     app.session_state['report_center_open_report'] = 'flock-status-producer'
     app.run()
     assert not app.exception and not app.error
-    assert any('Select an Account' in info.value for info in app.info)
-    assert app.button(key='run_flock_status_producer').disabled
+    assert app.multiselect(key='flock_status_producer_producers').value == []
+    assert not app.button(key='run_flock_status_producer').disabled
     assert not app.dataframe
     assert app.text_input(key='flock_status_producer_mortality').value == '0.4'
     assert app.selectbox(key='flock_status_producer_type').value == 'Egg Production'
     assert app.date_input(key='flock_status_producer_date').label == 'Report Date'
-    app.selectbox(key='flock_status_producer_account').set_value('a')
+    app.multiselect(key='flock_status_producer_producers').set_value(['a'])
     app.date_input(key='flock_status_producer_date').set_value(DAY)
     app.run()
     app.button(key='run_flock_status_producer').click().run()
@@ -158,9 +167,15 @@ def test_page_selection_summary_exports_and_empty_message(tmp_path,monkeypatch):
     assert result['Permit No'].tolist() == ['Total','40368','40382','40407']
     assert 'FLOCK_ID' not in result
     assert {metric.label:metric.value for metric in app.metric} == {
-        'Inventory Birds':'16560','NFPMC Allocation':'1027985','Provincial Utilization':'1.61%',
-        'Issuance for Province':'16152','Producers with Quota':'1'}
+        'Inventory Birds':'16560','NFPMC Allocation (province-wide)':'1027985','Provincial Utilization':'1.66%',
+        'Issuance for Province (province-wide)':'1027985','Producers with Quota':'1'}
     assert len(app.get('download_button')) == 3
-    app.selectbox(key='flock_status_producer_account').set_value(None).run()
-    assert not app.exception and not app.error and not app.dataframe
-    assert any('Select an Account' in info.value for info in app.info)
+    app.multiselect(key='flock_status_producer_producers').set_value(['a','b']).run()
+    app.button(key='run_flock_status_producer').click().run()
+    assert not app.exception and not app.error
+    assert set(app.dataframe[0].value['Reg No']) == {'7038','9999'}
+    app.multiselect(key='flock_status_producer_producers').set_value([]).run()
+    app.button(key='run_flock_status_producer').click().run()
+    assert not app.exception and not app.error
+    assert set(app.dataframe[0].value['Reg No']) == {'7038','9999'}
+    assert app.session_state['flock_status_producer_result'].attrs['producer_parameters'] == ['Producers: All']
