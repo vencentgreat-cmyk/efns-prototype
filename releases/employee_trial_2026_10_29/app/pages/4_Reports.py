@@ -110,10 +110,10 @@ def template_record_selector(entity: str):
 
 if section == "Report Library":
     catalog = visible_catalog(user)
-    search, category, report_type = st.columns([2, 1, 1])
+    search, report_type = st.columns([3, 1])
     keyword = search.text_input("Search reports", placeholder="Report name or description", key="report_library_search")
     categories = sorted({item.category for item in catalog})
-    category_value = category.selectbox("Category", ["All", *categories], key="report_library_category")
+    category_value = st.radio("Category", ["All", *categories], horizontal=True, key="report_library_category")
     types = sorted({item.report_type for item in catalog})
     type_value = report_type.selectbox("Type", ["All", *types], key="report_library_type")
     filtered = [item for item in catalog if (category_value == "All" or item.category == category_value) and (type_value == "All" or item.report_type == type_value) and (not keyword or keyword.casefold() in f"{item.name} {item.description}".casefold())]
@@ -121,14 +121,17 @@ if section == "Report Library":
     if not filtered:
         st.info("No reports match the current filters.")
     section_intro("Report Library")
-    for item in filtered:
-        with st.container():
-            title, action = st.columns([5, 1])
-            with title:
-                section_intro(item.name, level=3)
-            title.caption(f"{item.category} · {item.report_type} · {item.status}")
-            title.write(item.description)
-            title.caption("Parameters: " + ", ".join(item.parameters))
+    with st.container(gap=None):
+        headers = st.columns([4.5, 1.2, 1.5, 1.7, 0.8], gap="small", vertical_alignment="center")
+        for column, label in zip(headers, ("Report", "Category", "Type", "Status", "")):
+            if label: column.caption(label)
+        for item in filtered:
+            title, category_label, type_label, status, action = st.columns(
+                [4.5, 1.2, 1.5, 1.7, 0.8], gap="small", vertical_alignment="center")
+            title.caption(item.name, help=item.description + "\n\nParameters: " + ", ".join(item.parameters))
+            category_label.caption(item.category)
+            type_label.caption(item.report_type)
+            status.caption(item.status)
             if action.button("Open" if item.status == 'Available' else 'Details', key=f"open_report_{item.report_id}", width="stretch"):
                 st.session_state.report_center_open_report = item.report_id
                 st.rerun()
