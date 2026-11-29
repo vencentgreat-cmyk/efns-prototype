@@ -2,7 +2,7 @@
   "status": "LOCAL ONLY; no live query/deployment",
   "baseline": "RELEASE_SOURCE_MANIFEST.json saved deployment, LF-normalized review comparison",
   "baseline_files": 89,
-  "candidate_artifacts": 136,
+  "candidate_artifacts": 137,
   "runtime_changes": [
     {
       "path": "data/importing.py",
@@ -217,7 +217,7 @@
       "status": "MODIFIED",
       "reason": "2026-11-02: parameterized entity/ID-filtered, ordered, limited revision read; equivalent bounded memory path. No transaction/write logic changes.",
       "baseline_lf_sha256": "2d542fd6d12a2ac9acab51b2ac55bb7c29dfe64364d2a42f80b4312f569e7b7d",
-      "candidate_lf_sha256": "9a58e24f8f05b4d45be08aebefd94ee455d2f625a47578b48b31c73c68b73cf1"
+      "candidate_lf_sha256": "be973897420f4a0cebca8696fc3858f1e1910b51466b6aea76667bd85ada536a"
     },
     {
       "path": "data/repositories/mock.py",
@@ -1316,6 +1316,20 @@
       "status": "ADDED",
       "reason": "Account Primary Contact form input and synthetic regression tests; existing persistence and PDF layout retained.",
       "candidate_lf_sha256": "d7308ca63fc50e9a842dac68a5c099c388273c172cd8e2e88b275cacb445d547"
+    }
+  ],
+  "flock_disposal_on_flock_page_20261129": [
+    {
+      "path": "app/services/disposal_choices.py",
+      "status": "ADDED",
+      "reason": "Restore Flock-page disposal editing, scheduled END and legacy plant choices without a Disposal transaction type.",
+      "candidate_lf_sha256": "f424341b78e379ac80becd751bd545a43442aabb1525559214153f931453d6d6"
+    },
+    {
+      "path": "tests/test_scheduled_disposal.py",
+      "status": "ADDED",
+      "reason": "Restore Flock-page disposal editing, scheduled END and legacy plant choices without a Disposal transaction type.",
+      "candidate_lf_sha256": "c7f3d323d678e359d98966e4eaa0c34db88135bc210ec341e65764a80d442e9e"
     }
   ]
 }
