@@ -14,7 +14,8 @@ import pandas as pd
 import streamlit as st
 
 from app.auth import require_operational_page, can_current, current_user
-from app.services.flock_disposal_entry import FLOCK_ACTIVITY_FIELDS
+from app.services.flock_disposal_entry import save_flock_edit
+from app.services.disposal_choices import legacy_disposal_choices, OTHER_DISPOSAL
 from app.security import Permission
 from app.services.flock_related import flock_quota_link
 from app.navigation import format_timestamp, list_command_bar, open_module, open_view, read_record_view, record_command_bar, related_records_table, saved_view_selector, selected_row_index, timestamp_column
@@ -157,7 +158,7 @@ else:
                 right.markdown(f"**Status**  \n{current.get('STATUS')}")
             render_quota_usage(repo, current)
         with details:
-            detail_fields = [key for key in current if key not in {"FLOCK_NUMBER", "CREATED_AT", "UPDATED_AT"}]
+            detail_fields = [key for key in current if key not in {"FLOCK_NUMBER", "CREATED_AT", "UPDATED_AT", "DISPOSAL_METHOD"}]
             st.dataframe(pd.DataFrame({"Field": [field_label(key, flock=True) for key in detail_fields], "Value": [str(current[key]) if current[key] is not None else "—" for key in detail_fields]}), width="stretch", hide_index=True)
         with related:
             with st.container(border=True):
@@ -224,6 +225,7 @@ else:
                 if view.record_id:
                     bird_count = current.get('BIRD_COUNT')
                     left.markdown(f"**Bird Count**  \n{text(bird_count) or '—'}")
+                    left.caption('Change Bird Count on Flock Transactions (Count, Removal, Delivery or Sale).')
                 else:
                     bird_count = left.number_input("Bird Count *", min_value=0, value=0,key="flock_form_birds")
                 egg_colour = left.selectbox("Flock Colour", stored_options(EGG_COLOURS,current.get("EGG_COLOUR"),bool(view.record_id)), index=(stored_index(EGG_COLOURS,current.get("EGG_COLOUR")) if view.record_id else option_index(list(EGG_COLOURS), current.get("EGG_COLOUR"))), key="flock_form_colour")
@@ -239,13 +241,14 @@ else:
                         left.caption(f"Calculated from Hatch Date: {calculated_placement.isoformat()}")
                     if calculated_disposal and calculated_disposal != optional_form_date(current.get("EST_DISPOSAL")):
                         right.caption(f"Calculated from Placement Date: {calculated_disposal.isoformat()}")
-                disposal_date = current.get('DISPOSAL_DATE') if view.record_id else None
-                birds_disposed = current.get('BIRDS_DISPOSED') if view.record_id else None
+                disposal_date = right.date_input("Disposal Date", value=optional_form_date(current.get("DISPOSAL_DATE")), key="flock_form_disposal")
                 if view.record_id:
-                    for field, label in [('BIRDS_DISPOSED', 'Birds Disposed'), ('DISPOSAL_DATE', 'Disposal Date'),
-                                         ('DISPOSAL_PLANT', 'Disposal Plant'), ('DISPOSAL_METHOD', 'Disposal Method')]:
-                        right.markdown(f"**{label}**  \n{text(current.get(field)) or '—'}")
-                    st.caption('Change these on Flock Transactions (Count, Removal or Disposal).')
+                    right.caption("A changed Disposal Date is recorded as an actual disposal event. Clearing it requires Record Review & History.")
+                birds_disposed_input = right.text_input("Birds Disposed",value=text(current.get("BIRDS_DISPOSED")) or "",key="flock_form_disposed_text")
+                plant_options = stored_options([None, *legacy_disposal_choices(repo), OTHER_DISPOSAL], current.get('DISPOSAL_PLANT'), bool(view.record_id))
+                plant_label = right.selectbox('Disposal Plant', plant_options, index=option_index(plant_options, current.get('DISPOSAL_PLANT')),
+                                              format_func=lambda value: '—' if value is None or value == '' else value, key='flock_form_disposal_plant')
+                disposal_plant = (right.text_input('Other Disposal Plant', max_chars=255, key='flock_form_disposal_plant_other').strip() or None) if plant_label == OTHER_DISPOSAL else plant_label
                 bird_strain = bird_strain_input(flocks, current.get('BIRD_STRAIN'), target=right)
                 comments = st.text_area("Comments", value=str(current.get("COMMENTS") or ""), key="flock_form_comments")
             if view.record_id:
@@ -256,26 +259,32 @@ else:
                 initial_time = st.time_input('Confirmed initial placement time (Atlantic / Halifax)',value=dt.time(12),key='flock_form_initial_time')
                 initial_reason = st.text_input('Evidence for initial position',key='flock_form_initial_reason')
                 st.session_state.setdefault('flock_form_initial_request',uuid.uuid4().hex)
-        capture_form('flock_form_',current,{'ACCOUNT_ID': ['flock_form_account'], 'FACILITY_ID': ['flock_form_account', 'flock_form_facility'], 'FACILITY_DETAIL_ID': ['flock_form_account', 'flock_form_detail', 'flock_form_facility'], 'QUOTA_ID': ['flock_form_account', 'flock_form_quota'], 'FLOCK_QUOTA_TYPE': ['flock_form_quota_type'], 'STATUS': ['flock_form_status'], 'CREATE_DELIVERY_TRANSACTION': ['flock_form_delivery'], 'PERMIT_NUMBER': ['flock_form_permit'], 'PERMIT_DATE': ['flock_form_permit_date'], 'HATCH_DATE': ['flock_form_hatch'], 'DATE_ORDERED': ['flock_form_ordered'], 'BIRD_COUNT': ['flock_form_birds'], 'EGG_COLOUR': ['flock_form_colour'], 'BIRD_STRAIN': ['flock_form_strain', 'flock_form_strain_other'], 'PLACEMENT_DATE': ['flock_form_placement'], 'EST_DISPOSAL': ['flock_form_est_disposal'], 'COMMENTS': ['flock_form_comments'], 'HATCHERY': ['flock_form_hatchery'], 'BREEDER': ['flock_form_breeder']})
+        capture_form('flock_form_',current,{'ACCOUNT_ID': ['flock_form_account'], 'FACILITY_ID': ['flock_form_account', 'flock_form_facility'], 'FACILITY_DETAIL_ID': ['flock_form_account', 'flock_form_detail', 'flock_form_facility'], 'QUOTA_ID': ['flock_form_account', 'flock_form_quota'], 'FLOCK_QUOTA_TYPE': ['flock_form_quota_type'], 'STATUS': ['flock_form_status'], 'CREATE_DELIVERY_TRANSACTION': ['flock_form_delivery'], 'PERMIT_NUMBER': ['flock_form_permit'], 'PERMIT_DATE': ['flock_form_permit_date'], 'HATCH_DATE': ['flock_form_hatch'], 'DATE_ORDERED': ['flock_form_ordered'], 'BIRD_COUNT': ['flock_form_birds'], 'EGG_COLOUR': ['flock_form_colour'], 'BIRD_STRAIN': ['flock_form_strain', 'flock_form_strain_other'], 'PLACEMENT_DATE': ['flock_form_placement'], 'EST_DISPOSAL': ['flock_form_est_disposal'], 'DISPOSAL_DATE': ['flock_form_disposal'], 'BIRDS_DISPOSED': ['flock_form_disposed_text'], 'DISPOSAL_PLANT': ['flock_form_disposal_plant', 'flock_form_disposal_plant_other'], 'COMMENTS': ['flock_form_comments'], 'HATCHERY': ['flock_form_hatchery'], 'BREEDER': ['flock_form_breeder']})
         if view.record_id:
-            # Also discard pre-deployment capture mappings for formerly editable fields.
-            for field in FLOCK_ACTIVITY_FIELDS:
+            # Old browser snapshots must not re-inject a Bird Count or Method edit.
+            for field in ('BIRD_COUNT', 'DISPOSAL_METHOD'):
                 st.session_state['flock_form___review']['fields'].pop(field, None)
         if action == "save":
-            record = {"FLOCK_ID": view.record_id, "ACCOUNT_ID": account_id, "FACILITY_ID": facility_id, "FACILITY_DETAIL_ID": detail_options[detail_label], "QUOTA_ID": quota_options[quota_label], "FLOCK_QUOTA_TYPE": quota_type, "STATUS": status, "CREATE_DELIVERY_TRANSACTION": create_delivery, "PERMIT_NUMBER": current.get("PERMIT_NUMBER") if view.record_id else permit_number.strip(), "PERMIT_DATE": permit_date, "HATCH_DATE": hatch_date, "DATE_ORDERED": ordered_date, "BIRD_COUNT": bird_count, "EGG_COLOUR": egg_colour, "BIRD_STRAIN": bird_strain or None, "PLACEMENT_DATE": placement_date, "EST_DISPOSAL": estimated_disposal, "DISPOSAL_DATE": disposal_date, "BIRDS_DISPOSED": birds_disposed, "COMMENTS": comments or None, "HATCHERY": hatchery, "BREEDER": breeder}
+            try:
+                birds_disposed = normalize_numeric_bind(birds_disposed_input,"BIRDS_DISPOSED",1,integer=True)
+            except RepositoryError as exc:
+                show_data_error(exc)
+                st.stop()
+            record = {"FLOCK_ID": view.record_id, "ACCOUNT_ID": account_id, "FACILITY_ID": facility_id, "FACILITY_DETAIL_ID": detail_options[detail_label], "QUOTA_ID": quota_options[quota_label], "FLOCK_QUOTA_TYPE": quota_type, "STATUS": status, "CREATE_DELIVERY_TRANSACTION": create_delivery, "PERMIT_NUMBER": current.get("PERMIT_NUMBER") if view.record_id else permit_number.strip(), "PERMIT_DATE": permit_date, "HATCH_DATE": hatch_date, "DATE_ORDERED": ordered_date, "BIRD_COUNT": bird_count, "EGG_COLOUR": egg_colour, "BIRD_STRAIN": bird_strain or None, "PLACEMENT_DATE": placement_date, "EST_DISPOSAL": estimated_disposal, "DISPOSAL_DATE": disposal_date, "BIRDS_DISPOSED": birds_disposed, "DISPOSAL_PLANT": disposal_plant, "COMMENTS": comments or None, "HATCHERY": hatchery, "BREEDER": breeder}
             if not view.record_id:
                 record.pop("FLOCK_ID")
                 record["FLOCK_NUMBER"] = permit_number.strip()
             else:
-                for field in FLOCK_ACTIVITY_FIELDS:
-                    record.pop(field, None)
+                record.pop('BIRD_COUNT', None)
                 record["EXPECTED_UPDATED_AT"] = st.session_state.get(expected_key)
             errors = []
+            if (not view.record_id or field_changed('flock_form_', 'DISPOSAL_PLANT')) and disposal_plant is not None and len(disposal_plant) > 255:
+                errors.append('Disposal Plant must be 255 characters or fewer.')
             if not view.record_id:
                 if not permit_number.strip():
                     errors.append("Permit Number is required.")
                 else:
-                    errors = validate_flock(repo, record)
+                    errors.extend(validate_flock(repo, record))
                     retry_id = creation_retry_id(record, st.session_state.get('_efns_request_flock_form_'), st.session_state.flock_form_initial_request if initial_confirmed else None)
                     errors.extend(duplicate_permit_errors(permit_number, repo.get_flocks(), accounts, facilities, current_id=retry_id))
             if errors:
@@ -283,8 +292,7 @@ else:
             else:
                 try:
                     if view.record_id:
-                        repo.check_flock_reference_change(record)
-                        saved_id = save_form(repo,'FLOCK',record,current,'flock_form_',revision_reason)
+                        saved_id = save_flock_edit(repo,record,current,revision_reason,actor=current_user().user_id)
                     elif initial_confirmed:
                         if not placement_date or not initial_reason.strip(): raise RepositoryError('Confirmed initial position requires placement date, time and evidence.')
                         saved_id = repo.create_flock_with_initial_position(record,dt.datetime.combine(placement_date,initial_time,ZoneInfo('America/Halifax')),initial_reason,st.session_state.flock_form_initial_request)

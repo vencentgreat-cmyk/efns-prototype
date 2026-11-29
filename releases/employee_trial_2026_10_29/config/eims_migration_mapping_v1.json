@@ -52,7 +52,7 @@
       "required":["FLOCK_TRANSACTION_ID","FLOCK_ID","TRANSACTION_TYPE","QUANTITY","TRANSACTION_DATE"],
       "natural_key":["FLOCK_TRANSACTION_ID"],
       "fields":{"FLOCK_TRANSACTION_ID":"string","FLOCK_ID":"string","TRANSACTION_TYPE":"choice","QUANTITY":"decimal","TRANSACTION_DATE":"date","NOTES":"string"},
-      "choices":{"TRANSACTION_TYPE":["Count","Delivery","Removal","Sale","Disposal"]},
+      "choices":{"TRANSACTION_TYPE":["Count","Delivery","Removal","Sale"]},
       "numeric_rules":{"QUANTITY":{"min_exclusive":0,"max":1000000}},
       "foreign_keys":{"FLOCK_ID":["FLOCK","FLOCK_ID"]}
     },

@@ -1,141 +1,123 @@
-"""Flock changing values are transaction-managed; synthetic page acceptance."""
+"""Synthetic disposal-form acceptance; no Snowflake access."""
 import datetime as dt
-from pathlib import Path
 import pandas as pd
 import pytest
 
 from tests.test_staff_workflows import chain
-from tests.test_flock_form_legacy import form_chain, new_form
-from tests.test_flocks_accounts_legacy_labels import open_page, ENTRIES
-from tests.test_review_integrated import new_transaction_page
 from tests.test_review_findings import editing
 from data.repositories.base import RepositoryError
 
 
 def disposal_form(chain, tmp_path, monkeypatch):
-    repo, _, _, _, _, flock, _ = chain
+    repo, account, other, facility, quota, flock, record = chain
     repo._flocks = repo._flocks.astype(object)
     repo._flocks.loc[repo._flocks.FLOCK_ID.eq(flock), 'BIRD_COUNT'] = 2000
-    app = new_transaction_page(repo, tmp_path, monkeypatch)
-    app.selectbox(key='flock_tx_form_type').select('Disposal').run()
-    app.number_input(key='flock_tx_form_quantity').set_value(1901)
-    app.date_input(key='flock_tx_form_date').set_value(dt.date(2026, 11, 21))
-    app.text_area(key='flock_tx_form_notes').input('Synthetic disposal entry')
+    repo._flocks.loc[repo._flocks.FLOCK_ID.eq(flock), 'PLACEMENT_DATE'] = dt.date(2026, 1, 1)
+    repo._flocks.loc[repo._flocks.FLOCK_ID.eq(flock), 'DISPOSAL_METHOD'] = 'Retained legacy method'
+    repo.upsert_account(dict(ORGANIZATION_NAME='Synthetic disposal destination', DISPOSAL_PLANT_ROLE=True))
+    app = editing(repo, '5_Flocks.py', '5_Flocks', 'flock', flock, tmp_path, monkeypatch)
+    app.selectbox(key='flock_form_disposal_plant').select('Synthetic disposal destination')
+    app.date_input(key='flock_form_disposal').set_value(dt.date(2026, 11, 21))
+    app.text_input(key='flock_form_disposed_text').input('1901')
+    app.text_input(key='flock_form_revision_reason').input('disposal entry')
     return repo, flock, app
 
 
-def test_exact_disposal_scenario_uses_transactions_with_revision_audit_and_one_end(chain, tmp_path, monkeypatch):
+def test_one_save_corrects_quantity_and_records_one_actual_end(chain, tmp_path, monkeypatch):
     repo, flock, app = disposal_form(chain, tmp_path, monkeypatch)
-    app.button(key='flock_tx_record_save').click().run()
+    app.button(key='flock_record_save').click().run()
     assert not app.exception and not app.error
     saved = repo.get_flock(flock)
-    assert saved['BIRDS_DISPOSED'] == 1901 and saved['BIRD_COUNT'] == 2000 and saved['STATUS'] == 'Active'
     assert pd.Timestamp(saved['DISPOSAL_DATE']).date() == dt.date(2026, 11, 21)
-    assert len(repo.get_flock_events(flock)) == 1
+    assert saved['BIRDS_DISPOSED'] == 1901 and saved['BIRD_COUNT'] == 2000
+    assert saved['STATUS'] == 'Active'
+    assert saved['DISPOSAL_PLANT'] == 'Synthetic disposal destination'
+    assert saved['DISPOSAL_METHOD'] == 'Retained legacy method'
+    events = repo.get_flock_events(flock)
+    assert len(events) == 1 and events.iloc[0].EVENT_TYPE == 'END'
+    assert pd.Timestamp(events.iloc[0].EFFECTIVE_AT).hour == 16  # noon Halifax in November
     revisions = repo.get_record_revisions_for('FLOCK', flock)
     assert len(revisions) == 1 and revisions.iloc[0].CHANGE_KIND == 'QUANTITY_CORRECTION'
-    assert len(repo._migration_review_audit) == 3
+    assert revisions.iloc[0].REASON == 'disposal entry'
+    assert pd.isna(revisions.iloc[0].AFTER_DATA.get('DISPOSAL_DATE'))
+    assert repo._migration_review_audit
+    assert app.session_state['flock_form_disposal_pending']['event_saved']
 
 
-@pytest.mark.parametrize('entry,prefix', ENTRIES)
-def test_existing_flock_has_readonly_values_and_old_widget_state_cannot_rewrite_them(form_chain, tmp_path, monkeypatch, entry, prefix):
-    repo, _, _, flock = form_chain
-    protected = dict(BIRD_COUNT=10, BIRDS_DISPOSED=2, DISPOSAL_DATE=dt.date(2026, 11, 21),
-                     DISPOSAL_PLANT='Synthetic stored plant', DISPOSAL_METHOD='Synthetic stored method')
-    repo._flocks = repo._flocks.astype(object)
-    for field, value in protected.items():
-        repo._flocks.loc[repo._flocks.FLOCK_ID.eq(flock), field] = value
-    app = open_page(form_chain, tmp_path, monkeypatch, entry, prefix, 'flock')
-    app.session_state['_efns_record_5_Flocks_view'] = 'edit'
-    app.session_state['_efns_record_5_Flocks_id'] = flock
-    app.run()
-    assert not app.exception
-    for label in ('Bird Count', 'Birds Disposed', 'Disposal Date', 'Disposal Plant', 'Disposal Method'):
-        assert any('**'+label+'**' in block.value for block in app.markdown)
-    assert any(block.value == 'Change these on Flock Transactions (Count, Removal or Disposal).' for block in app.caption)
-    keys = {widget.key for group in (app.text_input, app.number_input, app.date_input, app.selectbox) for widget in group}
-    assert not keys.intersection({'flock_form_birds_text','flock_form_birds','flock_form_disposal','flock_form_disposed_text'})
-    # Simulate stale pre-deployment widgets and their old capture mappings.
-    for field in protected:
-        key = 'flock_form_stale_'+field
-        app.session_state[key] = 'tampered value'
-        app.session_state['flock_form___review']['fields'][field] = [key]
-        app.session_state['flock_form___review']['widgets'][key] = 'old value'
-    app.text_area(key='flock_form_comments').input('Synthetic other field correction')
-    app.text_input(key='flock_form_revision_reason').input('Synthetic note correction')
-    app.button(key='flock_record_save').click().run()
-    assert not app.exception and not app.error
-    saved = repo.get_flock(flock)
-    for field, value in protected.items():
-        assert saved[field] == value
-    assert saved['COMMENTS'] == 'Synthetic other field correction'
-    revisions = repo.get_record_revisions_for('FLOCK', flock)
-    assert len(revisions) == len(repo._migration_review_audit) == 1
-    assert revisions.iloc[0].REASON == 'Synthetic note correction'
-
-
-@pytest.mark.parametrize('entry,prefix', ENTRIES)
-def test_new_flock_keeps_initial_bird_count_and_has_no_disposal_inputs(form_chain, tmp_path, monkeypatch, entry, prefix):
-    repo, _, _, _ = form_chain
-    app = new_form(form_chain, tmp_path, monkeypatch, entry, prefix)
-    assert not any(widget.label in {'Disposal Date','Birds Disposed','Disposal Plant','Disposal Method'}
-                   for group in (app.text_input, app.number_input, app.date_input, app.selectbox) for widget in group)
-    app.text_input(key='flock_form_permit').input('SYN INITIAL COUNT')
-    app.number_input(key='flock_form_birds').set_value(22)
-    app.button(key='flock_record_save').click().run()
-    assert not app.exception and not app.error
-    saved = repo.get_flock(app.session_state['_efns_record_5_Flocks_id'])
-    assert saved['BIRD_COUNT'] == 22 and pd.isna(saved.get('DISPOSAL_DATE'))
-
-
-def test_facility_movement_guard_is_retained(chain, tmp_path, monkeypatch):
-    repo, _, _, _, _, flock, _ = chain
+def test_changed_date_supersedes_active_end(chain, tmp_path, monkeypatch):
+    repo, flock, app = disposal_form(chain, tmp_path, monkeypatch)
+    first = repo.record_flock_event(flock, 'END', dt.datetime(2026, 11, 20, 16, tzinfo=dt.timezone.utc),
+                                   'prior disposal', 'prior-end', actor='user-a')
+    # Reopen so the ordinary correction sees the latest stored version.
     app = editing(repo, '5_Flocks.py', '5_Flocks', 'flock', flock, tmp_path, monkeypatch)
-    app.selectbox(key='flock_form_facility').select('Unassigned')
-    app.text_input(key='flock_form_revision_reason').input('Synthetic attempted movement')
+    app.date_input(key='flock_form_disposal').set_value(dt.date(2026, 11, 21))
+    from app.services.disposal_choices import OTHER_DISPOSAL
+    app.selectbox(key='flock_form_disposal_plant').select(OTHER_DISPOSAL).run()
+    app.text_input(key='flock_form_disposal_plant_other').input('Synthetic other destination')
+    assert app.text_input(key='flock_form_disposal_plant_other').proto.max_chars == 255
+    app.text_input(key='flock_form_revision_reason').input('correct date')
+    app.button(key='flock_record_save').click().run()
+    assert not app.exception and not app.error
+    events = repo.get_flock_events(flock)
+    assert len(events) == 2
+    assert events.iloc[-1].SUPERSEDES_EVENT_ID == first
+    assert repo.get_flock(flock)['DISPOSAL_PLANT'] == 'Synthetic other destination'
+    assert repo.get_flock(flock)['DISPOSAL_METHOD'] == 'Retained legacy method'
+
+
+@pytest.mark.parametrize('mode', ['future', 'clear', 'facility'])
+def test_invalid_disposal_or_movement_is_rejected_before_any_write(mode, chain, tmp_path, monkeypatch):
+    repo, flock, app = disposal_form(chain, tmp_path, monkeypatch)
+    if mode == 'future':
+        from data.business_time import halifax_today
+        app.date_input(key='flock_form_disposal').set_value(dt.date(2025, 12, 31))
+        app.button(key='flock_record_save').click().run()
+        assert not app.exception and any('cannot be earlier than Placement Date' in error.value for error in app.error)
+        assert repo.get_record_revisions_for('FLOCK', flock).empty
+        future = halifax_today() + dt.timedelta(days=1)
+        app.date_input(key='flock_form_disposal').set_value(future)
+        app.button(key='flock_record_save').click().run()
+        assert not app.exception and not app.error
+        assert pd.Timestamp(repo.get_flock(flock)['DISPOSAL_DATE']).date() == future
+        assert repo.get_flock(flock)['BIRD_COUNT'] == 2000
+        assert repo.get_flock(flock)['DISPOSAL_METHOD'] == 'Retained legacy method'
+        return
+    elif mode == 'clear':
+        repo._flocks.loc[repo._flocks.FLOCK_ID.eq(flock), 'DISPOSAL_DATE'] = dt.date(2026, 11, 20)
+        app = editing(repo, '5_Flocks.py', '5_Flocks', 'flock', flock, tmp_path, monkeypatch)
+        app.date_input(key='flock_form_disposal').set_value(None)
+        app.text_input(key='flock_form_revision_reason').input('clear date')
+    else:
+        app.selectbox(key='flock_form_facility').select('Unassigned')
+    before = repo.get_flock(flock)
     app.button(key='flock_record_save').click().run()
     assert not app.exception and app.error
-    assert any('Record Review & History' in block.value for block in app.error)
-    assert repo.get_flock_events(flock).empty
+    assert repo.get_flock_events(flock).empty and repo.get_record_revisions_for('FLOCK', flock).empty
+    pd.testing.assert_series_equal(pd.Series(repo.get_flock(flock)), pd.Series(before))
 
 
-def test_unconfirmed_end_has_no_success_or_partial_rows_and_retries_same_request(chain, tmp_path, monkeypatch):
+def test_partial_event_failure_has_no_overall_success_and_retries_once(chain, tmp_path, monkeypatch):
     repo, flock, app = disposal_form(chain, tmp_path, monkeypatch)
     original = repo.record_flock_event
+    attempts = []
     def fail(*args, **kwargs):
+        attempts.append((args, kwargs))
         raise RepositoryError('Use chronological business events; a correction must not invalidate later movements.')
     monkeypatch.setattr(repo, 'record_flock_event', fail)
-    app.button(key='flock_tx_record_save').click().run()
+    app.button(key='flock_record_save').click().run()
     assert not app.exception and app.error and not app.success
-    assert any('NOT confirmed' in block.value and 'Use chronological business events' in block.value for block in app.error)
-    assert repo.get_flock_transactions(flock).empty and repo.get_record_revisions().empty
-    assert pd.isna(repo.get_flock(flock).get('BIRDS_DISPOSED'))
-    request = app.session_state['_efns_request_flock_tx_form_']['id']
+    assert 'BIRDS_DISPOSED' in app.error[0].value and 'NOT confirmed' in app.error[0].value
+    assert 'Use chronological business events' in app.error[0].value
+    assert repo.get_flock(flock)['BIRDS_DISPOSED'] == 1901
+    assert pd.isna(repo.get_flock(flock).get('DISPOSAL_DATE'))
+    assert len(repo.get_record_revisions_for('FLOCK', flock)) == 1
+    request = attempts[0][0][4]
     monkeypatch.setattr(repo, 'record_flock_event', original)
-    app.button(key='flock_tx_record_save').click().run()
+    app.button(key='flock_record_save').click().run()
     assert not app.exception and not app.error
-    assert app.session_state['_efns_request_flock_tx_form_']['id'] == request
-    assert len(repo.get_flock_transactions(flock)) == len(repo.get_flock_events(flock)) == 1
-
-
-def test_old_flock_edit_disposal_path_is_not_present():
-    root = Path(__file__).resolve().parents[1]
-    assert 'save_flock_edit' not in (root/'app/pages/5_Flocks.py').read_text(encoding='utf-8')
-    assert 'def save_flock_edit' not in (root/'app/services/flock_disposal_entry.py').read_text(encoding='utf-8')
-
-
-def test_existing_activity_cannot_be_relabelled_disposal(chain, tmp_path, monkeypatch):
-    from tests.test_flock_disposal_transactions import ACTOR
-    repo, _, _, _, _, flock, _ = chain
-    transaction = repo.upsert_flock_transaction(dict(FLOCK_ID=flock, TRANSACTION_TYPE='Count', QUANTITY=2, TRANSACTION_DATE=dt.date(2026,11,21)))
-    before = repo.get_flock_transactions(flock).iloc[0].to_dict()
-    app = editing(repo, '6_Flock_Transactions.py', '6_Flock_Transactions', 'flock_tx', transaction, tmp_path, monkeypatch)
-    assert 'Disposal' not in app.selectbox(key='flock_tx_form_type').options
-    with pytest.raises(RepositoryError, match='cannot be converted'):
-        repo.revise_record('FLOCK_TRANSACTION', transaction, {'TRANSACTION_TYPE':'Disposal'}, 'Unsafe conversion',
-                           'convert-disposal', actor=ACTOR, expected_updated_at=before['UPDATED_AT'])
-    assert repo.get_flock_events(flock).empty and repo.get_record_revisions().empty
-    # An ordinary supported type correction retains its existing behavior.
-    repo.revise_record('FLOCK_TRANSACTION', transaction, {'TRANSACTION_TYPE':'Delivery'}, 'Synthetic ordinary correction',
-                       'convert-delivery', actor=ACTOR, expected_updated_at=before['UPDATED_AT'])
-    assert repo.get_flock_transactions(flock).iloc[0].TRANSACTION_TYPE == 'Delivery'
+    assert app.session_state['flock_form_disposal_pending']['request_id'] == request
+    assert len(repo.get_flock_events(flock)) == 1
+    event = repo.get_flock_events(flock).iloc[0]
+    original(flock, 'END', dt.datetime(2026, 11, 21, 16, tzinfo=dt.timezone.utc),
+             'disposal entry', request, actor='user-a')
+    assert len(repo.get_flock_events(flock)) == 1

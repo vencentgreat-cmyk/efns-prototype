@@ -101,12 +101,7 @@ with flock:
         facilities = repo.get_facilities(account_id=current["ACCOUNT_ID"])
         destinations = {f"{row.FACILITY_NAME} | {row.FACILITY_ID}": row.FACILITY_ID for row in facilities.itertuples()}
         destination = st.selectbox("Destination Facility", ["Choose a Facility", *destinations], disabled=event_type == "Actual lifecycle end", key=event_prefix+"destination")
-        move_limit = halifax_today() if event_type.startswith('Move') else None
-        if move_limit and st.session_state.get(event_prefix+'day', move_limit) > move_limit:
-            st.session_state[event_prefix+'day'] = move_limit
-        day = st.date_input("Business date", value=halifax_today(), max_value=move_limit, key=event_prefix+"day")
-        if event_type == 'Actual lifecycle end':
-            st.caption('An END may be scheduled for a future date; it takes effect from that business date. Movement dates cannot be in the future.')
+        day = st.date_input("Business date", value=halifax_today(), max_value=halifax_today(), key=event_prefix+"day")
         clock = st.time_input("Business time (Atlantic / Halifax)", value=dt.time(12), key=event_prefix+"time")
         reason = st.text_area("Reason for the event", key=event_prefix+"reason")
         st.write("Recorded original Facility:",current.get('FACILITY_ID') or 'Unknown')

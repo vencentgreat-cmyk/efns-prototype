@@ -192,9 +192,6 @@ def validate_quota_registration(repo: "BaseRepository", record: dict) -> list[st
     return errors
 
 
-DISPOSAL_IMPORT_ERROR = "Disposal entries cannot be imported; create them on Flock Transactions"
-
-
 def validate_flock_transaction(repo: "BaseRepository", record: dict, *, current_count=False) -> list[str]:
     """Ordinary entry stays positive; only confirmed current Count admits zero."""
     errors = []
@@ -202,9 +199,7 @@ def validate_flock_transaction(repo: "BaseRepository", record: dict, *, current_
     if not flock_id or repo.get_flock(flock_id) is None:
         errors.append('Flock Transaction requires an existing Flock.')
     if record.get('TRANSACTION_TYPE') not in FLOCK_TRANSACTION_TYPES:
-        errors.append('Transaction Type must be Count, Delivery, Removal, Sale or Disposal.')
-    if record.get('TRANSACTION_TYPE') == 'Disposal' and not getattr(getattr(repo, '_continuity_local', None), 'disposal_entry', False):
-        errors.append(DISPOSAL_IMPORT_ERROR)
+        errors.append('Transaction Type must be Count, Delivery, Removal or Sale.')
     try:
         quantity = Decimal(str(record.get('QUANTITY')))
         allow_zero = current_count and record.get('TRANSACTION_TYPE') == 'Count'

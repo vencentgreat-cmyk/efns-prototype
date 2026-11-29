@@ -177,9 +177,6 @@ class BaseRepository(ABC):
     def record_current_flock_quantity(self, record, request_id, expected_updated_at, reason, *, confirmed=False, actor=None, expected_bird_count=...):
         raise NotImplementedError
 
-    def record_flock_disposal(self, record, request_id, plant, method, actor=None):
-        raise NotImplementedError
-
     def create_record_once(self, entity, record, request_id, actor=None):
         raise NotImplementedError
 
