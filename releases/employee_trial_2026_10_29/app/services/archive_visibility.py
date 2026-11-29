@@ -9,7 +9,7 @@ from data.archive_scope import ARCHIVED, archive_confirmation, archive_scope, ac
 from data.producer_identity import text
 
 HISTORICAL_ARCHIVE_HANDLERS = frozenset({'flock_status','flock_status_producer','flock_summary',
-    'quota_summary','quota_summary_details','quota_transactions','quota_leases',
+    'quota_summary','quota_summary_details','current_producer_quota_summary','quota_transactions','quota_leases',
     'quota_leases_by_end_date','quota_history'})
 
 
@@ -21,7 +21,7 @@ class ArchiveReadView:
     def __getattr__(self, name):
         method = getattr(self._repo,name)
         if name in {'get_accounts','get_account','get_facilities','get_facility','get_flocks','get_flock',
-                'get_quota_registrations','get_quota_registration','get_quota_transactions','get_quota_transaction',
+                'get_flock_transactions','get_quota_registrations','get_quota_registration','get_quota_transactions','get_quota_transaction',
                 'get_production_records','get_production_report_records','get_farm_locations','get_farm_location',
                 'get_facility_details','get_facility_detail','get_salmonella_tests','get_salmonella_test'} and callable(method):
             @wraps(method)

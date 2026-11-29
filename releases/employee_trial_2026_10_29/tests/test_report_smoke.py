@@ -111,6 +111,9 @@ def run_report(definition,repo,case):
         for page in document.pages:
             assert not re.search(r'(?<!\w)(?:None|nan|NaT|<NA>)(?!\w)',page.extract_text())
         return form.preview
+    if handler == 'current_producer_quota_summary':
+        from app.services.current_producer_quota_summary import build_current_producer_quota_summary
+        return build_current_producer_quota_summary(a,registrations,activity,f,t,as_of,inactive_transaction_ids=set(),rules=load_rules())
     if handler in {'quota_summary','quota_summary_details'}:
         return (build_quota_summary if handler=='quota_summary' else build_quota_summary_details)(repo,user=user(),as_of_date=as_of,quota_type='Egg Production')
     if handler.startswith('production_'):

@@ -2,7 +2,7 @@
   "status": "LOCAL ONLY; no live query/deployment",
   "baseline": "RELEASE_SOURCE_MANIFEST.json saved deployment, LF-normalized review comparison",
   "baseline_files": 89,
-  "candidate_artifacts": 141,
+  "candidate_artifacts": 142,
   "runtime_changes": [
     {
       "path": "data/importing.py",
@@ -70,7 +70,7 @@
       "status": "MODIFIED",
       "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "3a0f4b2075ba4cf4ba827b91bb433a62bfe52edc075e2cca7ff9dca481834914"
+      "candidate_lf_sha256": "00f0b5b4fd68c0cdd14554aa8c290a840c89b1101013335d02496012cd377b01"
     },
     {
       "path": "app/pages/5_Flocks.py",
@@ -119,7 +119,7 @@
       "status": "MODIFIED",
       "reason": "Historical type options, Credit Type field and view-only alias-compatible quota grouping/filtering. Flock Summary catalog wording: Friday snapshots.",
       "baseline_lf_sha256": "9a9256d7a2a0a828081e8145269568d4309865f717ee982ca1fa1eb29dba5641",
-      "candidate_lf_sha256": "a99608c832761bff7c340a8b7491dabeff647f74b703af98e32fec767d4d84cc"
+      "candidate_lf_sha256": "4760f612a6d606bc996f5f2f17d032569bafdf46ba0504ef6389ab7d630733e8"
     },
     {
       "path": "app/services/revision_history.py",
@@ -264,7 +264,7 @@
       "path": "data/confirmed_quota_position.py",
       "status": "NEW",
       "reason": "Pure confirmed owner quota calculation with Active state evidence, latest Base/Created At ordering and active lease bounds; per-type sums and per-transaction signed contributions share the exact net eligibility loop for quota reports.",
-      "candidate_lf_sha256": "e0b537c379e8a593cfda3920e30edfb1936568f1e7322c57b9e3bfbb49d1847d"
+      "candidate_lf_sha256": "977e89846a0a0eca6b2822049b033852222d30fc55acaa9e38fac982f6c31c56"
     },
     {
       "path": "app/services/quota_state.py",
@@ -324,7 +324,7 @@
       "path": "app/services/report_pdf.py",
       "status": "NEW",
       "reason": "Shared presentation-only SSRS-style PDF renderer using exact CSV cell text, bounded row count, fitting, pagination and Halifax footer.",
-      "candidate_lf_sha256": "93c9ffe59a6d7e4d84035431b51b9210bda878ffdfa59050445fa658bee4cb63"
+      "candidate_lf_sha256": "98c0d65b31fffc20ca106d73b7cf1aa75022a6bf85d0d95c2cdd8bd301e5b023"
     },
     {
       "path": "app/services/report_pdf_ui.py",
@@ -342,7 +342,7 @@
       "path": "tests/test_report_smoke.py",
       "status": "NEW",
       "reason": "Catalog-wide offline builder/UI smoke scenarios and manifest artifact verification.",
-      "candidate_lf_sha256": "b71393bd73614f4b5eb11861c112f03120644ac3e9c58bdab195018e5258f460"
+      "candidate_lf_sha256": "ff10fb2ba86aa76403590a75b8b9a8505104152c9b6d39999cceba1cf821edc3"
     },
     {
       "path": "docs/codex_reports/TRIAL_READINESS_STATIC_SCAN_20261109.md",
@@ -491,7 +491,7 @@
       "path": "tests/test_report_center.py",
       "status": "MODIFIED",
       "reason": "Extend the exact catalog-name contract for the newly implemented report.",
-      "candidate_lf_sha256": "10c6abf6e570f8b87e171c727bee573103ebdd3353e113ca79394ad203bca4cf"
+      "candidate_lf_sha256": "b65e44cdee5462b1497df2b237221158789bd3beb6c513517a9a409e869f30bc"
     }
   ],
   "sara_feedback_artifacts": [
@@ -1377,7 +1377,7 @@
       "path": "app/services/archive_visibility.py",
       "status": "ADDED",
       "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
-      "candidate_lf_sha256": "50676b992ff8b0e6a4db72d2c51f8ca55fb14aba5f30d1d366c60835ffba0bd7"
+      "candidate_lf_sha256": "7b6ba82421e9bd71eab71a22c46737afe663e64ed3935610ad7d4559285c18dd"
     },
     {
       "path": "data/archive_scope.py",
@@ -1422,6 +1422,20 @@
       "status": "MODIFIED",
       "reason": "Producer multiselect, early report source scoping and provincial metric preservation.",
       "candidate_lf_sha256": "18b1d18389b7130f01abda710cc6f1811fe21b450685c8bcf2fb67e564d18d4c"
+    }
+  ],
+  "current_producer_quota_20261129": [
+    {
+      "path": "app/services/current_producer_quota_summary.py",
+      "status": "ADDED",
+      "reason": "Current Producer Quota Summary using existing confirmed positions and flock inventory helpers.",
+      "candidate_lf_sha256": "106bff864b2f4daa43f9dc5a2512dd7ea274c20ec1347ff7f0b3918f2146e5a6"
+    },
+    {
+      "path": "tests/test_current_producer_quota_summary.py",
+      "status": "ADDED",
+      "reason": "Current Producer Quota Summary using existing confirmed positions and flock inventory helpers.",
+      "candidate_lf_sha256": "886475e33ffa21c3a5b63065c9340cab8abe0b0012865801edd930c865fada0c"
     }
   ]
 }

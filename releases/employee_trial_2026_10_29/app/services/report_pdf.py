@@ -39,6 +39,7 @@ QUANTITY_COLUMNS_BY_REPORT = {
     'quota-leases': ('Price','Bird Count'),
     'quota-leases-by-end-date': ('Price','Bird Count'),
     'quota-history': ('Bird Count','Quota Count Adjust','Running Balance','Current Quota'),
+    'current-producer-quota-summary': ('Owned Quota','Lease In','Lease Out','Total','Inventory'),
     'quota-summary': ('Issuance',),
     'quota-summary-details': ('Account Total','Quota Bird Count'),
     'flock-summary': ('Total Inventory','Egg Production'),
@@ -138,7 +139,7 @@ def pdf_display_rows(frame,report_id=None):
 
 
 def is_total_row(headers, values):
-    labels = {'row type','account','account name','permit no','reg no','registration number','label'}
+    labels = {'row type','account','account name','producer','permit no','reg no','registration number','label'}
     for index, value in enumerate(values):
         text = display_text(value)
         if index == 0 or display_text(headers[index]).casefold() in labels:

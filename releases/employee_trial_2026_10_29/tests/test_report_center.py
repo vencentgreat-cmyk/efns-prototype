@@ -47,6 +47,7 @@ def test_catalog_contains_only_confirmed_and_existing_report_names():
         "Scheduled Flock Placements",
         "Flock Current Report",
         "Flock Current Report by Producer",
+        "Current Producer Quota Summary",
         "Quota Summary Report",
         "Quota Summary Details",
         "Quota Transactions Report",

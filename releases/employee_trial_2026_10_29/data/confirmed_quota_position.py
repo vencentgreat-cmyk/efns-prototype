@@ -112,3 +112,36 @@ def confirmed_quota_position(registrations, transactions, account_id, quota_type
             'transaction_adjustments': None if reasons else transaction_adjustments,
             'registration_totals': totals, 'selected_bases': selected_bases,
             'reasons': list(dict.fromkeys(reasons))}
+
+
+def quota_position_components(position, transactions):
+    """Decompose the already-confirmed position; never apply eligibility twice.
+
+    net_position already includes legacy and new-method lease effects. Lease
+    Out is a positive display amount here, unlike Details' signed outgoing row.
+    Credit Type is intentionally irrelevant to these components.
+    """
+    from data.quota_leases import is_lease
+    net = position['net_position']
+    adjustments = position['transaction_adjustments']
+    fields = ('Owned Quota', 'Lease In', 'Lease Out', 'Total')
+    if net is None or adjustments is None:
+        return dict.fromkeys(fields)
+    incoming, outgoing = number(0), number(0)
+    for row in records(transactions):
+        effect = adjustments.get(guid(row.get('QUOTA_TRANSACTION_ID')))
+        if effect is None:
+            continue
+        kind = {'Lease In': 'Lease (In)', 'Lease Out': 'Lease (Out)'}.get(
+            text(row.get('TRANSACTION_TYPE')), text(row.get('TRANSACTION_TYPE')))
+        if is_lease(row):
+            if effect > 0: incoming += effect
+            else: outgoing -= effect
+        elif kind == 'Lease (In)':
+            incoming += effect
+        elif kind == 'Lease (Out)':
+            outgoing -= effect
+    if incoming < 0 or outgoing < 0:
+        return dict.fromkeys(fields) | {'Total': net}
+    return {'Owned Quota': net - incoming + outgoing, 'Lease In': incoming,
+            'Lease Out': outgoing, 'Total': net}
