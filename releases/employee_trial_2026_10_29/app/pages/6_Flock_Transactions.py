@@ -1,3 +1,6 @@
+from app.services.disposal_choices import legacy_disposal_choices, OTHER_DISPOSAL
+from app.services.flock_disposal_entry import save_disposal_transaction
+from data.flock_disposal import DISPOSAL_READ_ONLY
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
@@ -17,7 +20,7 @@ from app.services.selector_options import unique_identity_options
 from data.repositories.base import RepositoryError
 
 require_operational_page()
-st.caption('Historical/activity entries do not change Bird Count. New current Count/Removal can explicitly update Bird Count below; Delivery and Sale remain activity only. No automatic lifecycle ending or quota-balance inference.')
+st.caption('Historical/activity entries do not change Bird Count. New current Count/Removal can explicitly update Bird Count below; Delivery and Sale remain activity only. Disposal records an explicit lifecycle END without changing Bird Count or Status. No quota-balance inference.')
 apply_theme()
 if "repo" not in st.session_state:
     st.session_state.repo = get_repository()
@@ -74,6 +77,9 @@ else:
     is_form = view.name in {"new", "edit"}; title = "New Flock Transaction" if view.name == "new" else f"{current['TRANSACTION_TYPE']} · {str(current['FLOCK_TRANSACTION_ID'])[:8]}"
     page_header(title, "Flock-linked activity record.", "FLOCK TRANSACTION")
     action = record_command_bar("flock_tx_record", view.name)
+    if view.name == "edit" and current.get("TRANSACTION_TYPE") == "Disposal":
+        st.info(DISPOSAL_READ_ONLY)
+        st.stop()
     if action in {"back", "cancel"}: start_new_form("flock_tx_form_"); open_view("detail", view.record_id) if action == "cancel" and view.record_id else open_view("list")
     if action == "edit": start_new_form("flock_tx_form_"); open_view("edit", view.record_id)
     if action == "delete": st.session_state['flock_tx_form___delete_pending']=view.record_id
@@ -109,12 +115,23 @@ else:
             st.session_state.setdefault(expected_key, current.get("UPDATED_AT"))
         with st.container(border=True):
             flock_label = st.selectbox("Flock *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="flock_tx_form_flock")
-            transaction_type = st.selectbox("Transaction Type *", stored_options(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(list(FLOCK_TRANSACTION_TYPES), current.get("TRANSACTION_TYPE"))), key="flock_tx_form_type")
+            transaction_types = tuple(kind for kind in FLOCK_TRANSACTION_TYPES if kind != 'Disposal') if view.record_id else FLOCK_TRANSACTION_TYPES
+            transaction_type = st.selectbox("Transaction Type *", stored_options(transaction_types,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(transaction_types,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(list(transaction_types), current.get("TRANSACTION_TYPE"))), key="flock_tx_form_type")
             quantity_minimum=0 if transaction_type == 'Count' else 1
             stored_quantity=current.get('QUANTITY')
             quantity_default=1 if stored_quantity is None or pd.isna(stored_quantity) else int(stored_quantity)
-            quantity = st.text_input("Quantity *",value=stored_text(stored_quantity),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=1, key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale and unconfirmed activity require a positive whole number.')
+            quantity = st.text_input("Quantity *",value=stored_text(stored_quantity),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=1, key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale, Disposal and unconfirmed activity require a positive whole number.')
             transaction_date = st.date_input("Transaction Date *", value=(optional_form_date(current.get("TRANSACTION_DATE")) if view.record_id else halifax_today()), key="flock_tx_form_date", on_change=reset_quantity_confirmation)
+            disposal_plant = disposal_method = None
+            if not view.record_id and transaction_type == 'Disposal':
+                st.caption('Quantity is birds disposed. Bird Count and Status are not changed. Plant and method currently share the legacy Disposal Plant Account list; their separate meanings are not yet confirmed. Birds Disposed becomes the sum of all Disposal entries; legacy totals without entries are not added.')
+                choices = [None, *legacy_disposal_choices(repo), OTHER_DISPOSAL]
+                disposal_plant = st.selectbox('Disposal Plant', choices, format_func=lambda value: '—' if value is None else value, key='flock_tx_form_disposal_plant')
+                if disposal_plant == OTHER_DISPOSAL:
+                    disposal_plant = st.text_input('Other Disposal Plant', max_chars=255, key='flock_tx_form_disposal_plant_other')
+                disposal_method = st.selectbox('Disposal Method', choices, format_func=lambda value: '—' if value is None else value, key='flock_tx_form_disposal_method')
+                if disposal_method == OTHER_DISPOSAL:
+                    disposal_method = st.text_input('Other Disposal Method', max_chars=100, key='flock_tx_form_disposal_method_other')
             notes = st.text_area("Notes", value=str(current.get("NOTES") or ""), key="flock_tx_form_notes")
             apply_current=False
             quantity_reason=''
@@ -160,7 +177,9 @@ else:
             if not view.record_id: record.pop("FLOCK_TRANSACTION_ID")
             else: record["EXPECTED_UPDATED_AT"] = st.session_state.get(expected_key)
             try:
-                if apply_current:
+                if not view.record_id and transaction_type == 'Disposal':
+                    saved_id=save_disposal_transaction(repo,record,disposal_plant,disposal_method)
+                elif apply_current:
                     saved_id=repo.record_current_flock_quantity(record,st.session_state.flock_tx_form_quantity_request,st.session_state.get(version_key),quantity_reason,confirmed=True,expected_bird_count=st.session_state[review_key]['BIRD_COUNT'])
                 else:
                     saved_id=save_form(repo,'FLOCK_TRANSACTION',record,current,'flock_tx_form_')
@@ -174,6 +193,10 @@ else:
                 show_data_error(exc)
 
 _pending=st.session_state.get('flock_tx_form___delete_pending')
+if _pending and (get_record(_pending) or {}).get('TRANSACTION_TYPE') == 'Disposal':
+    st.warning(DISPOSAL_READ_ONLY)
+    st.session_state.pop('flock_tx_form___delete_pending', None)
+    _pending = None
 if _pending and delete_confirmation(repo,'delete_flock_transaction',_pending,'flock_tx_form___delete'):
     st.session_state.pop('flock_tx_form___delete_pending',None)
     open_view("list")

@@ -117,7 +117,7 @@ class AuthorizedRepository:
                 kwargs['actor']={'user_id':self.actor.user_id,'email':self.actor.email}
                 return attribute(*args,**kwargs)
             return create_call
-        if name == 'record_current_flock_quantity':
+        if name in {'record_current_flock_quantity', 'record_flock_disposal'}:
             @wraps(attribute)
             def quantity_call(*args,**kwargs):
                 self._require(Permission.CREATE_DATA)
