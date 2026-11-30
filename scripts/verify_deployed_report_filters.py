@@ -1,5 +1,6 @@
 """Real DEV automated filters/exports, without browser or write impersonation."""
 
+import os
 import io
 import json
 from pathlib import Path
@@ -11,6 +12,9 @@ import snowflake.connector
 
 
 def main():
+    operator_email = os.environ.get('EFNS_ADMIN_EMAIL', '').strip().casefold()
+    if not operator_email:
+        raise SystemExit('Set EFNS_ADMIN_EMAIL to the approved administrator email before running this script.')
     sys.dont_write_bytecode=True
     sys.path.insert(0,str(Path('.local/design-repairs-20261012/deployed_source/old_app').resolve()))
     from data.repositories.snowflake import SnowflakeRepository
@@ -53,7 +57,7 @@ def main():
                 LEFT JOIN EFNS_DEV.CORE.FLOCK fl ON fl.FLOCK_ID=p.FLOCK_ID LEFT JOIN EFNS_DEV.CORE.FACILITY fac ON fac.FACILITY_ID=COALESCE(p.FACILITY_ID,fl.FACILITY_ID)
                 WHERE p.REPORTING_YEAR=%s AND p.REPORTING_WEEK=%s AND p.PRODUCER_ACCOUNT_ID=%s
                 AND fl.ACCOUNT_ID=%s AND fac.ACCOUNT_ID=%s AND COALESCE(p.FACILITY_ID,fl.FACILITY_ID)=%s''',tuple(filters.values()))
-            user=User('read-only-test','verification@nsegg.ca','Verification',Role.REPORTING_VIEWER,True,False,'','',None)
+            user=User('read-only-test',operator_email,'Verification',Role.REPORTING_VIEWER,True,False,'','',None)
             fields=['PRODUCTION_ID','PRODUCER_ACCOUNT_ID','FLOCK_ACCOUNT_ID','FACILITY_ACCOUNT_ID','REPORT_FACILITY_ID','REPORT_FACILITY_SOURCE','FACILITY_REFERENCE_DIFFERENCE','TOTAL']
             report=build_custom_report(SnowflakeRepository(reader),user=user,dataset='Production Records',selected_fields=fields,filters=filters)
             assert set(report['Production ID'])==set(expected.PRODUCTION_ID) and report['Production ID'].is_unique

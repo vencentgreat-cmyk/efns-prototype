@@ -16,19 +16,19 @@ DAY=date(2026,7,31)
 
 def fixture():
     # Placement/hatch are synthetic past dates; the two Counts are user-confirmed.
-    f,t,a=example('40357',38866,placement='2026-01-01',hatch='2025-09-01')
-    a['REGISTRATION_NUMBER']='7159'
+    f,t,a=example('45357',38866,placement='2026-01-01',hatch='2025-09-01')
+    a['REGISTRATION_NUMBER']='8159'
     row=dict(t.iloc[0],TRANSACTION_DATE='2026-07-10',COUNT_SOURCE_LABEL='Producer',UPDATED_AT='2026-10-30')
     t=pd.DataFrame([dict(row,QUANTITY=39440,COUNT_SOURCE_LABEL=None,UPDATED_AT='2026-10-21'),row])
     return f,t,a
 
 
 def status(f,t,a):
-    return build_flock_status_report(f,t,a,pd.DataFrame(),{'bayview':42980},DAY)
+    return build_flock_status_report(f,t,a,pd.DataFrame(),{'Example Farm 903':42980},DAY)
 
 
 @pytest.mark.parametrize('reverse',[False,True])
-def test_40357_sourced_count_yields_legacy_inventory_and_context_note(reverse):
+def test_45357_sourced_count_yields_legacy_inventory_and_context_note(reverse):
     f,t,a=fixture();before=t.copy(deep=True)
     if reverse:t=t.iloc[::-1]
     when,chosen,counted,note=latest_observation(t.to_dict('records'))
@@ -38,11 +38,11 @@ def test_40357_sourced_count_yields_legacy_inventory_and_context_note(reverse):
     assert current.iloc[0].Counted==38866 and current.iloc[0].Inventory==38758
     result,summary=status(f,t,a)
     assert result.iloc[1].Inventory==38758 and summary['Inventory Birds']==38758
-    expected='7159, permit 40357: 2 Counts on 2026-07-10 with different quantities; the sourced record was used'
+    expected='8159, permit 45357: 2 Counts on 2026-07-10 with different quantities; the sourced record was used'
     assert expected in summary['Notes'] and result.attrs['notes']==[expected]
     assert note_lines(result)==[expected]  # Existing PDF footnotes see the same note.
     selected,selected_summary=build_flock_status_by_producer_report(f,t,a,pd.DataFrame(),
-        {'bayview':42980},DAY,'bayview')
+        {'Example Farm 903':42980},DAY,'Example Farm 903')
     pd.testing.assert_frame_equal(selected,result)
     assert expected in selected_summary['Notes']
     pd.testing.assert_frame_equal(t.sort_index(),before.sort_index())
@@ -61,7 +61,7 @@ def test_both_blank_use_latest_updated_with_note():
     result,summary=status(f,t,a)
     assert result.iloc[1].Inventory==38758
     assert 'most recently updated record was used' in summary['Notes']
-    assert '7159, permit 40357' in summary['Notes']
+    assert '8159, permit 45357' in summary['Notes']
     assert latest_observation(t.to_dict('records'))[2]==38866
 
 
@@ -73,7 +73,7 @@ def test_differing_latest_timestamp_tie_stays_conflict(sources):
     assert current.iloc[0].Notes=='Count conflict'
     result,summary=status(f,t,a)
     assert result.iloc[1].Inventory=='—'
-    assert '7159, permit 40357: Count conflict' in summary['Notes']
+    assert '8159, permit 45357: Count conflict' in summary['Notes']
 
 
 def test_multiple_sourced_quantities_then_newest_row_wins():
@@ -127,7 +127,7 @@ def test_equal_quantities_need_no_tie_break_or_extra_note():
 def test_note_uses_account_name_when_registration_is_missing():
     f,t,a=fixture();a['REGISTRATION_NUMBER']=None
     result,summary=status(f,t,a)
-    assert 'Bayview, permit 40357:' in summary['Notes']
+    assert 'Example Farm 903, permit 45357:' in summary['Notes']
     assert result.iloc[1].Inventory==38758
 
 
@@ -148,19 +148,19 @@ def test_tie_break_note_is_visible_in_report_center(handler,tmp_path,monkeypatch
     f,t,a=fixture();repo=MockRepository()
     repo.get_flocks=lambda:f;repo.get_accounts=lambda:a
     repo.get_facilities=lambda:pd.DataFrame();repo.get_flock_transactions=lambda:t
-    repo.get_quota_registrations=lambda:pd.DataFrame([dict(QUOTA_ID='q',ACCOUNT_ID='bayview',
+    repo.get_quota_registrations=lambda:pd.DataFrame([dict(QUOTA_ID='q',ACCOUNT_ID='Example Farm 903',
         QUOTA_TYPE='Egg Production',STATUS='Active')])
     repo.get_quota_transactions=lambda:pd.DataFrame([dict(QUOTA_TRANSACTION_ID='base',QUOTA_ID='q',
-        OWNER_ACCOUNT_ID='bayview',TRANSACTION_TYPE='Base',QUOTA_COUNT=42980,EFFECTIVE_DATE='2020-01-01')])
+        OWNER_ACCOUNT_ID='Example Farm 903',TRANSACTION_TYPE='Base',QUOTA_COUNT=42980,EFFECTIVE_DATE='2020-01-01')])
     app=authenticated_app(ROOT/'streamlit_app.py',tmp_path,monkeypatch)
     app.session_state['_base_repo']=repo
     app.switch_page('app/pages/4_Reports.py').run()
     app.session_state['report_center_open_report']=handler.replace('_','-')
     app.run()
-    if handler=='flock_status_producer':app.selectbox(key=handler+'_account').set_value('bayview').run()
+    if handler=='flock_status_producer':app.selectbox(key=handler+'_account').set_value('Example Farm 903').run()
     app.date_input(key=handler+'_date').set_value(DAY)
     app.button(key='run_'+handler).click().run()
     assert not app.exception and not app.error
-    assert any('7159, permit 40357: 2 Counts on 2026-07-10 with different quantities; '
+    assert any('8159, permit 45357: 2 Counts on 2026-07-10 with different quantities; '
         'the sourced record was used' in caption.value for caption in app.caption)
     assert app.dataframe[0].value.iloc[1].Inventory==38758

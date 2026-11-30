@@ -1,6 +1,6 @@
 # EFNS Database Documentation Handoff
 
-Prepared 13 October 2026 for Dr. Lu Yang and future maintainers.
+Prepared 13 October 2026 for Contact 018 and future maintainers.
 
 Targeted dictionary revision: 520 fields are organised by per-object A/B/C narrow
 tables, with concrete input paths, typed examples and claim-specific evidence.

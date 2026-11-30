@@ -28,8 +28,8 @@ def smoke_repository(case):
     repo=MockRepository(seed=42)
     today=halifax_today()
     account=repo._accounts.iloc[0].to_dict()
-    account.update(ACCOUNT_ID='producer',REGISTRATION_NUMBER='7001',ORGANIZATION_NAME='Trial Producer',STATUS='Active',PRODUCER_ROLE=True)
-    grader=dict(account,ACCOUNT_ID='grader',REGISTRATION_NUMBER='7002',ORGANIZATION_NAME='Trial Grader',GRADER_ROLE=True)
+    account.update(ACCOUNT_ID='producer',REGISTRATION_NUMBER='8001',ORGANIZATION_NAME='Trial Producer',STATUS='Active',PRODUCER_ROLE=True)
+    grader=dict(account,ACCOUNT_ID='grader',REGISTRATION_NUMBER='8002',ORGANIZATION_NAME='Trial Grader',GRADER_ROLE=True)
     repo._accounts=pd.DataFrame([account,grader])
     facility=repo._facilities.iloc[0].to_dict()
     facility.update(FACILITY_ID='barn',ACCOUNT_ID='producer',FACILITY_NAME='Trial barn')
@@ -38,12 +38,12 @@ def smoke_repository(case):
     flock.update(FLOCK_ID='flock',ACCOUNT_ID='producer',FACILITY_ID='barn',FLOCK_NUMBER='100',PERMIT_NUMBER='100',
         FLOCK_QUOTA_TYPE='Egg Production',STATUS='Active',HATCH_DATE=today-timedelta(weeks=30),
         PLACEMENT_DATE=today,EST_DISPOSAL=today+timedelta(days=365),DISPOSAL_DATE=None,BIRD_COUNT=100,BIRDS_DISPOSED=90)
-    flock['PERMIT_NUMBER']='40001'
-    repo._flocks=pd.DataFrame([flock,dict(flock,FLOCK_ID='disposed',FLOCK_NUMBER='101',PERMIT_NUMBER='40002',DISPOSAL_DATE=today)])
+    flock['PERMIT_NUMBER']='45001'
+    repo._flocks=pd.DataFrame([flock,dict(flock,FLOCK_ID='disposed',FLOCK_NUMBER='101',PERMIT_NUMBER='45002',DISPOSAL_DATE=today)])
     repo._flock_transactions=pd.DataFrame([dict(FLOCK_TRANSACTION_ID='count',FLOCK_ID='flock',TRANSACTION_TYPE='Count',
         TRANSACTION_DATE=today,QUANTITY=100,COUNT_SOURCE_LABEL='Producer')])
     quota=repo._quota_registrations.iloc[0].to_dict()
-    quota.update(QUOTA_ID='quota',ACCOUNT_ID='producer',REGISTRATION_NUMBER='7001',QUOTA_TYPE='Egg Production',STATUS='Active')
+    quota.update(QUOTA_ID='quota',ACCOUNT_ID='producer',REGISTRATION_NUMBER='8001',QUOTA_TYPE='Egg Production',STATUS='Active')
     repo._quota_registrations=pd.DataFrame([quota])
     repo._quota_transactions=pd.DataFrame([
         dict(QUOTA_TRANSACTION_ID='base',QUOTA_ID='quota',OWNER_ACCOUNT_ID='producer',RELATED_ACCOUNT_ID='grader',
@@ -51,12 +51,12 @@ def smoke_repository(case):
         dict(QUOTA_TRANSACTION_ID='lease',QUOTA_ID='quota',OWNER_ACCOUNT_ID='producer',RELATED_ACCOUNT_ID='grader',
             TRANSACTION_TYPE='Lease (Out)',EFFECTIVE_DATE=today,END_DATE=today+timedelta(days=30),QUOTA_COUNT=2,PRICE=None)])
     test=repo._salmonella_tests.iloc[0].to_dict()
-    test.update(SALMONELLA_TEST_ID='test',ACCOUNT_ID='producer',FLOCK_ID='flock',PERMIT_NUMBER='40001',TESTING_DATE=today)
+    test.update(SALMONELLA_TEST_ID='test',ACCOUNT_ID='producer',FLOCK_ID='flock',PERMIT_NUMBER='45001',TESTING_DATE=today)
     repo._salmonella_tests=pd.DataFrame([test])
     from app.services.production_reports import COMPONENTS,NEST_FIELDS
     production=repo._production.iloc[0].to_dict()
     production.update(PRODUCTION_ID='production',PRODUCER_ACCOUNT_ID='producer',GRADER_ACCOUNT_ID='grader',
-        GRADER_NAME='Trial Grader',GRADER_NUMBER='7002',PRODUCER_NUMBER='7001',IMPORT_ID=None,
+        GRADER_NAME='Trial Grader',GRADER_NUMBER='8002',PRODUCER_NUMBER='8001',IMPORT_ID=None,
         SOURCE_WEEK_CODE=today.year*100+1,REPORTING_YEAR=today.year,REPORTING_WEEK=1,
         MARKETING_TYPE='RE',TOTAL=16,SOURCE_TYPE='Historical')
     production.update({field:1 for field in COMPONENTS.values()})
@@ -102,7 +102,7 @@ def run_report(definition,repo,case):
     if handler in FORM_HANDLERS:
         selected=next(iter(a.get('REGISTRATION_NUMBER',pd.Series(dtype=object)).dropna()),None)
         form=build_printable_form(repo,handler,user=user(),registration=selected,
-            report_date=as_of,layer_permit='40001',pullet_permits=[],
+            report_date=as_of,layer_permit='45001',pullet_permits=[],
             sample_start=start if case=='no_rows' else None,sample_end=as_of if case=='no_rows' else None)
         from pypdf import PdfReader
         from io import BytesIO

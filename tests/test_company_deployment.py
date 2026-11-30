@@ -125,6 +125,7 @@ def test_initialization_checks_prepared_sql_and_does_not_retry_a_ddl_failure(mon
 
 @pytest.mark.parametrize('inspect_profile',[False,True])
 def test_password_only_probe_does_not_claim_mfa_or_save_password(monkeypatch,tmp_path,inspect_profile):
+    monkeypatch.setenv('EFNS_ADMIN_EMAIL', 'operator@example.com')
     import snowflake.connector
     from scripts import company_connection_check as probe
     captured = {}
@@ -140,7 +141,7 @@ def test_password_only_probe_does_not_claim_mfa_or_save_password(monkeypatch,tmp
             return ('QDCTNKN','UW19058','CB12755','AWS_CA_CENTRAL_1','ACCOUNTADMIN','EFNSDATABASE')
         def fetchall(self):
             if self.sql=='DESCRIBE USER EFNSDATABASE':
-                return [('EMAIL','database@nsegg.ca'),('DISPLAY_NAME','EFNS Database'),('DISABLED','false'),('PASSWORD','synthetic-private-property'),('RSA_PUBLIC_KEY','synthetic-private-key')]
+                return [('EMAIL','operator@example.com'),('DISPLAY_NAME','EFNS Database'),('DISABLED','false'),('PASSWORD','synthetic-private-property'),('RSA_PUBLIC_KEY','synthetic-private-key')]
             return []
     class Connection:
         def __enter__(self): return self
@@ -242,3 +243,25 @@ def test_snowsight_package_preserves_paths_and_only_prepares_app_creation(tmp_pa
     assert 'CREATE STREAMLIT EFNS_DEV.APP.EFNS_INTERNAL_APP' in sql
     assert 'ADD LIVE VERSION FROM LAST' in sql
     assert not re.search(r'CREATE\s+(?:OR\s+REPLACE\s+)?(?:DATABASE|SCHEMA|TABLE|STAGE)\b|\bDROP\b|\bTRUNCATE\b|\bINSERT\s+INTO\b',sql,re.I)
+
+
+@pytest.mark.parametrize('script_name,args', [
+    ('company_connection_check.py', ()),
+    ('verify_deployed_design_repairs.py', (None, None, None)),
+    ('verify_deployed_report_filters.py', ()),
+])
+def test_operator_email_is_required_before_connection(monkeypatch, script_name, args):
+    from pathlib import Path
+    import importlib.util
+    import snowflake.connector
+
+    monkeypatch.delenv('EFNS_ADMIN_EMAIL', raising=False)
+    def no_connection(**_kwargs):
+        pytest.fail('A missing operator email must stop before any connection.')
+    monkeypatch.setattr(snowflake.connector, 'connect', no_connection)
+    path = Path(__file__).resolve().parents[1] / 'scripts' / script_name
+    spec = importlib.util.spec_from_file_location('synthetic_operator_probe', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    with pytest.raises(SystemExit, match='Set EFNS_ADMIN_EMAIL'):
+        module.main(*args)

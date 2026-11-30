@@ -140,7 +140,7 @@
       "status": "NEW",
       "reason": "User-confirmed quota-position rule dated 2026-11-05; flock_stock remains PENDING and units_compatible remains false.",
       "baseline_lf_sha256": null,
-      "candidate_lf_sha256": "6ba9aea7dafb4f86b1512fb7d768b3abd7d14f3d86071a003db0791b519035fa"
+      "candidate_lf_sha256": "57d90e260a4f4effce232e43fd16a0f1498495b001e3002823fc770b5e861b91"
     },
     {
       "path": "data/constants.py",
@@ -342,7 +342,7 @@
       "path": "tests/test_report_smoke.py",
       "status": "NEW",
       "reason": "Catalog-wide offline builder/UI smoke scenarios and manifest artifact verification.",
-      "candidate_lf_sha256": "ff10fb2ba86aa76403590a75b8b9a8505104152c9b6d39999cceba1cf821edc3"
+      "candidate_lf_sha256": "24b82a5212fdc474b478a6da10ec4907cd1c11980e65358c4a697bad438eda05"
     },
     {
       "path": "docs/codex_reports/TRIAL_READINESS_STATIC_SCAN_20261109.md",
@@ -356,13 +356,13 @@
       "path": "tests/test_printable_forms.py",
       "status": "NEW",
       "reason": "Printable form asset, legacy source fixture, documentation or offline regression coverage.",
-      "candidate_lf_sha256": "9b8cabe12024a6350465564978dc16da6736f418a91568db2e04d084321a93c9"
+      "candidate_lf_sha256": "99775ee1a0ecaebbc5131da6ebc7b47a1b55930f4c4e007267b4179b762605cf"
     },
     {
       "path": "docs/codex_reports/PRINTABLE_FORMS_20261109.md",
       "status": "NEW",
       "reason": "Printable form asset, legacy source fixture, documentation or offline regression coverage.",
-      "candidate_lf_sha256": "08906d83ab54b853296c0a3f5781c5c988895e0071e576c5e483ceb5d9c07561"
+      "candidate_lf_sha256": "f127e43b122d05483bcd076904b08aee9f7ca09c47675615f45b6fa8c13e7cd4"
     },
     {
       "path": "app/assets/efns_logo.png",
@@ -382,22 +382,22 @@
       "path": "tests/fixtures/legacy_forms/EIMSFlockPermitForm.pdf",
       "status": "NEW",
       "reason": "Printable form asset, legacy source fixture, documentation or offline regression coverage.",
-      "candidate_sha256": "14eac4dcae037356bf359151290cc2ddf426f323bf1cbea5f027562080e67dbb",
-      "candidate_lf_sha256": "889826c811b0aa667d45047ee2b81fedd0379628e1f9da7f93e66a3099a0f562"
+      "candidate_sha256": "137af73a388651b571130bc3c6595da343454a87dda181bfd1a6c074893b98bc",
+      "candidate_lf_sha256": "f288272d81fe0ac271c1df9b34d5e1d9f134444442bb1583ddd8ad22778dc661"
     },
     {
       "path": "tests/fixtures/legacy_forms/EIMSFlockSalmonellaTestingForm.pdf",
       "status": "NEW",
       "reason": "Printable form asset, legacy source fixture, documentation or offline regression coverage.",
-      "candidate_sha256": "e6528831b8f766bfa7a6a4f78dcde2a501f8bb8b16d1650dd088b82d63ebd49c",
-      "candidate_lf_sha256": "6d6b2cfac6585589b5be33d95677b5db50ff24601d221700d1ead15103ecd1f4"
+      "candidate_sha256": "5ddd3b88ceda9f5fc22d15d54815fe6530857282666a7842a18122f197c9c585",
+      "candidate_lf_sha256": "d88636213e7665cabac11ace09cd6ea3147d226514ea3281d2c92a513b8d0cf5"
     },
     {
       "path": "tests/fixtures/legacy_forms/EIMSLicenseApplicationForm.pdf",
       "status": "NEW",
       "reason": "Printable form asset, legacy source fixture, documentation or offline regression coverage.",
-      "candidate_sha256": "59be6b7ef16961a8bf87ad63db4d3e2b012a695c31b57a2eb89594f9a17a5497",
-      "candidate_lf_sha256": "3d174ac855f2c951744363cfc5bc0911b2095e2f6a0334f50fc5cca2bcdc4db2"
+      "candidate_sha256": "74c87ed99ea365b2baa3ded224a5d26e656c269eed31b70527a73ab6a56bb6fc",
+      "candidate_lf_sha256": "bae062a93c4d2e55d6635567d584a94e34e7151295fcabbe65695ce4cf0a2b8d"
     }
   ],
   "report_pdf_artifacts": [
@@ -405,7 +405,7 @@
       "path": "tests/test_report_pdf.py",
       "status": "NEW",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "26ad054d1428f7b4f091c5ac43d37fe16197496f3387fb3c2ebf1b23c576f1a6"
+      "candidate_lf_sha256": "fe512ab11f6d64363e17e1a74690cfa49cdf194531e751ef90350368def06dac"
     },
     {
       "path": "docs/codex_reports/REPORT_PDF_EXPORT_20261109.md",
@@ -417,43 +417,43 @@
       "path": "tests/test_confirmed_quota_reports.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "b3a23b3f18e865e1223699b3a29e5eae3234b813123743698589aeb22e018e52"
+      "candidate_lf_sha256": "9038ababbd373e212cd2280d4cd58dc86bf41919425abc42e05e5b3daf7bfc95"
     },
     {
       "path": "tests/test_flock_current_report.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "ff43e3c292b30c4d6ac7b8b6be647078a0793243ea53e220657f684ae7be10c6"
+      "candidate_lf_sha256": "11141d469799f5adeaf1a0ffd5121e539eb983bfb98afe1e805563f48f389923"
     },
     {
       "path": "tests/test_flock_reports.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "ec5d263375f8b1b06b9ae541d07e5f61cc94c7aaed9924d43d6b2f7df6d9d5be"
+      "candidate_lf_sha256": "4b96681c309d59f2d2e2be845915e63ad4ebf5f802c084def8baa4644295bec5"
     },
     {
       "path": "tests/test_flock_reports_2.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "e642a0c95e6ba0d0a6349a7ca357e267754632bb826aa031dfc442a50dcdeb8b"
+      "candidate_lf_sha256": "93a672b64ca9faa73680a27b26f644354fb7622d67fc1f86cc87a66c16a25ae7"
     },
     {
       "path": "tests/test_flock_status_producer.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "6d6c5adbddcffc57c334b00c57a7e7427a303a1b798c2641523305ea2850166d"
+      "candidate_lf_sha256": "a0201d994e0ce120a12473c904d8e2c087f1f8c1fa2c2b6f49bcdb4f6fed1639"
     },
     {
       "path": "tests/test_production_reports.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "87dca0502d7909312f4646f34faeadad3dc9fbbeee5ee153a810b595abb9720c"
+      "candidate_lf_sha256": "36a4a6cc34f8ff4c6c66f474af85e15c658aa9d3aca87e0345912d3e6c214057"
     },
     {
       "path": "tests/test_quota_reports.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "e9fbd79bd874e9aa09d5c97a6b252037406dbdc72e050334fe24164bf3fa8a27"
+      "candidate_lf_sha256": "702ff31fc793be2212a794e2ca919700cc2ff7a6140be38856fb057162436964"
     },
     {
       "path": "tests/test_production_report_notes.py",
@@ -473,25 +473,25 @@
       "path": "tests/test_producers_over_quota.py",
       "status": "NEW",
       "reason": "New legacy Producers Over Quota report, fixture, evidence/limits or regression coverage.",
-      "candidate_lf_sha256": "c9cbc1f42ac605dc81667b5d310ac4408b3249080fd3f564e282c7411bd8fb27"
+      "candidate_lf_sha256": "1d5d46646de4f04a8f43c9c08d591175345ebd59d8c22629ee95dea49564d3ec"
     },
     {
       "path": "tests/fixtures/legacy_reports/EIMSProducersOverQuota.pdf",
       "status": "NEW",
       "reason": "New legacy Producers Over Quota report, fixture, evidence/limits or regression coverage.",
-      "candidate_lf_sha256": "bab387484bee85353ea9b4adc5f64a07224cccbda4f837377000ffd53e2ab75b"
+      "candidate_lf_sha256": "dbb8af3d2f2a25fefaab8579cff35f71ddae03d3126b23af10fe247a2a89a330"
     },
     {
       "path": "docs/codex_reports/PRODUCERS_OVER_QUOTA_20261110.md",
       "status": "NEW",
       "reason": "New legacy Producers Over Quota report, fixture, evidence/limits or regression coverage.",
-      "candidate_lf_sha256": "7ebc00eb38b1a7ddf1bb5af8da3d08d1908ca229c4c1eacb283d74322e28ec46"
+      "candidate_lf_sha256": "86f8a86f7d049be2dd96f80bfaf255dd1cc0cb63dcd322f4525c7be1e96fb279"
     },
     {
       "path": "tests/test_report_center.py",
       "status": "MODIFIED",
       "reason": "Extend the exact catalog-name contract for the newly implemented report.",
-      "candidate_lf_sha256": "b65e44cdee5462b1497df2b237221158789bd3beb6c513517a9a409e869f30bc"
+      "candidate_lf_sha256": "ec5ef874f02d31923c36ea8cf759db6f8652fcd030616c995cae9ba7311b0efe"
     }
   ],
   "sara_feedback_artifacts": [
@@ -537,31 +537,31 @@
       "path": "tests/test_poq_parity.py",
       "status": "NEW",
       "reason": "Complete legacy/DEV parity evidence and regression coverage.",
-      "candidate_lf_sha256": "4a88fee3c5d53ea444793cffc174895e038906c499fe3d5eae2c97c880297611"
+      "candidate_lf_sha256": "11a486efa441ccfccb94acdd1a83355e43a8c687427472971a6f688e3ea47e66"
     },
     {
       "path": "tests/fixtures/legacy_reports/EIMSProducersOverQuota.csv",
       "status": "NEW",
       "reason": "Complete legacy/DEV parity evidence and regression coverage.",
-      "candidate_lf_sha256": "94137a968dcb5de91b03a09e3c5fc18e2b3fbab64200ec88f203a2441f1d7ecf"
+      "candidate_lf_sha256": "8fb753d8f31dda6e7182cf09e4b3b121f0b190f9d02bc564bf0b99a8aac9f4ea"
     },
     {
       "path": "tests/fixtures/producers_over_quota/DEV_FlockCurrent.csv",
       "status": "NEW",
       "reason": "Complete legacy/DEV parity evidence and regression coverage.",
-      "candidate_lf_sha256": "2454bb9df2aecc296031fb6c3fc61685f3c5ce3fa28fb7eb7e432b16a3380933"
+      "candidate_lf_sha256": "f2120f68fbd28921f7d51ef22faf4901b20d80a0d7cdad22d2758281db0aee10"
     },
     {
       "path": "tests/fixtures/producers_over_quota/DEV_FutureFlocks.csv",
       "status": "NEW",
       "reason": "Complete legacy/DEV parity evidence and regression coverage.",
-      "candidate_lf_sha256": "c08391c840009849f768c9476744c8e88717e1177c3279669d07dddec3fb107b"
+      "candidate_lf_sha256": "39a750690576699589f2de01bd7825aa0056fd252c40dbfd68b3cb5cb5addb97"
     },
     {
       "path": "docs/codex_reports/PRODUCERS_OVER_QUOTA_PARITY_20261110.md",
       "status": "NEW",
       "reason": "Complete legacy/DEV parity evidence and regression coverage.",
-      "candidate_lf_sha256": "0720de3dcef61f40da053068a7e0ac361b74e5588688d5cd5a7b085bac020ead"
+      "candidate_lf_sha256": "4013e8d114b7d4e00338d8bf1ac41bfaea02b27e2a71eb24a2b3542d151f2ec1"
     }
   ],
   "flock_date_default_artifacts": [
@@ -669,13 +669,13 @@
       "path": "tests/test_flock_status_asof.py",
       "status": "NEW",
       "reason": "Confirmed same-quantity Count de-duplication, upcoming Bird Count fallback, test-account scope and frozen current-date regressions.",
-      "candidate_lf_sha256": "a82f2c717775b8e21a29c5fa411342324d6eb20cb3ebcd2125bf717982817bdf"
+      "candidate_lf_sha256": "6f2960d7ab3f889060bf4631483542c474f4992075e0e0ae275295b0546ec1cd"
     },
     {
       "path": "docs/codex_reports/FLOCK_STATUS_ASOF_FIX_20261113.md",
       "status": "NEW",
       "reason": "Document confirmed fixes, expected June legacy targets, source-data limitations, 7128 effort, full tests and shipped-file proof.",
-      "candidate_lf_sha256": "567efd2c060dfc317ca5672831749232970b62f9f6a3d150e026e853904e6f8a"
+      "candidate_lf_sha256": "21b1bc9e3b7ed4495dee37e0b79f7e9880e01f33a4b3e220319e0af4df6ef0cb"
     }
   ],
   "flock_status_conflict_rule_artifacts": [
@@ -683,13 +683,13 @@
       "path": "tests/test_flock_status_conflict_rule.py",
       "status": "NEW",
       "reason": "Confirmed 40357 sourced/update-time tie-break, conservative unresolved cases, visible Status notes and unchanged priority/invalid behavior.",
-      "candidate_lf_sha256": "380426bd107c4fec152f441855242f58d2b1ef549b250e7932defa26bea05a5a"
+      "candidate_lf_sha256": "01c8e65560d8f9ea057e44627197859a275f69b1bd4ceb5a03c523e7a38e49a6"
     },
     {
       "path": "docs/codex_reports/FLOCK_STATUS_CONFLICT_RULE_20261113.md",
       "status": "NEW",
       "reason": "Record confirmed legacy fixture, precise ordering policy, visible-note propagation, complete regressions and shipped-byte proof.",
-      "candidate_lf_sha256": "817471eff8c101afb781ce1a42204496da0629dd9676c70b3f8252175bb7756b"
+      "candidate_lf_sha256": "02b12bb14094691b192b9c3585919f844e6e72793e878426d6041fdb32c0d444"
     }
   ],
   "production_pdf_polish_artifacts": [
@@ -731,7 +731,7 @@
       "path": "tests/test_flocks_accounts_legacy_labels.py",
       "status": "NEW",
       "reason": "Synthetic both-entrypoint labels/order, confirmed linked Location, filters, selection/edit/save, related headers and original exports.",
-      "candidate_lf_sha256": "da5440acf36a670509fdbb8ec6645fcbdce841fbca584b87119871b479aec3e6"
+      "candidate_lf_sha256": "8ad2eaf61890ee905a375bc27a9fe6631713806a1ee7098f5c6926d67bad2d5c"
     },
     {
       "path": "docs/codex_reports/FLOCKS_ACCOUNTS_LEGACY_LABELS_20261113.md",
@@ -1177,7 +1177,7 @@
       "path": "tests/test_delivery_package_guards.py",
       "status": "MODIFIED",
       "reason": "2026-11-23 review fixes / complete shipped-file coverage.",
-      "candidate_lf_sha256": "f3e7c944d6bd46ac46d1bfdf6ccd24c002be7361a7d1fab66cc4842888c4e3e6"
+      "candidate_lf_sha256": "6b2455aeebccea7ebf398882fdbe41ef6b4b7a17de3f5b4eccf397ea0dcd8922"
     },
     {
       "path": "tests/test_delivery_transaction_choices.py",
@@ -1421,7 +1421,7 @@
       "path": "tests/test_flock_age_report.py",
       "status": "MODIFIED",
       "reason": "Producer multiselect, early report source scoping and provincial metric preservation.",
-      "candidate_lf_sha256": "18b1d18389b7130f01abda710cc6f1811fe21b450685c8bcf2fb67e564d18d4c"
+      "candidate_lf_sha256": "b8a300531615099ed70b405ccbc7be38c34f32d0a047620eff4b7c87e1d60037"
     }
   ],
   "current_producer_quota_20261129": [
@@ -1449,7 +1449,7 @@
       "path": "tests/test_confirmed_quota_position.py",
       "status": "MODIFIED",
       "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged.",
-      "candidate_lf_sha256": "c431850ab09371543f72f5fd543485696e146c48e5638919da5078d43c8ec3a9"
+      "candidate_lf_sha256": "260e01e95ebcd0c340f0bf6521774bdd2f4f77b26d70321f32a4886cceb6d42d"
     }
   ],
   "optional_correction_reasons_20261130": [
@@ -1464,6 +1464,98 @@
       "status": "ADDED",
       "reason": "Optional staff reasons with one normalized fallback; existing recorder, confirmation, version, request and transaction guards retained.",
       "candidate_lf_sha256": "f1f36e15b17874fb8046c7188c19b373e1d4987e002558d74419627ea1c36858"
+    }
+  ],
+  "synthetic_repository_data_20261130": [
+    {
+      "path": "docs/archive/DELIVERY_REPORT_20261030.md",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "cf860828208594a876ef9a7152a2fbfe1b8c3b519a1d1ab5364ede52c609e750"
+    },
+    {
+      "path": "docs/archive/HANDOVER_DRAFT_20261030.md",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "6976a11431fa91dc0413b79ee3f2e1f51f1ab411ab4b36a8ecf158776ef96cdf"
+    },
+    {
+      "path": "docs/archive/handoff/TRIAL_BUILD_20261104.md",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "a919cae5715438dd1ba62aaa12ceef0df8348906d9cf99fd2a6288022520a210"
+    },
+    {
+      "path": "tests/fixtures/README.md",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "0dd1fa3b69f6ba09633e813133f1fa9016741365a5cf552f676793ee85455cc0"
+    },
+    {
+      "path": "tests/fixtures/flock_disposals/EIMSFlockDisposals.csv",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "2f145bdbd15880db52b8c8f476110dd864d684363eca1677dfcbc4748689350b"
+    },
+    {
+      "path": "tests/fixtures/flock_disposals/Untitled 2_2026-11-09-0841.csv",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "9135ea456e5f421d4fd917e4af55da23726b36fc1566e274520521569fa1ff92"
+    },
+    {
+      "path": "tests/fixtures/flock_disposals/Untitled 2_2026-11-09-0853.csv",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "b6b1db48e17555de3638b00af9b40dd3677f4ca20a34f8ac5fa6ead2daa78c48"
+    },
+    {
+      "path": "tests/fixtures/production_reports/EIMSProductionManagementDetails.csv",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "65826573d128a3dbf8c865a5c3937626195b4ac5155f4e45dc03bd52f9b0beaa"
+    },
+    {
+      "path": "tests/fixtures/production_reports/EIMSProductionManagementDetailsbyGrader.csv",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "6d7f82ed914c5bb1c5815600348eca62c5475562c9756fff970266fe7520693b"
+    },
+    {
+      "path": "tests/fixtures/production_reports/EIMSProductionManagementReport.csv",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "bf59aece5a67aa59c47853bfb19a14668fc4057a0f1e954d9bfbf54f5a218d85"
+    },
+    {
+      "path": "tests/fixtures/production_reports/EIMSProductionManagementReportbyProducer.csv",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "574e12c8e5ce132b74e8e896fdb78a11ca99e7c90dc7eaa1535fbd44735ecde1"
+    },
+    {
+      "path": "tests/test_farm_locations.py",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "d9ac81ef7faeaed0b5f781052bc895a8cd354e80c14f79b26f2acf6748bb5061"
+    },
+    {
+      "path": "tests/test_flock_disposals_fix.py",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "2577d248f6a505f4661bdbee1191d68d38e14154eb1accf4380d9128e20d78a1"
+    },
+    {
+      "path": "tests/test_producer_active_match.py",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "326210ae9f023b35233924bbf4779f08bc858309c54ac7eb9bc3bd4de45977c1"
+    },
+    {
+      "path": "tests/test_related_record_navigation.py",
+      "status": "MODIFIED",
+      "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
+      "candidate_lf_sha256": "cd501a2f8f810c1de3151e2a5f63ecfde63af0ef0acd0aa124ab8b13eae2ec29"
     }
   ]
 }

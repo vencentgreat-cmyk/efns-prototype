@@ -10,26 +10,26 @@ from tests.test_report_center import user
 
 DAY = pd.Timestamp('2026-11-04').date()
 FIXTURES = [
-    ('40390','2026-05-04','2026-09-14','2026-10-02',12439,26,12385,0),
-    ('40382','2026-02-10','2026-06-23','2026-07-08',6840,38,6732,0),
-    ('40368','2025-08-26','2026-01-06','2026-07-08',9988,62,9831,0),
-    ('40407','2026-09-08','2027-01-19','2026-09-08',11000,8,0,11000),
-    ('40396','2026-06-22','2026-11-02','2026-06-22',39772,19,39065,0),
+    ('45390','2026-05-04','2026-09-14','2026-10-02',12439,26,12385,0),
+    ('45382','2026-02-10','2026-06-23','2026-07-08',6840,38,6732,0),
+    ('45368','2025-08-26','2026-01-06','2026-07-08',9988,62,9831,0),
+    ('45407','2026-09-08','2027-01-19','2026-09-08',11000,8,0,11000),
+    ('45396','2026-06-22','2026-11-02','2026-06-22',39772,19,39065,0),
     # Placement missing in supplied fixture: use hatch date to exercise placed case.
-    ('30369','2025-07-21','2025-07-21','2025-07-21',1979,67,1856,0),
+    ('35369','2025-07-21','2025-07-21','2025-07-21',1979,67,1856,0),
 ]
 
 
 def sources(fixtures=FIXTURES):
     flocks, transactions = [], []
     for number, hatch, placement, count_day, qty, *_ in fixtures:
-        flocks.append(dict(FLOCK_ID=number,FLOCK_NUMBER=number,ACCOUNT_ID='bayview',
+        flocks.append(dict(FLOCK_ID=number,FLOCK_NUMBER=number,ACCOUNT_ID='Example Farm 903',
             STATUS='Active',FLOCK_QUOTA_TYPE='Egg Production',PERMIT_NUMBER=number,
             HATCH_DATE=hatch,PLACEMENT_DATE=placement,EST_DISPOSAL='2027-09-13',DISPOSAL_DATE=None))
         transactions.append(dict(FLOCK_ID=number,TRANSACTION_TYPE='Count',TRANSACTION_DATE=count_day,
                                  QUANTITY=qty,COUNT_SOURCE_LABEL='Legacy'))
     return pd.DataFrame(flocks), pd.DataFrame(transactions), pd.DataFrame([
-        dict(ACCOUNT_ID='bayview',ORGANIZATION_NAME='Bayview',REGISTRATION_NUMBER='123')])
+        dict(ACCOUNT_ID='Example Farm 903',ORGANIZATION_NAME='Example Farm 903',REGISTRATION_NUMBER='123')])
 
 
 @pytest.mark.parametrize('fixture',FIXTURES)
@@ -41,8 +41,8 @@ def test_legacy_example(fixture):
     assert row['Disp. Date']=='2027-09-13'
 
 
-def test_bayview_subtotals():
-    selected=[r for r in FIXTURES if r[0] in {'40368','40382','40407'}]
+def test_example_farm_903_subtotals():
+    selected=[r for r in FIXTURES if r[0] in {'45368','45382','45407'}]
     result=build_flock_current_report(*sources(selected),DAY)
     for label in ('Account Total','Quota Total'):
         total=result.loc[result.Account==label].iloc[0]
@@ -56,7 +56,7 @@ def test_all_types_groups_by_distinct_account_then_type_without_mutating_sources
     a=pd.concat([a,pd.DataFrame([dict(ACCOUNT_ID='other',ORGANIZATION_NAME='Another',REGISTRATION_NUMBER='456')])])
     snapshots=[frame.copy(deep=True) for frame in (f,t,a)]
     result=build_flock_current_report(f,t,a,DAY,quota_type='All')
-    assert result.Account.tolist()==['Another','Account Total','Bayview','Bayview','Account Total','Quota Total','Quota Total']
+    assert result.Account.tolist()==['Another','Account Total','Example Farm 903','Example Farm 903','Account Total','Quota Total','Quota Total']
     assert result.iloc[-2]['Counted']==22427
     assert result.iloc[-1]['Counted']==6840
     for frame,before in zip((f,t,a),snapshots):
@@ -112,7 +112,7 @@ def test_mixed_subtotals_sum_known_values_and_count_exclusions_per_group():
     assert quota['Notes']=='Excludes 2 flock(s) without usable Count'
     # Detail projection is identical whether rendered alone or in the mixed group.
     expected=build_flock_current_report(*sources([FIXTURES[0]]),DAY).iloc[0]
-    actual=result.loc[result['Permit No']=='40390'].iloc[0].rename(expected.name)
+    actual=result.loc[result['Permit No']=='45390'].iloc[0].rename(expected.name)
     pd.testing.assert_series_equal(actual,expected)
 
 
@@ -192,10 +192,10 @@ def test_follow_up_module_integrity():
 
 
 @pytest.mark.parametrize('fixture,report_date',[
-    (('40402','2026-06-18','2026-10-29','2026-06-18',1979,20,1942,0),'2026-11-05'),
+    (('45402','2026-06-18','2026-10-29','2026-06-18',1979,20,1942,0),'2026-11-05'),
     # Placement not supplied for 30369; hatch is a synthetic placed-date input.
-    (('30369','2025-07-21','2025-07-21','2025-07-21',1979,67,1856,0),'2026-11-03'),
-    (('40407','2026-09-08','2027-01-19','2026-09-08',11000,8,0,11000),'2026-11-05'),
+    (('35369','2025-07-21','2025-07-21','2025-07-21',1979,67,1856,0),'2026-11-03'),
+    (('45407','2026-09-08','2027-01-19','2026-09-08',11000,8,0,11000),'2026-11-05'),
 ])
 def test_legacy_delivery_observations_and_age_report_reuse(fixture,report_date):
     from app.services.flock_age_report import build_flock_age_report
@@ -208,14 +208,14 @@ def test_legacy_delivery_observations_and_age_report_reuse(fixture,report_date):
     assert (row['Flock Age'],row['Inventory'],row['Up. Flocks'])==fixture[5:]
     assert row['Notes']=='Initial Delivery quantity used (no later Count)'
     assert result.iloc[-1]['Inventory']==fixture[6]
-    age,_=build_flock_age_report(f,t,a,pd.DataFrame(),{'bayview':10000},report_date)
+    age,_=build_flock_age_report(f,t,a,pd.DataFrame(),{'Example Farm 903':10000},report_date)
     assert age.iloc[0]['Inventory']==row['Inventory']
     assert age.iloc[0]['Up. Flocks']==row['Up. Flocks']
     assert 'Initial Delivery quantity used (no later Count)' in age.iloc[0].Notes
 
 
-def test_40366_later_count_wins_over_initial_delivery():
-    f,t,a=sources([('40366','2025-07-21','2025-10-01','2025-07-21',5100,0,0,0)])
+def test_45366_later_count_wins_over_initial_delivery():
+    f,t,a=sources([('45366','2025-07-21','2025-10-01','2025-07-21',5100,0,0,0)])
     t['TRANSACTION_TYPE']='Delivery'
     t=pd.concat([t,pd.DataFrame([dict(t.iloc[0],TRANSACTION_TYPE='Count',
         TRANSACTION_DATE='2026-09-04',QUANTITY=5220)])])

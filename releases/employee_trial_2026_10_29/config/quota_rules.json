@@ -17,7 +17,7 @@
   "lease_active_rule": "EFFECTIVE_DATE<=as_of<=END_DATE",
   "terminate_policy": "ZERO_EFFECT_CLOSE_REGISTRATION",
   "units_compatible": false,
-  "confirmed_by": "Yuxin Yang / validated against legacy Flock Age report 2026-11-05",
+  "confirmed_by": "Contact 900 / validated against legacy Flock Age report 2026-11-05",
   "confirmed_on": "2026-11-05",
   "evidence": ["User validation: all 24 Egg Production quota bird counts total 1,027,985 as of 2026-11-05; no database query run in this task"],
   "confirmed_calculation": "data.confirmed_quota_position.confirmed_quota_position",

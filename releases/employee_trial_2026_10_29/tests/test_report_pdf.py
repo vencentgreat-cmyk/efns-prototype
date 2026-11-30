@@ -150,7 +150,7 @@ def test_explicit_allowlist_per_report_and_identifier_columns_unchanged(definiti
         'Flock Number':'000040285','Week':'202601','Year':'2026','Flock Age':'1000',
         'Disposal Age':'1000','Start Date Age':'1000','End Date Age':'1000','Age':'1000',
         'Transaction Date':'20261109','Account ID':'1234567890','Util.':'102.53%',
-        'Phone':'9028956341','Not Allowlisted':'34526.00'}
+        'Phone':'202-555-0900','Not Allowlisted':'34526.00'}
     frame=pd.DataFrame([{**ungrouped,**{label:'34526.00' for label in allowed}}])
     original=csv_display_rows(frame)
     grouped=pdf_display_rows(frame,definition.report_id)

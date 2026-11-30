@@ -17,25 +17,25 @@ from tests.test_report_center import user
 
 def test_salmonella_actual_inventory_fixtures_delivery_and_inclusion():
     f = pd.DataFrame([
-        flock('40402', HATCH_DATE='2026-06-18', PLACEMENT_DATE='2026-10-29'),
-        flock('40390', HATCH_DATE='2026-05-04', PLACEMENT_DATE='2026-09-14'),
-        flock('40362', HATCH_DATE='2025-07-07', PLACEMENT_DATE='2025-11-17',
+        flock('45402', HATCH_DATE='2026-06-18', PLACEMENT_DATE='2026-10-29'),
+        flock('45390', HATCH_DATE='2026-05-04', PLACEMENT_DATE='2026-09-14'),
+        flock('45362', HATCH_DATE='2025-07-07', PLACEMENT_DATE='2025-11-17',
               EST_DISPOSAL='2026-11-16', DISPOSAL_DATE='2027-01-07'),
         flock('young', HATCH_DATE='2026-09-08'),
         flock('unknown'), flock('inactive', STATUS='Inactive'),
         flock('special', FLOCK_QUOTA_TYPE='Special Permit'),
         flock('dev', FLOCK_NUMBER='DEV_TEST_schedule')])
     t = pd.DataFrame([
-        transaction('delivery', '40402', '2026-06-18', TRANSACTION_TYPE='Delivery', QUANTITY=1979),
-        transaction('count', '40390', '2026-10-02', QUANTITY=12439),
-        transaction('legacy', '40362', '2026-10-19', QUANTITY=102076),
+        transaction('delivery', '45402', '2026-06-18', TRANSACTION_TYPE='Delivery', QUANTITY=1979),
+        transaction('count', '45390', '2026-10-02', QUANTITY=12439),
+        transaction('legacy', '45362', '2026-10-19', QUANTITY=102076),
         *[transaction(n, n) for n in ('young','inactive','special','dev')]])
     original = [frame.copy(deep=True) for frame in (f,t)]
     result = build_flock_salmonella_schedule(f,t,accounts(),facilities(),DAY)
     assert list(result) == SALMONELLA_SCHEDULE_COLUMNS
-    assert set(result['Permit No']) == {'40402','40390','40362','dev'}
+    assert set(result['Permit No']) == {'45402','45390','45362','dev'}
     indexed = result.set_index('Permit No')
-    for permit, age, inventory in [('40402',20,1942),('40390',26,12383),('40362',69,101847)]:
+    for permit, age, inventory in [('45402',20,1942),('45390',26,12383),('45362',69,101847)]:
         assert indexed.loc[permit,'Flock Age'] == age
         assert indexed.loc[permit,'Inventory'] == inventory
     for actual, before in zip((f,t),original):
@@ -45,20 +45,20 @@ def test_salmonella_actual_inventory_fixtures_delivery_and_inclusion():
 def test_salmonella_supplied_legacy_projection_order(monkeypatch):
     # These are output fixtures, not reconstructed transactions. Missing legacy
     # Inventory/Hatch values are synthetic and used only to test ordering.
-    fixtures = [('7101','Ross Cox','40356',75,44369,'2025-05-26'),
-        ('7172','Seaview','40359',72,39018,'2025-06-16'),
-        ('7172','Seaview','40360',70,32456,'2025-07-03'),
-        ('7173','Maritime Pride','40362',69,101847,'2025-07-07'),
-        ('7050','Floyd Dickie','40364',66,1,'2025-07-31'),
-        ('7178','DeLong','40363',66,1,'2025-07-31'),
-        ('7038','Bayview','40382',38,6732,'2026-02-10'),
-        ('7404','Windy Bay','40383',38,1,'2026-02-10'),
-        ('7106','Southview','40390',26,12383,'2026-05-04'),
-        ('7176','Oultons','40392',26,1,'2026-05-04'),
-        ('7177','3C-Side','40391',26,1,'2026-05-04'),
-        ('7168','Example','40395',22,1,'2026-06-01'),
-        ('7402','Example','40402',20,1942,'2026-06-18'),
-        ('7107','Example','40396',19,1,'2026-06-22')]
+    fixtures = [('8101','Example Farm 047','45356',75,44369,'2025-05-26'),
+        ('8172','Example Farm 911','45359',72,39018,'2025-06-16'),
+        ('8172','Example Farm 911','45360',70,32456,'2025-07-03'),
+        ('8173','Example Farm 908','45362',69,101847,'2025-07-07'),
+        ('8050','Example Farm 028','45364',66,1,'2025-07-31'),
+        ('8178','Example Farm 907','45363',66,1,'2025-07-31'),
+        ('8038','Example Farm 903','45382',38,6732,'2026-02-10'),
+        ('8404','Example Farm 913','45383',38,1,'2026-02-10'),
+        ('8106','Example Farm 053','45390',26,12383,'2026-05-04'),
+        ('8176','Example Farm 910','45392',26,1,'2026-05-04'),
+        ('8177','Example Farm 901','45391',26,1,'2026-05-04'),
+        ('8168','Example','45395',22,1,'2026-06-01'),
+        ('8402','Example','45402',20,1942,'2026-06-18'),
+        ('8107','Example','45396',19,1,'2026-06-22')]
     rows = [dict(zip(['Reg No','Account','Permit No','Flock Age','Inventory','Hatch Date'],row)) for row in fixtures]
     rows += [dict(rows[-1], **{'Permit No':'young','Flock Age':18}),
              dict(rows[-1], **{'Permit No':'old','Flock Age':256}),
@@ -84,26 +84,26 @@ def test_salmonella_age_bounds_inclusive_and_mortality_forwarded():
 
 def placement_fixture():
     a = accounts().iloc[:1].copy()
-    a.loc[0,['REGISTRATION_NUMBER','ORGANIZATION_NAME']] = ['7050','Floyd Dickie & Sons Ltd.']
-    f = pd.DataFrame([flock('40397',HATCH_DATE='2026-07-23',PLACEMENT_DATE='2026-12-03',
-        HATCHERY='Atlantic Poultry Incorporated - NB Hatchery',PULLET_GROWER=None,BIRD_COUNT=1)])
+    a.loc[0,['REGISTRATION_NUMBER','ORGANIZATION_NAME']] = ['8050','Example Farm 028']
+    f = pd.DataFrame([flock('45397',HATCH_DATE='2026-07-23',PLACEMENT_DATE='2026-12-03',
+        HATCHERY='Example Farm 009 - NB Hatchery',PULLET_GROWER=None,BIRD_COUNT=1)])
     # Delivery dates are synthetic; deliberately after the range to exercise
     # the user's confirmed all-recorded-Deliveries rule.
-    t = pd.DataFrame([transaction('d','40397','2027-01-01',TRANSACTION_TYPE='Delivery',QUANTITY=15674),
-                      transaction('old','40397','2026-07-23',TRANSACTION_TYPE='Delivery',QUANTITY=100),
-                      transaction('c','40397','2027-02-01',QUANTITY=20000)])
-    barns = facilities().assign(FACILITY_NAME='7050 - 1')
+    t = pd.DataFrame([transaction('d','45397','2027-01-01',TRANSACTION_TYPE='Delivery',QUANTITY=15674),
+                      transaction('old','45397','2026-07-23',TRANSACTION_TYPE='Delivery',QUANTITY=100),
+                      transaction('c','45397','2027-02-01',QUANTITY=20000)])
+    barns = facilities().assign(FACILITY_NAME='8050 - 1')
     return f,t,a,barns
 
 
-def test_placements_legacy_40397_initial_delivery_and_totals():
+def test_placements_legacy_45397_initial_delivery_and_totals():
     f,t,a,barns = placement_fixture()
     result = build_scheduled_flock_placements(f,t,a,barns,{'a':33823},DAY,'2026-12-05')
     assert list(result) == PLACEMENT_COLUMNS
     row,total,grand = result.to_dict('records')
     assert [row[c] for c in PLACEMENT_COLUMNS[:11]] == [
-        '7050','Floyd Dickie & Sons Ltd.',15,19,'40397','7050 - 1','2026-12-03',
-        '2026-07-23','Atlantic Poultry Incorporated - NB Hatchery','',15674]
+        '8050','Example Farm 028',15,19,'45397','8050 - 1','2026-12-03',
+        '2026-07-23','Example Farm 009 - NB Hatchery','',15674]
     assert total['Permit No'] == 'TOTAL' and total['Quota'] == 33823 and total['Inventory'] == 15674
     assert [grand[c] for c in ('Total Producers','Total Flocks','Total Birds')] == [1,1,15674]
     pd.testing.assert_frame_equal(result,build_scheduled_flock_placements(f,t,a,barns,{'a':33823},DAY,'2026-12-05',mortality='100'))
@@ -129,7 +129,7 @@ def test_placements_inclusive_scope_sort_disposal_fallback_and_unknown_totals():
 
 def test_placements_conflicting_latest_deliveries_do_not_fall_back_to_bird_count():
     f,t,a,barns = placement_fixture()
-    t = pd.concat([t,pd.DataFrame([transaction('conflict','40397','2027-01-01',TRANSACTION_TYPE='Delivery',QUANTITY=200)])])
+    t = pd.concat([t,pd.DataFrame([transaction('conflict','45397','2027-01-01',TRANSACTION_TYPE='Delivery',QUANTITY=200)])])
     result = build_scheduled_flock_placements(f,t,a,barns,{},DAY,'2026-12-05')
     assert result.Inventory.tolist() == ['—','—','—']
     assert result.iloc[-1]['Total Birds'] == '—'

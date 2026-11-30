@@ -36,7 +36,7 @@ def legacy_chain(chain):
     repo,account,other,facility,quota,flock,_=chain
     idx=repo._accounts.ACCOUNT_ID.eq(account)
     for key,value in dict(ADDRESS_LINE1='Synthetic street',CITY='Synthetic city',PROVINCE='NS',
-        POSTAL_CODE='A0A 0A0',CONTACT_PHONE='555-0100',CONTACT_NAME='Synthetic contact',
+        POSTAL_CODE='Z0Z 0Z1',CONTACT_PHONE='555-0100',CONTACT_NAME='Synthetic contact',
         CONTACT_EMAIL='account@example.invalid',BREEDER_ROLE=True,GRADER_ROLE=False,
         HATCHERY_ROLE=False,PRODUCER_ROLE=True).items():
         repo._accounts.loc[idx,key]=value

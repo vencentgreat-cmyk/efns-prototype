@@ -56,62 +56,62 @@ def test_full_csv_row_parity_with_only_exact_documented_snapshot_gaps():
     result,summary=build_producers_over_quota_report(f,t,a,b,q,'2026-11-10')
     expected,raw=legacy();actual=observed(result)
     assert len(expected)==47 and len(actual)==48
-    assert set(actual)-set(expected)=={('7159','40366'),('7402','40369')}
-    assert set(expected)-set(actual)=={('7038','40407')}
-    assert actual[('7159','40366')]==(5174,'12.04%')
-    assert actual[('7402','40369')]==(1863,'104.08%')
+    assert set(actual)-set(expected)=={('8159','45366'),('8402','45369')}
+    assert set(expected)-set(actual)=={('8038','45407')}
+    assert actual[('8159','45366')]==(5174,'12.04%')
+    assert actual[('8402','45369')]==(1863,'104.08%')
     differences={key:(actual[key],expected[key]) for key in actual.keys()&expected.keys() if actual[key]!=expected[key]}
     assert differences=={
-        ('7168','40371'):((40524,'73.45%'),(40558,'73.51%')),
-        ('7168','40395'):((19550,'35.44%'),(19659,'35.63%'))}
+        ('8168','45371'):((40524,'73.45%'),(40558,'73.51%')),
+        ('8168','45395'):((19550,'35.44%'),(19659,'35.63%'))}
     assert summary['Inventory Birds']==1059266==1052372+5174+1863-143
     assert summary['Producers with Quota']==24
     totals=account_totals(result)
     assert len(totals)==24
     for r in raw:
         reg=r['Registration_Number1']
-        if reg not in {'7159','7402','7168'}:
+        if reg not in {'8159','8402','8168'}:
             assert totals[reg]==(int(number(r['Inventory1'])),r['Textbox24'])
     # Every under-quota producer from the supplied CSV is present.
-    assert {'7050','7065','7078','7101','7106','7107','7161','7165'}<=set(totals)
+    assert {'8050','8065','8078','8101','8106','8107','8161','8165'}<=set(totals)
 
 
 def test_actual_disposal_is_already_honoured_without_inventing_source_values():
     f,t,a,b,q=inputs();original=f.copy(deep=True)
     stored=f.set_index('PERMIT_NUMBER')
-    assert stored.loc['40366','DISPOSAL_DATE']==stored.loc['40369','DISPOSAL_DATE']=='2026-11-30'
-    assert effective_disposal_date(stored.loc['40369'])==date(2026,11,30)  # Actual precedes estimate Oct 5.
+    assert stored.loc['45366','DISPOSAL_DATE']==stored.loc['45369','DISPOSAL_DATE']=='2026-11-30'
+    assert effective_disposal_date(stored.loc['45369'])==date(2026,11,30)  # Actual precedes estimate Oct 5.
     # Hypothetical corrected inputs use dates explicitly supplied by the user.
     corrected=f.copy(deep=True)
-    for permit,actual in [('40366','2026-09-24'),('40369','2026-10-08')]:
+    for permit,actual in [('45366','2026-09-24'),('45369','2026-10-08')]:
         corrected.loc[corrected.PERMIT_NUMBER.eq(permit),'DISPOSAL_DATE']=actual
     result,summary=build_producers_over_quota_report(corrected,t,a,b,q,'2026-11-10')
-    assert {'40366','40369'}.isdisjoint(result['Permit No'])
+    assert {'45366','45369'}.isdisjoint(result['Permit No'])
     assert summary['Inventory Birds']==1052229==1052372-143
     for builder in [build_flock_current_report,lambda f,t,a,date:build_flock_status_report(f,t,a,b,q,date)[0]]:
-        assert {'40366','40369'}.isdisjoint(builder(corrected,t,a,'2026-11-10')['Permit No'])
+        assert {'45366','45369'}.isdisjoint(builder(corrected,t,a,'2026-11-10')['Permit No'])
     # On-date actual disposals also exclude; date formatting uses actual when future.
-    corrected.loc[corrected.PERMIT_NUMBER.eq('40369'),'DISPOSAL_DATE']='2026-11-10'
-    assert '40369' not in build_producers_over_quota_report(corrected,t,a,b,q,'2026-11-10')[0]['Permit No'].tolist()
+    corrected.loc[corrected.PERMIT_NUMBER.eq('45369'),'DISPOSAL_DATE']='2026-11-10'
+    assert '45369' not in build_producers_over_quota_report(corrected,t,a,b,q,'2026-11-10')[0]['Permit No'].tolist()
     pd.testing.assert_frame_equal(f,original)
 
 
 def test_all_future_flocks_presence_and_exact_stored_date_differences():
     f,t,a,b,q=inputs();result,_=build_producers_over_quota_report(f,t,a,b,q,'2026-11-10')
     _,rows=legacy();future={r['PermitNo'] for r in rows if pd.to_datetime(r['Placement_Date'],dayfirst=True).date()>date(2026,11,10)}
-    assert future=={'40407','40397','40404','40399','40406','40405','40400','40401','40403','40398'}
+    assert future=={'45407','45397','45404','45399','45406','45405','45400','45401','45403','45398'}
     actual=result.set_index('Permit No')
-    assert future-set(actual.index)=={'40407'}
-    assert all(actual.loc[p,'Inventory']==0 and actual.loc[p,'Last Count']=='' for p in future-{'40407'})
-    assert actual.loc['40406','Placement Date']=='02/03/2027'
-    assert actual.loc['40398','Placement Date']=='08/12/2026'
-    assert actual.loc['40375','Disposal Date']=='22/03/2027'
+    assert future-set(actual.index)=={'45407'}
+    assert all(actual.loc[p,'Inventory']==0 and actual.loc[p,'Last Count']=='' for p in future-{'45407'})
+    assert actual.loc['45406','Placement Date']=='02/03/2027'
+    assert actual.loc['45398','Placement Date']=='08/12/2026'
+    assert actual.loc['45375','Disposal Date']=='22/03/2027'
     core=pd.read_csv(ROOT/'producers_over_quota/DEV_FutureFlocks.csv',dtype=str).set_index('PERMIT_NUMBER')
-    assert core.loc['40406','PLACEMENT_DATE']=='2027-03-02'
+    assert core.loc['45406','PLACEMENT_DATE']=='2027-03-02'
     # A present 40407 is retained at zero, not removed by quota/placement filtering.
     from tests.test_producers_over_quota import sources
     supplied=sources();present,_=build_producers_over_quota_report(*supplied,'2026-11-10')
-    assert present.set_index('Permit No').loc['40407','Inventory']==0
+    assert present.set_index('Permit No').loc['45407','Inventory']==0
 
 
 def test_only_over_quota_total_percentages_are_red_in_ui_and_pdf():
@@ -155,9 +155,9 @@ def test_page_calculation_notes_are_collapsed_and_table_styled(tmp_path,monkeypa
 def test_exactly_100_and_under_are_listed_but_only_over_is_red(quota,red):
     from tests.test_producers_over_quota import sources
     f,t,a,b,_=sources()
-    f=f.loc[f.ACCOUNT_ID.eq('7038')];t=t.loc[t.FLOCK_ID.isin(f.FLOCK_ID)]
-    a=a.loc[a.ACCOUNT_ID.eq('7038')]
-    result,summary=build_producers_over_quota_report(f,t,a,b,{'7038':quota},'2026-11-10')
+    f=f.loc[f.ACCOUNT_ID.eq('8038')];t=t.loc[t.FLOCK_ID.isin(f.FLOCK_ID)]
+    a=a.loc[a.ACCOUNT_ID.eq('8038')]
+    result,summary=build_producers_over_quota_report(f,t,a,b,{'8038':quota},'2026-11-10')
     assert summary['Producers with Quota']==1 and len(account_totals(result))==1
     assert bool(result.attrs['over_quota_total_rows']) is red
 
@@ -172,14 +172,14 @@ def test_only_three_stored_date_differences_in_export_fixture():
         for key,source in [('Placement Date','Placement_Date'),('Disposal Date','Disposal_Date')]:
             if row[key]!=expected[permit][source]:differences[(permit,key)]=(row[key],expected[permit][source])
     assert differences=={
-        ('40406','Placement Date'):('02/03/2027','01/03/2027'),
-        ('40398','Placement Date'):('08/12/2026','07/12/2026'),
-        ('40375','Disposal Date'):('22/03/2027','27/05/2027')}
+        ('45406','Placement Date'):('02/03/2027','01/03/2027'),
+        ('45398','Placement Date'):('08/12/2026','07/12/2026'),
+        ('45375','Disposal Date'):('22/03/2027','27/05/2027')}
 
 
 def test_positive_quota_producer_without_current_flocks_still_has_name_and_total():
-    f,t,a,b,q=inputs();owner=a.loc[a.ACCOUNT_ID.eq('7038')]
-    result,summary=build_producers_over_quota_report(f.iloc[:0],t.iloc[:0],owner,b,{'7038':16152},'2026-11-10')
-    assert result.iloc[0]['Reg No']=='7038' and result.iloc[0]['Account Name']=='Bayview Poultry Farm Ltd.'
-    assert account_totals(result)['7038']==(0,'0.00%') and summary['Producers with Quota']==1
+    f,t,a,b,q=inputs();owner=a.loc[a.ACCOUNT_ID.eq('8038')]
+    result,summary=build_producers_over_quota_report(f.iloc[:0],t.iloc[:0],owner,b,{'8038':16152},'2026-11-10')
+    assert result.iloc[0]['Reg No']=='8038' and result.iloc[0]['Account Name']=='Example Farm 014'
+    assert account_totals(result)['8038']==(0,'0.00%') and summary['Producers with Quota']==1
     assert not result['Permit No'].ne('').any()

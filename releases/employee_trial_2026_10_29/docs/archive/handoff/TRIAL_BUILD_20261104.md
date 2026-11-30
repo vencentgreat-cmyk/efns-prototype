@@ -44,7 +44,7 @@ No Snowflake connection, deployment, SQL execution or data change was performed.
 | Step | Action | Expected result | Status |
 |---|---|---|---|
 | 1 | Upload `EIMS Production Upload (4).xlsm` for Production Import review. | 0 errors, 0 warnings, 58 rows, all `UNIQUE_MATCHED`. | Pending; actual result TBC. |
-| 2 | Run Flock Current Report for Bayview Poultry Farm Ltd and compare with legacy using the same report date, mortality and quota type. | Compare detail values and subtotals; record discrepancies. Actual company-data parity TBC. | Pending. |
+| 2 | Run Flock Current Report for Example Farm 014 Ltd and compare with legacy using the same report date, mortality and quota type. | Compare detail values and subtotals; record discrepancies. Actual company-data parity TBC. | Pending. |
 | 3 | Open Record History and inspect Changed by. | Names/email for resolvable users; ID fallback for missing/failed lookup. | Pending. |
 
 The manual re-tests above have not been executed by this task. Upload review

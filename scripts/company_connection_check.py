@@ -1,5 +1,6 @@
 """Company connection probe and explicit guarded initialization. No credential storage."""
 from __future__ import annotations
+import os
 
 import argparse
 from datetime import datetime, timezone
@@ -16,6 +17,9 @@ def verify_identity(row):
 
 
 def main():
+    operator_email = os.environ.get('EFNS_ADMIN_EMAIL', '').strip().casefold()
+    if not operator_email:
+        raise SystemExit('Set EFNS_ADMIN_EMAIL to the approved administrator email before running this script.')
     import snowflake.connector
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -87,7 +91,7 @@ def main():
                                                 'properties': selected, 'viewer_email_verified_in_app': False,
                                                 'admin_created': False}
                     values = {str(row['property']).upper(): row['value'] for row in selected}
-                    evidence['user_profile']['email_matches_confirmed_admin'] = str(values.get('EMAIL') or '').strip().casefold() == 'database@nsegg.ca'
+                    evidence['user_profile']['email_matches_confirmed_admin'] = str(values.get('EMAIL') or '').strip().casefold() == operator_email
                     print('Read-only EFNSDATABASE profile checked; application viewer email and admin provisioning remain separate.')
                 if args.initialize or args.verify_schema:
                     try:

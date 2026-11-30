@@ -12,27 +12,27 @@ from tests.test_flock_current_report import sources
 
 AS_OF = '2026-06-19'
 FALLBACKS = [
-    ('40397','7050',15674), ('40404','7078',28800), ('40399','7101',51300),
-    ('40396','7107',39772), ('40406','7113',10700), ('40405','7168',36000),
-    ('40400','7172',35568), ('40401','7172',25704), ('40403','7173',80640),
-    ('40398','7178',24712),
+    ('45397','8050',15674), ('45404','8078',28800), ('45399','8101',51300),
+    ('45396','8107',39772), ('45406','8113',10700), ('45405','8168',36000),
+    ('45400','8172',35568), ('45401','8172',25704), ('45403','8173',80640),
+    ('45398','8178',24712),
 ]
 
 
-def example(permit='40378', quantity=39552, placement='2026-04-16', hatch='2025-12-04'):
+def example(permit='45378', quantity=39552, placement='2026-04-16', hatch='2025-12-04'):
     f,t,a=sources([(permit,hatch,placement,'2026-06-12',quantity,0,0,0)])
     f['BIRD_COUNT']=quantity;f['FACILITY_ID']='facility'
-    a['REGISTRATION_NUMBER']='7169';a['PRODUCER_ROLE']=True
+    a['REGISTRATION_NUMBER']='8169';a['PRODUCER_ROLE']=True
     return f,t,a
 
 
 def status(f,t,a,quotas=None,as_of=AS_OF):
-    return build_flock_status_report(f,t,a,pd.DataFrame(),quotas or {'bayview':72816},as_of)
+    return build_flock_status_report(f,t,a,pd.DataFrame(),quotas or {'Example Farm 903':72816},as_of)
 
 
 @pytest.mark.parametrize('other_source',[None,'','   ','Board'])
 @pytest.mark.parametrize('reverse',[False,True])
-def test_40378_same_quantity_different_source_is_usable(other_source,reverse):
+def test_45378_same_quantity_different_source_is_usable(other_source,reverse):
     f,t,a=example();t['COUNT_SOURCE_LABEL']='Producer'
     t=pd.concat([t,pd.DataFrame([dict(t.iloc[0],COUNT_SOURCE_LABEL=other_source)])],ignore_index=True)
     if reverse:t=t.iloc[::-1]
@@ -40,7 +40,7 @@ def test_40378_same_quantity_different_source_is_usable(other_source,reverse):
     assert selected['COUNT_SOURCE_LABEL'] and counted==39552 and note==''
     if other_source in (None,'','   '):assert selected['COUNT_SOURCE_LABEL']=='Producer'
     frame,summary=status(f,t,a)
-    detail=frame.loc[frame['Permit No']=='40378'].iloc[0]
+    detail=frame.loc[frame['Permit No']=='45378'].iloc[0]
     assert detail.Inventory==39515 and detail['Util.']=='54.27%'
     assert summary['Inventory Birds']==39515
 
@@ -87,9 +87,9 @@ def test_future_placement_is_not_excluded_by_hatch_date(hatch):
     assert row.Inventory==0 and row['Up. Flocks']==39552 and row['Util.']=='0.00%'
 
 
-def test_earlier_observation_still_wins_stored_bird_count_for_40382():
+def test_earlier_observation_still_wins_stored_bird_count_for_45382():
     # Dates/quantity here are synthetic to distinguish the observation from BIRD_COUNT.
-    f,t,a=example('40382',6800,placement='2026-06-23',hatch='2026-02-10')
+    f,t,a=example('45382',6800,placement='2026-06-23',hatch='2026-02-10')
     f['BIRD_COUNT']=6840
     row=status(f,t,a)[0].iloc[1]
     assert row.Inventory==0 and row['Up. Flocks']==6800
@@ -123,8 +123,8 @@ def test_all_fallback_contributions_sum_per_producer_without_mutation():
     _,t,_=example();t=t.iloc[:0];before=f.copy(deep=True)
     result,summary=status(f,t,a,{owner:100000 for owner in a.ACCOUNT_ID})
     totals=result.loc[result['Permit No']=='Total'].set_index('Reg No')
-    assert totals['Up. Flocks'].to_dict()=={'7050':15674,'7078':28800,'7101':51300,'7107':39772,
-        '7113':10700,'7168':36000,'7172':61272,'7173':80640,'7178':24712}
+    assert totals['Up. Flocks'].to_dict()=={'8050':15674,'8078':28800,'8101':51300,'8107':39772,
+        '8113':10700,'8168':36000,'8172':61272,'8173':80640,'8178':24712}
     assert totals.Inventory.eq(0).all() and summary['Inventory Birds']==0
     pd.testing.assert_frame_equal(f,before)
 
@@ -137,13 +137,13 @@ def test_exact_test_account_excluded_from_rows_and_all_status_totals(registratio
     test_account=a.assign(ACCOUNT_ID='test',REGISTRATION_NUMBER=registration)
     combined_f=pd.concat([f,test_flocks]);combined_a=pd.concat([a,test_account]);before=combined_f.copy(deep=True)
     combined_t=pd.concat([t,t.assign(FLOCK_ID='test-1'),t.assign(FLOCK_ID='test-2')])
-    actual,summary=status(combined_f,combined_t,combined_a,{'bayview':72816,'test':999999})
+    actual,summary=status(combined_f,combined_t,combined_a,{'Example Farm 903':72816,'test':999999})
     pd.testing.assert_frame_equal(actual,expected);assert summary==expected_summary
     selected,own=build_flock_status_by_producer_report(combined_f,combined_t,combined_a,pd.DataFrame(),
-        {'bayview':72816,'test':999999},AS_OF,'bayview')
+        {'Example Farm 903':72816,'test':999999},AS_OF,'Example Farm 903')
     pd.testing.assert_frame_equal(selected,expected);assert own['NFPMC Allocation']==72816
     removed,removed_summary=build_flock_status_by_producer_report(combined_f,combined_t,combined_a,
-        pd.DataFrame(),{'bayview':72816,'test':999999},AS_OF,'test')
+        pd.DataFrame(),{'Example Farm 903':72816,'test':999999},AS_OF,'test')
     assert removed.empty and removed_summary is None
     pd.testing.assert_frame_equal(combined_f,before)
 
@@ -157,37 +157,37 @@ def test_other_pr_registration_and_flock_names_are_not_broadly_excluded():
 def test_producers_over_quota_excludes_only_test_account_and_preserves_real_totals():
     from app.services.producers_over_quota_report import build_producers_over_quota_report
     f,t,a=example()
-    expected,expected_summary=build_producers_over_quota_report(f,t,a,pd.DataFrame(),{'bayview':72816},AS_OF)
+    expected,expected_summary=build_producers_over_quota_report(f,t,a,pd.DataFrame(),{'Example Farm 903':72816},AS_OF)
     combined_f=pd.concat([f,f.assign(FLOCK_ID='test',ACCOUNT_ID='test',PERMIT_NUMBER='flockdev-23')])
     combined_t=pd.concat([t,t.assign(FLOCK_ID='test')])
     combined_a=pd.concat([a,a.assign(ACCOUNT_ID='test',REGISTRATION_NUMBER='pr.12345regis')])
     before=combined_f.copy(deep=True)
     result,summary=build_producers_over_quota_report(combined_f,combined_t,combined_a,pd.DataFrame(),
-        {'bayview':72816,'test':999999},AS_OF)
+        {'Example Farm 903':72816,'test':999999},AS_OF)
     pd.testing.assert_frame_equal(result,expected)
     assert result.attrs==expected.attrs and summary==expected_summary
     pd.testing.assert_frame_equal(combined_f,before)
     a['REGISTRATION_NUMBER']='pr.real-producer'
-    result,summary=build_producers_over_quota_report(f,t,a,pd.DataFrame(),{'bayview':72816},AS_OF)
+    result,summary=build_producers_over_quota_report(f,t,a,pd.DataFrame(),{'Example Farm 903':72816},AS_OF)
     assert not result.empty and summary['Inventory Birds']==39515
 
 
 def test_current_date_observation_backed_status_is_identical_to_pre_fix_baseline():
     f,t,a=sources();f['FACILITY_ID']='facility'
     result,summary=build_flock_status_report(f,t,a,pd.DataFrame([dict(FACILITY_ID='facility',
-        FACILITY_NAME='Synthetic barn')]),{'bayview':77862},'2026-11-13')
+        FACILITY_NAME='Synthetic barn')]),{'Example Farm 903':77862},'2026-11-13')
     # Frozen from main before this fix, across every displayed cell and column.
     assert hashlib.sha256(result.to_csv(index=False).replace('\r\n','\n').encode('utf8')).hexdigest()==(
-        '7cbdbb81f71001fd5a69074c9116f0ddd08b7192adab54ab409aa1f729e63ce3')
+        '0faaf27855309ff2217b41d27160f44d25bac047d89b9149ce8b9190a06f62de')
     assert [(r['Permit No'],r['Inventory'],r['Up. Flocks'],r['Flock Age'],r['Util.']) for r in result.to_dict('records')]==[
-        ('Total',69785,11000,'—','89.63%'),('30369',1854,0,68,'2.38%'),
-        ('40368',9819,0,63,'12.61%'),('40382',6724,0,39,'8.64%'),
-        ('40390',12370,0,27,'15.89%'),('40396',39018,0,20,'50.11%'),('40407',0,11000,9,'0.00%')]
+        ('Total',69785,11000,'—','89.63%'),('35369',1854,0,68,'2.38%'),
+        ('45368',9819,0,63,'12.61%'),('45382',6724,0,39,'8.64%'),
+        ('45390',12370,0,27,'15.89%'),('45396',39018,0,20,'50.11%'),('45407',0,11000,9,'0.00%')]
     assert summary=={'Inventory Birds':69785,'NFPMC Allocation':Decimal(77862),
         'Provincial Utilization':'89.63%','Issuance for Province':Decimal(77862),'Producers with Quota':0,
         'Notes':'0 Account quota(s) unavailable; 0 flock Inventory value(s) excluded'}
 
 
-def test_supplied_7169_acceptance_percentage_formats_as_legacy():
+def test_supplied_8169_acceptance_percentage_formats_as_legacy():
     # These are supplied acceptance totals, not fabricated underlying flock rows.
     assert utilization(87743,72816)=='120.50%'

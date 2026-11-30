@@ -14,14 +14,14 @@ from app.security import AuthorizationError
 from tests.test_report_center import user
 
 DAY = date(2026,11,6)
-LEGACY_NET = dict(zip('7022 7038 7050 7065 7078 7101 7106 7107 7113 7114 7128 7158 7159 7161 7165 7167 7168 7169 7172 7173 7174 7176 7177 7178 7326 7402 7404'.split(),
+LEGACY_NET = dict(zip('8022 8038 8050 8065 8078 8101 8106 8107 8113 8114 8128 8158 8159 8161 8165 8167 8168 8169 8172 8173 8174 8176 8177 8178 8326 8402 8404'.split(),
     [34526,16152,33823,40981,57600,46234,12500,77862,27703,0,0,40751,42980,16512,15311,41921,55171,74316,61002,234913,16735,1319,30598,45495,0,1790,1790]))
 LEGACY_GROSS = {
-    '7022': [22044,8307,3500,675,None], '7106':[15511,7697,15005,805,None],
-    '7114':[8456,271,None,128,None], '7165':[4367,2722,3578,241,4403],
-    '7172':[None,14393,45659,950,None], '7173':[None,57201,172507,5205,None],
-    '7177':[None,2680,24466,None,3452], '7178':[None,None,45495,None,None],
-    '7326':[None,None,390,2,None]}
+    '8022': [22044,8307,3500,675,None], '8106':[15511,7697,15005,805,None],
+    '8114':[8456,271,None,128,None], '8165':[4367,2722,3578,241,4403],
+    '8172':[None,14393,45659,950,None], '8173':[None,57201,172507,5205,None],
+    '8177':[None,2680,24466,None,3452], '8178':[None,None,45495,None,None],
+    '8326':[None,None,390,2,None]}
 
 
 def tx(identity,owner,kind,value,**extra):
@@ -34,7 +34,7 @@ class Repository:
     def __init__(self,values=None):
         values = values or {'a':100}
         self.accounts = pd.DataFrame([dict(ACCOUNT_ID=n,REGISTRATION_NUMBER=n,ORGANIZATION_NAME=n,
-            ADDRESS_LINE1='Account address',CITY='City',PROVINCE='NS',POSTAL_CODE='B0N 1T0',CONTACT_PHONE='phone',FAX='') for n in values])
+            ADDRESS_LINE1='Account address',CITY='Example Town 006',PROVINCE='NS',POSTAL_CODE='Z0Z 1Z2',CONTACT_PHONE='phone',FAX='') for n in values])
         self.registrations = pd.DataFrame([dict(QUOTA_ID=n,ACCOUNT_ID=n,QUOTA_TYPE='Egg Production',STATUS='Active',
             EFFECTIVE_DATE='2200-01-01',END_DATE='2000-01-01') for n in values])
         # Synthetic Base observations seeded from supplied net aggregates.
@@ -50,8 +50,8 @@ def report(repo,builder=build_quota_summary,**kwargs):
 
 def test_27_supplied_net_aggregates_zero_rows_totals_and_account_addresses():
     repo = Repository(dict(reversed(list(LEGACY_NET.items()))))
-    repo.accounts.loc[repo.accounts.ACCOUNT_ID.eq('7022'),['ORGANIZATION_NAME','ADDRESS_LINE1','CITY','CONTACT_PHONE']] = ['CDS Poultry Ltd.','7580 Hwy 215','Maitland','902-261-2823']
-    repo.accounts.loc[repo.accounts.ACCOUNT_ID.eq('7101'),['ORGANIZATION_NAME','ADDRESS_LINE1','CITY','CONTACT_PHONE','FAX']] = ['Ross Cox Poultry Farm Ltd.','7580 Highway 215','Stirling Brook','902 261-2823','902 261-2409']
+    repo.accounts.loc[repo.accounts.ACCOUNT_ID.eq('8022'),['ORGANIZATION_NAME','ADDRESS_LINE1','CITY','CONTACT_PHONE']] = ['Example Farm 018','7580 Hwy 215','Maitland','202-555-0305']
+    repo.accounts.loc[repo.accounts.ACCOUNT_ID.eq('8101'),['ORGANIZATION_NAME','ADDRESS_LINE1','CITY','CONTACT_PHONE','FAX']] = ['Example Farm 047','7580 Highway 215','Stirling Brook','202-555-0305','202-555-0304']
     result,metrics = report(repo)
     assert list(result) == [*QUOTA_ACCOUNT_COLUMNS,'Issuance']
     assert len(result) == 28 and metrics == {'producer_count':24,'total_issuance':1027985,'notes':[]}
@@ -59,8 +59,8 @@ def test_27_supplied_net_aggregates_zero_rows_totals_and_account_addresses():
     assert result['Reg No'].tolist()[1:] == list(LEGACY_NET)
     assert dict(zip(result['Reg No'][1:],result.Issuance[1:])) == LEGACY_NET
     indexed = result.set_index('Reg No')
-    assert indexed.loc['7022',QUOTA_ACCOUNT_COLUMNS[1:]].tolist() == ['CDS Poultry Ltd.','7580 Hwy 215','Maitland','NS','B0N 1T0','902-261-2823','']
-    assert indexed.loc['7101','Fax'] == '902 261-2409'
+    assert indexed.loc['8022',QUOTA_ACCOUNT_COLUMNS[1:]].tolist() == ['Example Farm 018','7580 Hwy 215','Maitland','NS','Z0Z 1Z2','202-555-0305','']
+    assert indexed.loc['8101','Fax'] == '202-555-0304'
 
 
 def test_supplied_gross_type_fixtures_and_total_once_per_account():
@@ -69,8 +69,8 @@ def test_supplied_gross_type_fixtures_and_total_once_per_account():
         for kind,value in zip(INCREASING_TYPES,values) if value is not None])
     result,metrics = report(repo,build_quota_summary_details)
     assert list(result) == QUOTA_DETAIL_COLUMNS
-    expected = {'7022':34526,'7106':39018,'7114':8855,'7165':15311,'7172':61002,
-                '7173':234913,'7177':30598,'7178':45495,'7326':392}
+    expected = {'8022':34526,'8106':39018,'8114':8855,'8165':15311,'8172':61002,
+                '8173':234913,'8177':30598,'8178':45495,'8326':392}
     assert metrics['total_issuance'] == sum(expected.values())
     assert result.iloc[0]['Account Total'] == sum(expected.values())
     for account,values in LEGACY_GROSS.items():
@@ -189,7 +189,7 @@ def test_catalog_and_page_wiring(report_id,tmp_path,monkeypatch):
     assert definition.status == 'Available' and definition.export_formats == ('CSV','XLSX','PDF')
     assert 'provisional' not in definition.description.lower()
     app = authenticated_app(root/'streamlit_app.py',tmp_path,monkeypatch)
-    app.session_state['_base_repo'] = Repository({'7022':34526,'7114':0})
+    app.session_state['_base_repo'] = Repository({'8022':34526,'8114':0})
     app.switch_page('app/pages/4_Reports.py').run()
     app.session_state['report_center_open_report'] = report_id
     app.run()
@@ -200,10 +200,10 @@ def test_catalog_and_page_wiring(report_id,tmp_path,monkeypatch):
     assert len(app.dataframe) == 1 and len(app.get('download_button')) == 3
     assert not any('pending confirmation' in caption.value.lower() for caption in app.caption)
     assert 'QUOTA_TRANSACTION_ID' not in app.dataframe[0].value
-    app.multiselect(key=prefix+'_producers').set_value(['7022'])
+    app.multiselect(key=prefix+'_producers').set_value(['8022'])
     app.button(key='run_'+prefix).click().run()
     assert not app.error and not app.exception
-    assert set(app.dataframe[0].value['Reg No']) == {'','7022'}
+    assert set(app.dataframe[0].value['Reg No']) == {'','8022'}
 
 
 @pytest.mark.parametrize('builder',[build_quota_summary,build_quota_summary_details])
@@ -253,7 +253,7 @@ def test_unbounded_numeric_registration_sorts_without_integer_conversion():
 def test_page_null_registration_name_and_address(report_id,tmp_path,monkeypatch):
     from tests.auth_support import authenticated_app
     root = Path(__file__).resolve().parents[1]
-    repo = Repository({'null-account':100,'7022':34526})
+    repo = Repository({'null-account':100,'8022':34526})
     repo.accounts.loc[0,['REGISTRATION_NUMBER','ORGANIZATION_NAME','ADDRESS_LINE1','CITY',
         'PROVINCE','POSTAL_CODE','CONTACT_PHONE','FAX']] = pd.NA
     app = authenticated_app(root/'streamlit_app.py',tmp_path,monkeypatch)
@@ -268,5 +268,5 @@ def test_page_null_registration_name_and_address(report_id,tmp_path,monkeypatch)
     app.button(key='run_'+prefix).click().run()
     assert not app.error and not app.exception
     assert len(app.get('download_button')) == 3
-    assert app.dataframe[0].value['Reg No'].tolist() == ['', '7022','']
+    assert app.dataframe[0].value['Reg No'].tolist() == ['', '8022','']
     assert app.dataframe[0].value.iloc[-1][QUOTA_ACCOUNT_COLUMNS].eq('').all()

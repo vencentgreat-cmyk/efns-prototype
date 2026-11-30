@@ -18,37 +18,14 @@ from tests.test_report_center import user
 DAY = date(2026,11,6)
 # Reg, type, date, end, related, count. Empty Sale/Purchase ends are supplied
 # as '--' or omitted in the source fixture; both mean no End Date here.
-EXPECTED = '''7038|Lease (In)|19/12/2024|19/01/2026|7106|200
-7065|Lease (Out)|20/01/2025|20/02/2026|7167|950
-7078|Lease (Out)|13/09/2026|25/10/2027|7177|2205
-7106|Lease (Out)|13/09/2026|25/10/2027|7177|1247
-7106|Lease (Out)|19/12/2024|19/01/2026|7038|200
-7106|Lease (Out)|24/07/2025|24/08/2026|7177|1538
-7106|Sale|27/08/2026||7176|805
-7107|Lease (Out)|01/06/2026|01/06/2026|7404|1139
-7128|Sale|08/07/2026||7178|45495
-7161|Lease (Out)|26/02/2026|26/03/2027|7165|4403
-7161|Lease (Out)|24/02/2025|23/03/2026|7165|1487
-7165|Lease (In)|24/02/2025|23/03/2026|7161|1487
-7165|Lease (In)|26/02/2026|26/03/2027|7161|4403
-7167|Lease (In)|20/01/2025|20/02/2026|7065|950
-7168|Sale|17/08/2026||7169|1500
-7168|Sale|16/04/2026||7169|1851
-7169|Purchase|17/08/2026||7168|1500
-7169|Purchase|16/04/2026||7168|1851
-7176|Purchase|27/08/2026||7106|805
-7177|Lease (In)|13/09/2026|25/10/2027|7106|1247
-7177|Lease (In)|24/07/2025|24/08/2026|7106|1538
-7177|Lease (In)|13/09/2026|25/10/2027|7078|2205
-7178|Purchase|08/07/2026||7128|45495
-7404|Lease (In)|01/06/2026|01/06/2026|7107|1139'''
+EXPECTED = '8038|Lease (In)|19/12/2024|19/01/2026|8106|200\n8065|Lease (Out)|20/01/2025|20/02/2026|8167|950\n8078|Lease (Out)|13/09/2026|25/10/2027|8177|2205\n8106|Lease (Out)|13/09/2026|25/10/2027|8177|1247\n8106|Lease (Out)|19/12/2024|19/01/2026|8038|200\n8106|Lease (Out)|24/07/2025|24/08/2026|8177|1538\n8106|Sale|27/08/2026||8176|805\n8107|Lease (Out)|01/06/2026|01/06/2026|8404|1139\n8128|Sale|08/07/2026||8178|45495\n8161|Lease (Out)|26/02/2026|26/03/2027|8165|4403\n8161|Lease (Out)|24/02/2025|23/03/2026|8165|1487\n8165|Lease (In)|24/02/2025|23/03/2026|8161|1487\n8165|Lease (In)|26/02/2026|26/03/2027|8161|4403\n8167|Lease (In)|20/01/2025|20/02/2026|8065|950\n8168|Sale|17/08/2026||8169|1500\n8168|Sale|16/04/2026||8169|1851\n8169|Purchase|17/08/2026||8168|1500\n8169|Purchase|16/04/2026||8168|1851\n8176|Purchase|27/08/2026||8106|805\n8177|Lease (In)|13/09/2026|25/10/2027|8106|1247\n8177|Lease (In)|24/07/2025|24/08/2026|8106|1538\n8177|Lease (In)|13/09/2026|25/10/2027|8078|2205\n8178|Purchase|08/07/2026||8128|45495\n8404|Lease (In)|01/06/2026|01/06/2026|8107|1139'
 
 
 def iso(value):
     return pd.to_datetime(value,format='%d/%m/%Y').date().isoformat() if value else None
 
 
-def transaction(identity,owner='7106',kind='Purchase',when='2026-01-01',count=100,**extra):
+def transaction(identity,owner='8106',kind='Purchase',when='2026-01-01',count=100,**extra):
     return dict(dict(QUOTA_TRANSACTION_ID=identity,QUOTA_ID=owner,OWNER_ACCOUNT_ID=owner,
         TRANSACTION_TYPE=kind,EFFECTIVE_DATE=when,END_DATE=None,QUOTA_COUNT=count,
         RELATED_ACCOUNT_ID=None,COMMENTS=None,PRICE=None,CREATED_AT='2020-01-01'),**extra)
@@ -92,9 +69,9 @@ def test_eight_legacy_leases_future_starts_and_total_13169():
     assert sorted_meta == meta
     assert list(by_end)[0] == 'Quota End Date'
     assert by_end['Quota End Date'].tolist()[:3] == ['25/10/2027','25/10/2027','26/03/2027']
-    assert by_end['Reg No'].tolist()[:2] == ['7078','7106']
+    assert by_end['Reg No'].tolist()[:2] == ['8078','8106']
     assert '13/09/2026' in ordinary['Transaction Date'].tolist()
-    assert set(ordinary['Related Reg No']) == {'7167','7177','7038','7404','7165',''}
+    assert set(ordinary['Related Reg No']) == {'8167','8177','8038','8404','8165',''}
     pd.testing.assert_frame_equal(ordinary.iloc[:-1].sort_values(['Reg No','Transaction Date']).reset_index(drop=True),
         by_end[LEASE_COLUMNS].iloc[:-1].sort_values(['Reg No','Transaction Date']).reset_index(drop=True))
 
@@ -102,19 +79,19 @@ def test_eight_legacy_leases_future_starts_and_total_13169():
 def test_lease_end_date_ties_use_registration_order():
     a,r,t = fixture()
     frame,_ = build_quota_leases_report(a,r,t,set(),'2026-01-01',by_end_date=True)
-    assert frame.iloc[:2]['Reg No'].tolist() == ['7078','7106']
+    assert frame.iloc[:2]['Reg No'].tolist() == ['8078','8106']
 
 
 def history_fixture():
     a,r,t = fixture()
     bases = [transaction('base'+owner,owner,'Base','2020-01-01',100000) for owner in a.ACCOUNT_ID]
-    additions = [transaction('old-base','7106','Base','2015-01-01',500),
-        transaction('pre-base','7106','Adjustment','2019-01-01',100),
-        transaction('global','7106','Global Adjustment','2020-01-01',20),
-        transaction('term','7106','Terminate Quota','2025-01-01',999),
-        transaction('excluded','7106','National Allocation','2025-01-01',999),
-        transaction('future','7106','Purchase','2027-01-01',999),
-        transaction('inactive','7106','Adjustment','2025-01-01',999)]
+    additions = [transaction('old-base','8106','Base','2015-01-01',500),
+        transaction('pre-base','8106','Adjustment','2019-01-01',100),
+        transaction('global','8106','Global Adjustment','2020-01-01',20),
+        transaction('term','8106','Terminate Quota','2025-01-01',999),
+        transaction('excluded','8106','National Allocation','2025-01-01',999),
+        transaction('future','8106','Purchase','2027-01-01',999),
+        transaction('inactive','8106','Adjustment','2025-01-01',999)]
     t = pd.concat([t,pd.DataFrame([*bases,*additions])],ignore_index=True)
     return a,r,t
 
@@ -129,7 +106,7 @@ def test_history_every_account_reconciles_to_confirmed_position():
         assert rows.iloc[-1]['Running Balance'] == position['net_position']
         assert set(rows['Current Quota']) == {position['net_position']}
         assert rows['Quota Count Adjust'].sum() == position['net_position']
-    own = frame.loc[frame['Reg No'].eq('7106')]
+    own = frame.loc[frame['Reg No'].eq('8106')]
     assert own.iloc[:2]['Quota Count Adjust'].tolist() == [0,0]
     expired = own.loc[own['Quota End Date'].isin(['19/01/2026','24/08/2026'])]
     assert expired['Quota Count Adjust'].tolist() == [0,0]
@@ -143,7 +120,7 @@ def test_history_no_base_zero_effect_terminate_signed_adjustment_and_tie_order()
     t = pd.DataFrame([transaction('b',kind='Purchase',count=50,CREATED_AT='2026-01-01T02:00:00Z'),
         transaction('a',kind='Adjustment',count=-2,CREATED_AT='2026-01-01T01:00:00Z'),
         transaction('c',kind='Terminate Quota',count=999,CREATED_AT='2026-01-01T03:00:00Z')])
-    frame,_ = build_quota_history_report(a,r,t,set(),DAY,account_id='7106',rules=load_rules())
+    frame,_ = build_quota_history_report(a,r,t,set(),DAY,account_id='8106',rules=load_rules())
     assert frame['Quota Transaction Type'].tolist() == ['Adjustment','Purchase','Terminate Quota']
     assert frame['Quota Count Adjust'].tolist() == [-2,50,0]
     assert frame['Running Balance'].tolist() == [-2,48,48]
@@ -151,7 +128,7 @@ def test_history_no_base_zero_effect_terminate_signed_adjustment_and_tie_order()
 
 def test_missing_end_dates_explicit_test_rows_inactive_registrations_and_unknown_state():
     a,r,t = fixture()
-    r.loc[r.ACCOUNT_ID.eq('7038'),'STATUS'] = 'Inactive'
+    r.loc[r.ACCOUNT_ID.eq('8038'),'STATUS'] = 'Inactive'
     t = pd.concat([t,pd.DataFrame([
         transaction('open',kind='Lease (Out)',when='2020-01-01',END_DATE=None),
         transaction('test',kind='Lease (Out)',COMMENTS='DEV_TEST_example'),
@@ -161,7 +138,7 @@ def test_missing_end_dates_explicit_test_rows_inactive_registrations_and_unknown
     assert frame.iloc[-2]['Quota End Date'] == ''
     assert any('1 lease(s) with no Quota End Date' in note for note in meta['notes'])
     trades,_ = build_quota_transactions_report(a,r,t,{'boundary'},'2026-01-01',DAY)
-    assert '7038' not in trades['Reg No'].tolist()
+    assert '8038' not in trades['Reg No'].tolist()
     assert len(trades) == 24  # one inactive-registration row removed, one open lease added
     assert not trades['Quota End Date'].str.contains('00/',regex=False).any()
     for builder,args in [(build_quota_transactions_report,('2026-01-01',DAY)),(build_quota_leases_report,(DAY,))]:
@@ -171,7 +148,7 @@ def test_missing_end_dates_explicit_test_rows_inactive_registrations_and_unknown
 
 def test_unknown_base_evidence_blanks_balances_and_null_fields():
     a,r,t = fixture()
-    a.loc[a.ACCOUNT_ID.eq('7106'),['REGISTRATION_NUMBER','ORGANIZATION_NAME']] = None
+    a.loc[a.ACCOUNT_ID.eq('8106'),['REGISTRATION_NUMBER','ORGANIZATION_NAME']] = None
     t = pd.DataFrame([transaction('tie1',kind='Base'),transaction('tie2',kind='Base')])
     frame,meta = build_quota_history_report(a,r,t,set(),DAY,rules=load_rules())
     assert frame['Reg No'].tolist() == ['',''] and frame['Account Name'].tolist() == ['','']
@@ -181,30 +158,30 @@ def test_unknown_base_evidence_blanks_balances_and_null_fields():
 
 def test_all_reports_active_registrations_test_accounts_and_selected_quota_type():
     a,r,t = fixture()
-    r.loc[r.ACCOUNT_ID.eq('7106'),'STATUS'] = 'Inactive'
-    a.loc[a.ACCOUNT_ID.eq('7078'),'ORGANIZATION_NAME'] = 'DEV_TEST_account'
+    r.loc[r.ACCOUNT_ID.eq('8106'),'STATUS'] = 'Inactive'
+    a.loc[a.ACCOUNT_ID.eq('8078'),'ORGANIZATION_NAME'] = 'DEV_TEST_account'
     ordinary,_ = build_quota_transactions_report(a,r,t,set(),'2026-01-01',DAY)
     leases,_ = build_quota_leases_report(a,r,t,set(),'2026-01-01')
     history,_ = build_quota_history_report(a,r,t,set(),DAY,rules=load_rules())
     for frame in (ordinary,leases,history):
-        assert not frame['Reg No'].isin(['7106','7078']).any()
-        assert not frame['Related Reg No'].eq('7078').any()
+        assert not frame['Reg No'].isin(['8106','8078']).any()
+        assert not frame['Related Reg No'].eq('8078').any()
     empty,_ = build_quota_transactions_report(a,r,t,set(),'2026-01-01',DAY,'Commercial Pullet Grower')
     assert empty.empty
 
 
 def test_history_multiple_registrations_missing_timestamps_and_account_filter():
     a,r,t = fixture()
-    r = pd.concat([r,pd.DataFrame([dict(QUOTA_ID='second',ACCOUNT_ID='7106',QUOTA_TYPE='Egg Production',STATUS='Active')])])
+    r = pd.concat([r,pd.DataFrame([dict(QUOTA_ID='second',ACCOUNT_ID='8106',QUOTA_TYPE='Egg Production',STATUS='Active')])])
     t = pd.DataFrame([transaction('z',kind='Base',when='2025-01-01',count=100,CREATED_AT=None),
         transaction('a',kind='Adjustment',when='2025-01-01',count=3,CREATED_AT=None),
         transaction('other-base',kind='Base',when='2020-01-01',count=50,QUOTA_ID='second'),
         transaction('other-adjustment',kind='Adjustment',when='2021-01-01',count=7,QUOTA_ID='second')])
-    frame,_ = build_quota_history_report(a,r,t,set(),DAY,account_id='7106',rules=load_rules())
-    position = confirmed_quota_position(r,t,'7106','Egg Production',DAY,set(),load_rules())
+    frame,_ = build_quota_history_report(a,r,t,set(),DAY,account_id='8106',rules=load_rules())
+    position = confirmed_quota_position(r,t,'8106','Egg Production',DAY,set(),load_rules())
     assert frame['Bird Count'].tolist() == [50,7,3,100]
     assert frame.iloc[-1]['Running Balance'] == position['net_position'] == 160
-    empty,_ = build_quota_history_report(a,r,t,set(),DAY,account_id='7038',rules=load_rules())
+    empty,_ = build_quota_history_report(a,r,t,set(),DAY,account_id='8038',rules=load_rules())
     assert empty.empty
     unavailable,meta = build_quota_history_report(a,r,t,None,DAY,rules=load_rules())
     assert unavailable.empty and meta['notes']
@@ -212,7 +189,7 @@ def test_history_multiple_registrations_missing_timestamps_and_account_filter():
 
 def test_only_stored_rows_no_counterparty_synthesis_or_qil_split():
     a,r,_ = fixture()
-    t = pd.DataFrame([transaction('stored',kind='Purchase',count=3500,RELATED_ACCOUNT_ID='7038',PRICE=0)])
+    t = pd.DataFrame([transaction('stored',kind='Purchase',count=3500,RELATED_ACCOUNT_ID='8038',PRICE=0)])
     frame,_ = build_quota_transactions_report(a,r,t,set(),DAY,DAY)
     assert frame.empty  # Transaction is January 1.
     frame,_ = build_quota_transactions_report(a,r,t,set(),'2026-01-01',DAY)
@@ -228,7 +205,7 @@ def test_catalog_exports_and_page_wiring(report_id,tmp_path,monkeypatch):
     from tests.test_confirmed_quota_reports import Repository
     from app.auth import get_auth_store
     a,r,t = fixture()
-    a.loc[a.ACCOUNT_ID.eq('7106'),'ORGANIZATION_NAME'] = '=1+1'
+    a.loc[a.ACCOUNT_ID.eq('8106'),'ORGANIZATION_NAME'] = '=1+1'
     kwargs = {}
     if report_id == 'quota-transactions':
         frame,_ = build_quota_transactions_report(a,r,t,set(),'2026-01-01',DAY)

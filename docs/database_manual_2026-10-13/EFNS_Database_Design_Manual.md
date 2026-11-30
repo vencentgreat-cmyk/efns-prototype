@@ -1,6 +1,6 @@
 # EFNS Database Design and Maintenance Manual
 
-**Working documentation draft for Dr. Lu Yang and future maintainers**
+**Working documentation draft for Contact 018 and future maintainers**
 **13 October 2026 - EFNS_DEV only - Not approved**
 
 **Targeted dictionary revision:** input explanations, examples and claim-specific
@@ -12,7 +12,7 @@ ERD or imply a new deployment. Snapshot/execution dates below remain unchanged.
 
 This manual explains the implemented EFNS development database as a connected
 information system, rather than as a collection of presentation slides. It is
-intended for Dr. Lu Yang to review the design and for a future maintainer to
+intended for Contact 018 to review the design and for a future maintainer to
 understand what is stored, how records enter the database, how relationships
 are used, and what the current reports can legitimately answer. It also gives
 EFNS readers a way to distinguish stored evidence from an unconfirmed business
@@ -1438,7 +1438,7 @@ ACCOUNT stores the organization identity used by producers, graders and other bu
 | REGISTRATION_NUMBER | Historical v3: account.csv.efc_registrationnumber -> REGISTRATION_NUMBER; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[REGISTRATION_NUMBER] = registration.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns f'NS-{1000 + i}'; not evidence of a real imported value. | F010 (Metadata; Mapping; Code; Executed query). Mapping/assignment supported; saved non-null 121 |
 | ORGANIZATION_NAME | Historical v3: account.csv.name -> ORGANIZATION_NAME; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ORGANIZATION_NAME] = account_name.strip(). SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns org; not evidence of a real imported value. Checks: Historical v3 required after conversion/parent derivation. Normal form/validator requires this field; enforcement layer is route-specific, not a universal database rule. | F011 (Metadata; Mapping; Code; Executed query). Mapping/assignment supported; saved non-null 159 |
 | ADDRESS_LINE1 | Historical v3: account.csv.address1_line1 -> ADDRESS_LINE1; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE1] = street1.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns f"{rng.randint(1, 999)} {rng.choice(['Main St', 'Rural Route', 'Highway', 'Farm Rd', 'Church St'])}"; not evidence of a real imported value. | F012 (Metadata; Mapping; Code; Executed query). Mapping/assignment supported; saved non-null 85 |
-| ADDRESS_LINE2 | Historical v3: account.csv.address1_line2 -> ADDRESS_LINE2; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE2] = street2.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns rng.choice(['', '', 'Unit A', 'Site 2']); not evidence of a real imported value. | F013 (Metadata; Mapping; Code; Executed query). Mapping/assignment supported; saved non-null 15 |
+| ADDRESS_LINE2 | Historical v3: account.csv.address1_line2 -> ADDRESS_LINE2; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE2] = street2.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns rng.choice(['', '', 'Unit A', '116 Example Road']); not evidence of a real imported value. | F013 (Metadata; Mapping; Code; Executed query). Mapping/assignment supported; saved non-null 15 |
 | ADDRESS_LINE3 | Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE3] = street3.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns ''; not evidence of a real imported value. | F014 (Metadata; Code; Executed query). Mapping/assignment supported; saved non-null 3 |
 | CITY | Historical v3: account.csv.address1_city -> CITY; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[CITY] = city.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns city; not evidence of a real imported value. | F015 (Metadata; Mapping; Code; Executed query). Mapping/assignment supported; saved non-null 137 |
 | PROVINCE | Historical v3: account.csv.address1_stateorprovince -> PROVINCE; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[PROVINCE] = province. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns prov; not evidence of a real imported value. | F016 (Metadata; Mapping; Code; Executed query). Mapping/assignment supported; saved non-null 142 |
@@ -4163,7 +4163,7 @@ meaning. Actual zero and signed cancellation remain zero, not unknown.
 
 For 1999/week 21, twenty-four records produce twenty-four groups with all Source
 Totals null. For 2017/week 15, twenty-four records produce twenty-three groups
-and the sum is 390,288; the documented Centerbrook group is 1,483. Automated
+and the sum is 390,288; the documented Example Farm 019 group is 1,483. Automated
 preview/CSV/XLSX comparisons using the saved deployed code and current DEV match
 [E03]. The unit is not established by these numerical checks. The user reported
 browser/CSV confirmation for nullable 1999 grouping; no new browser run occurred
@@ -4350,7 +4350,7 @@ which required report outputs and attribution rules are authoritative, including
 Salmonella statistics and Account/Contact synchronization. Retention and effective
 ownership/occupancy rules need an explicit business/security policy.
 
-Dr. Lu's technical review can focus on the suitability of the entity/event split,
+Contact 019 technical review can focus on the suitability of the entity/event split,
 optional roles, composite source-row identity, informational constraint strategy,
 query grains and the independent-session uniqueness risk. Allocation/Calendar
 relationships should only be proposed after business evidence, not drawn as existing
@@ -4404,7 +4404,7 @@ permission changes, data import, retry submission or automatic monitoring.
 | E03 | evidence/current/code_queries/deployed_verification.json | Fresh SELECT-only reads using saved deployed source and EFNS_DEV_DEPLOYER, secondary roles NONE; correction/target/query/export checks. Snapshot code, not new live download or browser run. |
 | E04 | evidence/prior/deployment_scope.json, permissions.json, preserved_values.json, final_supplement.json | Prior 12 October executed deployment/permission/value evidence; not rerun as writes in this work. |
 | E05 | evidence/material_inventory.json; metadata/local_vs_deployed.csv; source_code_index.csv | Actual local files/hashes/line references. Local behavior is not deployment proof. |
-| E06 | Downloads/Database Developer Work Plan.pdf; evidence/source_text/Database Developer Work Plan.txt | Original collected scope by Dr. Lu, dated source; not formula approval. |
+| E06 | Downloads/Database Developer Work Plan.pdf; evidence/source_text/Database Developer Work Plan.txt | Original collected scope by Contact 018, dated source; not formula approval. |
 | E07 | Downloads/EFNS_DEV_Database_Design_Review_v1.4.pdf; evidence/source_text/EFNS_DEV_Database_Design_Review_v1.4.txt | 26-page 13 October presentation read fully; secondary design summary. Matching PPTX not found in Downloads. |
 | E08 | Prior EFNS_DEV_Data_Dictionary_2026-10-12.xlsx and claude_handoff.zip; material inventory | Existing files inspected including workbook sheets and archive members; prior dictionary, not enhanced current wording. |
 | E09 | docs/BUSINESS_RULES.md; docs/FACILITY_FLOCK_DESIGN.md; dated user confirmations in material provenance notes | Sara 8 October Facility rule and user-reported acceptance; repository notes include stale deployment descriptions, not independently authoritative for current views. |
