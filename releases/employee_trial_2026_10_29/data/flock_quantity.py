@@ -1,4 +1,5 @@
 """Explicit current observations/removals, isolated from historical writers."""
+from data.correction_reason import normalize_reason
 import datetime as dt
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -21,8 +22,9 @@ def latest_count_date(transactions, flock_id):
 
 
 def record_current_quantity(repo, record, request_id, expected_updated_at, reason, *, confirmed=False, actor=None, expected_bird_count=...):
-    if not confirmed or not request_id or not str(reason or '').strip() or not actor or not actor.get('user_id') or not actor.get('email'):
-        raise RepositoryError('An authenticated recorder, reason, request identity and current-quantity confirmation are required.')
+    reason=normalize_reason(reason)
+    if not confirmed or not request_id or not actor or not actor.get('user_id') or not actor.get('email'):
+        raise RepositoryError('An authenticated recorder, request identity and current-quantity confirmation are required.')
     record=dict(record)
     if record.get('FLOCK_TRANSACTION_ID'):
         raise RepositoryError('Current quantity entry creates a new transaction; existing activity must not be reapplied.')

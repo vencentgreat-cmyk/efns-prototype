@@ -153,7 +153,7 @@ else:
                 invoice_date = right.date_input("Invoice Date", value=optional_form_date(current.get("INVOICE_DATE")), key="salmonella_form_invoice_date")
                 comments = right.text_area("Comments", value=str(current.get("COMMENTS") or ""), key="salmonella_form_comments")
         capture_form('salmonella_form_',current,{'FLOCK_ID': ['salmonella_form_flock'], 'ACCOUNT_ID': ['salmonella_form_flock'], 'PERMIT_NUMBER': ['salmonella_form_flock'], 'TESTING_DATE': ['salmonella_form_testing'], 'INSPECTOR': ['salmonella_form_inspector'], 'NUMBER_OF_SAMPLES': ['salmonella_form_samples'], 'TEST_RESULT': ['salmonella_form_result'], 'DATE_RECEIVED': ['salmonella_form_received'], 'DATE_RESULT_SENT': ['salmonella_form_sent'], 'CASE_FILE_NUMBER': ['salmonella_form_case'], 'INVOICE_NUMBER': ['salmonella_form_invoice'], 'INVOICE_DATE': ['salmonella_form_invoice_date'], 'COMMENTS': ['salmonella_form_comments']})
-        if view.record_id: st.text_input("Reason for correction *",key='salmonella_form_revision_reason')
+        if view.record_id: st.text_input("Reason for correction (optional)",key='salmonella_form_revision_reason')
         if action == "save":
             record = {"SALMONELLA_TEST_ID": view.record_id, "FLOCK_ID": flock["FLOCK_ID"], "ACCOUNT_ID": flock["ACCOUNT_ID"], "PERMIT_NUMBER": flock["PERMIT_NUMBER"], "TESTING_DATE": testing_date, "INSPECTOR": inspector or None, "NUMBER_OF_SAMPLES": samples, "TEST_RESULT": result, "DATE_RECEIVED": received, "DATE_RESULT_SENT": result_sent, "CASE_FILE_NUMBER": case_number or None, "INVOICE_NUMBER": invoice_number or None, "INVOICE_DATE": invoice_date, "COMMENTS": comments or None}
             if not view.record_id: record.pop("SALMONELLA_TEST_ID")

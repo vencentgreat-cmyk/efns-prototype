@@ -1,6 +1,7 @@
 """Application authorization and audit boundary around an existing repository."""
 
 from __future__ import annotations
+from data.correction_reason import normalize_reason
 
 from functools import wraps
 import datetime as dt
@@ -276,7 +277,7 @@ class AuthorizedRepository:
                 from data.record_safety import delete_with_history
                 result=delete_with_history(self.repository,entity_type,record_id,method,
                     {'user_id':self.actor.user_id,'email':self.actor.email},kwargs.pop('request_id',None) or uuid.uuid4().hex,
-                    kwargs.pop('reason',None) or 'Explicit record deletion request')
+                    normalize_reason(kwargs.pop('reason',None)))
             else:result = method(record_id, *args, **kwargs)
             if result and name=='cleanup_synthetic_migration':
                 try:self.auth_store.record_action(self.actor, "DELETE", entity_type, str(record_id))

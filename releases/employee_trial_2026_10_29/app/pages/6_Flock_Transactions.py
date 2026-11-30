@@ -151,10 +151,10 @@ else:
                 if 'flock_tx_form_quantity_reason' not in st.session_state:
                     st.session_state['flock_tx_form_quantity_reason']=st.session_state.get('flock_tx_form_quantity_reason_draft','')
                 st.session_state['flock_tx_form_quantity_intent']=bool(apply_current)
-                quantity_reason=st.text_input('Reason/evidence for current quantity',key='flock_tx_form_quantity_reason')
+                quantity_reason=st.text_input('Reason/evidence for current quantity (optional)',key='flock_tx_form_quantity_reason')
                 st.session_state.setdefault('flock_tx_form_quantity_request',uuid.uuid4().hex)
         capture_form('flock_tx_form_',current,{'FLOCK_ID': ['flock_tx_form_flock'], 'TRANSACTION_TYPE': ['flock_tx_form_type'], 'QUANTITY': ['flock_tx_form_quantity'], 'TRANSACTION_DATE': ['flock_tx_form_date'], 'NOTES': ['flock_tx_form_notes']})
-        if view.record_id: st.text_input("Reason for correction *",key='flock_tx_form_revision_reason')
+        if view.record_id: st.text_input("Reason for correction (optional)",key='flock_tx_form_revision_reason')
         if action == "save":
             record = {"FLOCK_TRANSACTION_ID": view.record_id, "FLOCK_ID": flock_options[flock_label], "TRANSACTION_TYPE": transaction_type, "QUANTITY": quantity, "TRANSACTION_DATE": transaction_date, "NOTES": notes or None}
             if not view.record_id: record.pop("FLOCK_TRANSACTION_ID")

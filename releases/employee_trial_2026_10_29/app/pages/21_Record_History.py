@@ -52,9 +52,9 @@ with producer:
                     st.session_state.pop(key, None)
             st.session_state['_producer_decision_record'] = chosen
         target = st.selectbox("Confirmed producer Account", ["Choose an Account", *account_options], key=decision_prefix+'account')
-        basis = st.text_area("Evidence for this producer decision", key=decision_prefix+'evidence')
+        basis = st.text_area("Evidence for this producer decision (optional)", key=decision_prefix+'evidence')
         confirmation = st.checkbox("I verified this Account against source evidence.", key=decision_prefix+'confirmed')
-        if st.button("Confirm producer Account", disabled=not can_current(Permission.UPDATE_DATA) or target not in account_options or not basis.strip() or not confirmation):
+        if st.button("Confirm producer Account", disabled=not can_current(Permission.UPDATE_DATA) or target not in account_options or not confirmation):
             try:
                 repo.match_production_producer(chosen, account_id=account_options[target], basis=basis)
                 st.success("Producer decision saved without creating another production record.")
@@ -103,7 +103,7 @@ with flock:
         destination = st.selectbox("Destination Facility", ["Choose a Facility", *destinations], disabled=event_type == "Actual lifecycle end", key=event_prefix+"destination")
         day = st.date_input("Business date", value=halifax_today(), max_value=halifax_today(), key=event_prefix+"day")
         clock = st.time_input("Business time (Atlantic / Halifax)", value=dt.time(12), key=event_prefix+"time")
-        reason = st.text_area("Reason for the event", key=event_prefix+"reason")
+        reason = st.text_area("Reason for the event (optional)", key=event_prefix+"reason")
         st.write("Recorded original Facility:",current.get('FACILITY_ID') or 'Unknown')
         confirmation_scope = (flock_id, event_type, destination, day.isoformat(), clock.isoformat())
         if st.session_state.get('_flock_event_confirmation_scope') != confirmation_scope:
@@ -114,7 +114,7 @@ with flock:
         supersedes = st.selectbox("Correct a previous event", ["No correction", *(events.EVENT_ID.tolist() if not events.empty else [])])
         token_key = f"flock_event_request_{flock_id}"
         st.session_state.setdefault(token_key, uuid.uuid4().hex)
-        if st.button("Record business event", disabled=not can_current(Permission.UPDATE_DATA) or not reason.strip() or not position_confirmed or (event_type.startswith("Move") and destination not in destinations)):
+        if st.button("Record business event", disabled=not can_current(Permission.UPDATE_DATA) or not position_confirmed or (event_type.startswith("Move") and destination not in destinations)):
             try:
                 saved = repo.record_flock_event(flock_id,"MOVE" if event_type.startswith("Move") else "END",dt.datetime.combine(day,clock,ZoneInfo("America/Halifax")),reason,st.session_state[token_key],to_facility_id=destinations.get(destination),supersedes_event_id=None if supersedes == "No correction" else supersedes,position_confirmed=position_confirmed)
                 st.success(f"Event {saved} recorded. Repeat submission reuses this request.")
@@ -135,9 +135,9 @@ with correction:
             version_key = 'production_correction_version_' + production_id
             st.session_state.setdefault(version_key,opened.UPDATED_AT)
             amount = st.text_input("Corrected Source Total",value='' if pd.isna(opened.get('TOTAL')) else str(opened.TOTAL),key='production_total_'+production_id)
-            why = st.text_area("Reason for production correction")
+            why = st.text_area("Reason for production correction (optional)")
             st.session_state.setdefault('production_correction_request',uuid.uuid4().hex)
-            if st.button("Save production correction",disabled=not can_current(Permission.UPDATE_DATA) or not why.strip()):
+            if st.button("Save production correction",disabled=not can_current(Permission.UPDATE_DATA)):
                 try:
                     repo.revise_record('PRODUCTION_RECORD',production_id,{'TOTAL':amount or None},why,st.session_state.production_correction_request,expected_updated_at=st.session_state[version_key])
                     st.success('Original production record updated; previous value retained in correction history.')
@@ -162,9 +162,9 @@ with correction:
             st.session_state.pop(review_key,None)
             st.session_state.pop('_efns_request_attribute_revision',None)
             st.rerun()
-        reason = st.text_area("Reason for attribute correction", key="revision_reason")
+        reason = st.text_area("Reason for attribute correction (optional)", key="revision_reason")
         st.session_state.setdefault("revision_request", uuid.uuid4().hex)
-        if st.button("Save attribute correction", disabled=not can_current(Permission.UPDATE_DATA) or not reason.strip()):
+        if st.button("Save attribute correction", disabled=not can_current(Permission.UPDATE_DATA)):
             try:
                 request=request_for('attribute_revision',dict(entity=entity,id=record_id,changes={field:value or None},reason=reason))
                 repo.revise_record(entity,record_id,{field:value or None},reason,request,expected_updated_at=reviewed.get('UPDATED_AT'))

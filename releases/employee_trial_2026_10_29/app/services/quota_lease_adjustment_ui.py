@@ -1,4 +1,5 @@
 """Role-scoped append-only lease adjustments; existing void remains separate."""
+from data.correction_reason import normalize_reason
 from app.services.quota_display import quota_count_text
 from decimal import Decimal, InvalidOperation
 import pandas as pd
@@ -42,10 +43,11 @@ def render_lease_adjustments(repo, current):
         format_func=lambda value:'End lease early' if value=='Ended early' else 'Return part of the lease',key=scope+'_kind')
     when=st.date_input('New Quota End Date' if kind=='Ended early' else 'Return Date',value=halifax_today(),key=scope+'_date')
     value=st.text_input('Returned Amount (birds)',key=scope+'_amount') if kind=='Partial return' else None
-    reason=st.text_input('Reason for adjustment *',max_chars=2000,key=scope+'_reason')
+    reason=st.text_input('Reason for adjustment (optional)',max_chars=2000,key=scope+'_reason')
     confirmed=confirm_report_changes(scope,when,f'{kind}|{value}')
-    if st.button('Save lease adjustment',key=scope+'_save',disabled=not reason.strip() or (confirmation_required(when) and not confirmed)):
+    if st.button('Save lease adjustment',key=scope+'_save',disabled=(confirmation_required(when) and not confirmed)):
         try:
+            reason=normalize_reason(reason.strip())
             try:amount=Decimal(value) if value is not None else None
             except InvalidOperation:amount=None
             payload=dict(id=identity,kind=kind,date=when,amount=amount,reason=reason.strip(),

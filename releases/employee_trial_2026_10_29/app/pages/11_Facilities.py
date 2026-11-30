@@ -163,7 +163,7 @@ else:
             inactive = right.date_input("Inactive Date", value=optional_form_date(current.get("INACTIVE_DATE")), key="facility_form_inactive")
             comments = st.text_area("Comments", value="" if pd.isna(current.get("COMMENTS")) else str(current.get("COMMENTS")), key="facility_form_comments")
             if view.record_id:
-                revision_reason = st.text_input("Reason for correction *",key="facility_form_revision_reason")
+                revision_reason = st.text_input("Reason for correction (optional)",key="facility_form_revision_reason")
                 st.session_state.setdefault("facility_form_revision_request",uuid.uuid4().hex)
         capture_form('facility_form_',current,{'FACILITY_NAME': ['facility_form_name'], 'ACCOUNT_ID': ['facility_form_account'], 'FACILITY_TYPE': ['facility_form_type'], 'STATUS': ['facility_form_status'], 'ACTIVATION_DATE': ['facility_form_activation'], 'CONSTRUCTION_DATE': ['facility_form_construction'], 'CLOSURE_DATE': ['facility_form_closure'], 'INACTIVE_DATE': ['facility_form_inactive'], 'FARM_LOCATION_ID': ['facility_form_location'], 'HOUSING_SYSTEM': ['facility_form_layout'], 'MANURE_DISPOSAL': ['facility_form_manure'], 'FACILITY_QUOTA': ['facility_form_quota'], 'RENOVATION_DATE': ['facility_form_renovation'], 'COMMENTS': ['facility_form_comments']})
         if action == "save":

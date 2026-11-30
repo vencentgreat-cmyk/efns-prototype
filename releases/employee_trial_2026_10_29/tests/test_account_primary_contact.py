@@ -116,11 +116,14 @@ def test_unchanged_contact_retains_stored_value_on_other_correction(chain, tmp_p
     assert repo.get_account(account)['CONTACT_NAME'] == '  USER_C  '
 
 
-def test_contact_correction_without_reason_is_rejected(chain, tmp_path, monkeypatch):
+def test_contact_correction_without_reason_is_accepted(chain, tmp_path, monkeypatch):
     repo, account, *_ = chain
     app = account_page(repo, tmp_path, monkeypatch, 'streamlit_app.py', account)
     app.text_input(key='account_form_contact_name').input('USER_D')
     app.button(key='account_record_save').click().run()
-    assert not app.exception and app.error
-    assert repo.get_record_revisions_for('ACCOUNT', account).empty
-    assert not getattr(repo, '_migration_review_audit', [])
+    assert not app.exception and not app.error
+    assert repo.get_account(account)['CONTACT_NAME'] == 'USER_D'
+    history = repo.get_record_revisions_for('ACCOUNT', account)
+    assert len(history) == len(repo._migration_review_audit) == 1
+    assert history.iloc[0].REASON == 'No reason provided'
+    assert repo._migration_review_audit[0]['DETAILS']['reason'] == 'No reason provided'

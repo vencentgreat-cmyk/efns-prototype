@@ -1,4 +1,5 @@
 """Explicit two-step disposal entry; ordinary edits never replace lifecycle history."""
+from data.correction_reason import normalize_reason
 import datetime as dt
 import uuid
 from zoneinfo import ZoneInfo
@@ -35,8 +36,7 @@ def save_flock_edit(repo, record, current, reason, *, actor, prefix='flock_form_
         prior = record.get(field, current.get(field))
         if prior is not None and not pd.isna(prior) and day < pd.Timestamp(prior).date():
             raise RepositoryError(f'Disposal Date cannot be earlier than {label}.')
-    if not str(reason or '').strip():
-        raise RepositoryError('A reason for the correction is required.')
+    reason=normalize_reason(reason)
 
     ordinary = {key: value for key, value in record.items() if key != 'DISPOSAL_DATE'}
     repo.check_flock_reference_change(ordinary)  # Preserve the existing Facility movement guard.
