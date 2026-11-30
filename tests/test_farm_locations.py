@@ -23,7 +23,7 @@ def test_mock_farm_location_crud_views_search_and_optimistic_locking():
     })
     stored = repo.get_farm_location(location_id)
     assert pd.Timestamp(stored["CREATED_AT"]).tzinfo is not None
-    found = repo.get_farm_locations(statuses=("Inactive",), keyword="halifax")
+    found = repo.get_farm_locations(statuses=("Inactive",), keyword="town")
     assert location_id in set(found["FARM_LOCATION_ID"])
     assert repo.get_farm_locations(statuses=("Active",))["STATUS"].eq("Active").all()
     created_at = stored["CREATED_AT"]
