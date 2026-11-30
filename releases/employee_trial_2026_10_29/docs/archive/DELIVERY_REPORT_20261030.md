@@ -83,7 +83,7 @@ commit hash without changing it.
   a wording change. A permanent scan regression was added.
 - **T5:** Handover now records supplied F1–F10, corrects the Base and initial-flag
   interpretation, and separates confirmed old-system facts from current stock
-  certification. Meisners, Carbon Dioxide and Windy Bay remain documented issues.
+  certification. Meisners, Carbon Dioxide and Example Farm 913 remain documented issues.
 - **T6:** Saved-baseline comparison is complete: 89 baseline runtime files,
   94 candidate artifacts, **13 modified + 5 new + 0 deleted**. Every difference
   and reason is listed in `docs/DEPLOYMENT_CHECKLIST_20261030.md`, with hashes in
@@ -160,7 +160,7 @@ probe and browser UAT are **to verify**, not a deployment claim.
 2. Define how "Base only for new registrations" is recognized/enforced. Confirm
    same-day activity ordering and whether an overlapping lease is included in
    a restated Base. The draft holds ambiguity rather than making that decision.
-3. Confirm quota units/opening completeness, Windy Bay's one-day `6/1/2026` lease
+3. Confirm quota units/opening completeness, Example Farm 913's one-day `6/1/2026` lease
    interpretation, current/live flock scope and count-source priority. Old rollup
    agreement does not certify present occupancy; Inactive/source gaps still block.
 4. Recover real Registration GUIDs for the 21 Meisners transactions; do not guess

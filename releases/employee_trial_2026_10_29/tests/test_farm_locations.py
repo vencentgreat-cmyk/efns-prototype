@@ -18,12 +18,12 @@ def test_mock_farm_location_crud_views_search_and_optimistic_locking():
     account = repo.get_accounts(statuses=("Active",)).iloc[0]
     location_id = repo.upsert_farm_location({
         "ACCOUNT_ID": account.ACCOUNT_ID, "LOCATION_NAME": "DEV Test Location",
-        "CITY": "Halifax", "POSTAL_CODE": "B3H 0A1", "PHONE": "902-555-0199",
+        "CITY": 'Example Town 008', "POSTAL_CODE": 'Z0Z 2Z2', "PHONE": "902-555-0199",
         "STATUS": "Inactive",
     })
     stored = repo.get_farm_location(location_id)
     assert pd.Timestamp(stored["CREATED_AT"]).tzinfo is not None
-    found = repo.get_farm_locations(statuses=("Inactive",), keyword="halifax")
+    found = repo.get_farm_locations(statuses=("Inactive",), keyword='town')
     assert location_id in set(found["FARM_LOCATION_ID"])
     assert repo.get_farm_locations(statuses=("Active",))["STATUS"].eq("Active").all()
     created_at = stored["CREATED_AT"]

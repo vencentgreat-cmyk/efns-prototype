@@ -4,7 +4,7 @@ Branch `codex-flock-status-asof-20261112`; base latest fetched main `2c75cf9ea93
 
 ## Confirmed root cause and fix 1
 
-User-provided read-only results establish that flock 40378 has two Counts on **2026-06-12**, both **39,552**, with Source Producer versus blank. The old shared builder treated source-label differences as a conflict. The earlier suspicion of missing June observations is superseded by this evidence: **this is a logic defect, not a need to add a Delivery for 40378**.
+User-provided read-only results establish that flock 45378 has two Counts on **2026-06-12**, both **39,552**, with Source Producer versus blank. The old shared builder treated source-label differences as a conflict. The earlier suspicion of missing June observations is superseded by this evidence: **this is a logic defect, not a need to add a Delivery for 45378**.
 
 `app/services/flock_current_report.py` now resolves the latest date on/before the report date, still preferring Count over Delivery on a same-day tie. Every candidate must have a usable non-negative whole quantity; invalid quantities remain flagged and cannot be replaced by BIRD_COUNT. Equal usable quantities are accepted regardless of source. Different usable quantities still conflict. The selected metadata prefers a nonblank source; source does not decide quantity. Existing Flock Status/Current columns contain no source column, so no new output column is introduced; the selected row's source preference is tested directly.
 
@@ -24,18 +24,18 @@ Quantities are from the user's confirmed legacy comparison. Account registration
 
 | Producer registration | Flocks | Up. Flocks fallback contribution |
 |---|---|---:|
-| 7050 | 40397 | 15,674 |
-| 7078 | 40404 | 28,800 |
-| 7101 | 40399 | 51,300 |
-| 7107 | 40396 | 39,772 |
-| 7113 | 40406 | 10,700 |
-| 7168 | 40405 | 36,000 |
-| 7172 | 40400 + 40401 | 61,272 (35,568 + 25,704) |
-| 7173 | 40403 | 80,640 |
-| 7178 | 40398 | 24,712 |
+| 8050 | 45397 | 15,674 |
+| 8078 | 45404 | 28,800 |
+| 8101 | 45399 | 51,300 |
+| 8107 | 45396 | 39,772 |
+| 8113 | 45406 | 10,700 |
+| 8168 | 45405 | 36,000 |
+| 8172 | 45400 + 45401 | 61,272 (35,568 + 25,704) |
+| 8173 | 45403 | 80,640 |
+| 8178 | 45398 | 24,712 |
 | Total | Ten flocks | **348,870** |
 
-These are the fallback contributions, not invented complete producer/grand upcoming totals: add each producer's already-qualifying observation-backed upcoming flocks, such as 40382, unchanged.
+These are the fallback contributions, not invented complete producer/grand upcoming totals: add each producer's already-qualifying observation-backed upcoming flocks, such as 45382, unchanged.
 
 ## Confirmed test-account exclusion
 
@@ -45,19 +45,19 @@ The user explicitly confirmed the same exclusion for Producers Over Quota. Both 
 
 ## June legacy expectations and remaining data limits
 
-Acceptance targets supplied by the user: province Inventory **979,290**; producer 7169 Inventory **87,743**, Util. **120.50%**. The confirmed duplicate source fix restores 40378 to 39,515; future fallback rows contribute 0 Inventory. The percentage arithmetic 87,743 / 72,816 rounds to 120.50% (72,816 is an explicit unit-test denominator, not a fresh verification of live quota sources).
+Acceptance targets supplied by the user: province Inventory **979,290**; producer 8169 Inventory **87,743**, Util. **120.50%**. The confirmed duplicate source fix restores 45378 to 39,515; future fallback rows contribute 0 Inventory. The percentage arithmetic 87,743 / 72,816 rounds to 120.50% (72,816 is an explicit unit-test denominator, not a fresh verification of live quota sources).
 
-A full June source transaction set/legacy screenshot has not been supplied in this task, and no database queries were run. Therefore **979,290 and 87,743 are acceptance targets, not claimed full-data reproductions**. No balancing flock quantity or remaining Inventory was fabricated to force those totals. Tests reproduce the confirmed 40378 result and all ten fallbacks; they separately verify the supplied percentage formatting.
+A full June source transaction set/legacy screenshot has not been supplied in this task, and no database queries were run. Therefore **979,290 and 87,743 are acceptance targets, not claimed full-data reproductions**. No balancing flock quantity or remaining Inventory was fabricated to force those totals. Tests reproduce the confirmed 45378 result and all ten fallbacks; they separately verify the supplied percentage formatting.
 
-Known gap: **40407 / producer 7038** is absent from the data, per the user. Its future-placement Inventory would be 0, so its absence alone does not lower province Inventory; it leaves the 7038 Up. Flocks contribution short by **11,000** and omits that detail row. This requires a separately authorized source/data import, not a fake report row. No row was created.
+Known gap: **45407 / producer 8038** is absent from the data, per the user. Its future-placement Inventory would be 0, so its absence alone does not lower province Inventory; it leaves the 8038 Up. Flocks contribution short by **11,000** and omits that detail row. This requires a separately authorized source/data import, not a fake report row. No row was created.
 
-### Issue 3 — producer 7128 quota / effort to include
+### Issue 3 — producer 8128 quota / effort to include
 
-The existing quota loader `4_Reports.py::load_flock_report_quotas` calls `flock_age_report.py::build_flock_age_quotas`, which computes confirmed as-of positions only for owning Accounts with Active Egg Production registrations. Status detail/Account Total rows are built from eligible flock groups, whereas the province allocation quota map can include an Account with no eligible flock rows. This distinction must be checked before labelling 7128 a missing-quota calculation defect. Also distinguish a missing Account Total row from the Producers with Quota counter: the latter checks the Account PRODUCER_ROLE flag as well as positive quota, without changing the quota calculation itself.
+The existing quota loader `4_Reports.py::load_flock_report_quotas` calls `flock_age_report.py::build_flock_age_quotas`, which computes confirmed as-of positions only for owning Accounts with Active Egg Production registrations. Status detail/Account Total rows are built from eligible flock groups, whereas the province allocation quota map can include an Account with no eligible flock rows. This distinction must be checked before labelling 8128 a missing-quota calculation defect. Also distinguish a missing Account Total row from the Producers with Quota counter: the latter checks the Account PRODUCER_ROLE flag as well as positive quota, without changing the quota calculation itself.
 
 | Evidence / cause | Smallest safe next step | Effort |
 |---|---|---|
-| 7128's quota is already in the map, but it has no eligible flocks and therefore no Account Total row | An approved quota-only Account Total row could be added in a separate report change, with zero Inventory and verified quota; no new SQL is needed if source inputs already exist. Decide whether to show only positive-quota Accounts so current zero-quota accounts are not unexpectedly added. | Small–medium, builder plus scope/export tests |
+| 8128's quota is already in the map, but it has no eligible flocks and therefore no Account Total row | An approved quota-only Account Total row could be added in a separate report change, with zero Inventory and verified quota; no new SQL is needed if source inputs already exist. Decide whether to show only positive-quota Accounts so current zero-quota accounts are not unexpectedly added. | Small–medium, builder plus scope/export tests |
 | Active registration and dated transactions exist, but the amount appears wrong | Inspect the registration, owner IDs, transaction dates, latest Base and RAW Active/Inactive evidence; use the existing confirmed rule. The committed quota-transaction fixture has a 45,495 Sale on 2026-07-08, which must not be subtracted in a June 19 report. November's 0 figure does not establish June's quota. | Small investigation; fix depends on evidence |
 | Registration/transactions or RAW state evidence are missing, or registration is currently Inactive | Supply/repair verified source evidence through a separately approved data process. Do not invent quota or bypass the confirmed Active-registration rule. | Data work, not this report fallback |
 | Business needs historical registration status instead of the current Active-registration scope | Requires an agreed historical-state rule and evidence; simply including every Inactive registration would change validated quota behavior. | Larger separate rules/history task |

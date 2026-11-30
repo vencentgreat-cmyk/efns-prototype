@@ -15,8 +15,8 @@ from tests.test_report_center import user
 from tests.test_flock_reports import flock,accounts,transaction
 
 ROOT=Path(__file__).parent/'fixtures'/'flock_disposals'
-EXCEPTIONS={'40350','40348','40357','40358','40366','40369','40346'}
-PLACED={'40323':33000,'40326':4400,'40328':10000,'40337':502,'40344':1751,'40348':30573,'40357':44808}
+EXCEPTIONS={'45350','45348','45357','45358','45366','45369','45346'}
+PLACED={'45323':33000,'45326':4400,'45328':10000,'45337':502,'45344':1751,'45348':30573,'45357':44808}
 
 
 def number(value):
@@ -74,13 +74,13 @@ def test_all_30_fixture_ages_and_23_unchanged_flocks_every_column():
         for column,value in expected_row.items():
             if row[column]!=value:
                 other_differences.append((permit,column,row[column],value))
-        if permit=='40351':
+        if permit=='45351':
             # User-confirmed additional snapshot exceptions: preserve DEV blanks.
             expected_row.update({'Disposed':'','Disposal Plant':''})
         assert row.to_dict()==expected_row
     assert seen_exceptions==EXCEPTIONS
-    assert other_differences==[('40351','Disposal Plant','','In-Barn CO2'),
-        ('40351','Disposed','',Decimal(11229))]
+    assert other_differences==[('45351','Disposal Plant','','In-Barn CO2'),
+        ('45351','Disposed','',Decimal(11229))]
     pd.testing.assert_frame_equal(flocks,before)
     # Account totals add visible rows, including blank quantities, without caps.
     for registration,group in result.groupby('Reg No'):
@@ -132,8 +132,8 @@ def test_null_disposed_exports_blank_and_values_unchanged():
     result=build_flock_disposals_report(flocks,owners,quotas,'2026-01-01','2026-11-09',transactions=tx)
     for exported in (pd.read_csv(BytesIO(report_csv(user(),result)),keep_default_na=False),
                      pd.read_excel(BytesIO(report_xlsx(user(),result)),keep_default_na=False)):
-        assert exported.loc[exported['Permit No'].astype(str).eq('40340'),'Disposed'].tolist()==['']
-        assert exported.loc[exported['Permit No'].astype(str).eq('40323'),'Placed'].tolist()==[33000]
+        assert exported.loc[exported['Permit No'].astype(str).eq('45340'),'Disposed'].tolist()==['']
+        assert exported.loc[exported['Permit No'].astype(str).eq('45323'),'Placed'].tolist()==[33000]
 
 
 def test_disposals_page_loads_all_delivery_dates_and_shows_notes(tmp_path,monkeypatch):
@@ -166,6 +166,6 @@ def test_disposals_page_loads_all_delivery_dates_and_shows_notes(tmp_path,monkey
     assert not app.exception and not app.error
     assert reads==[{'transaction_type':'Delivery'}]
     frame=app.dataframe[0].value
-    assert Decimal(str(frame.loc[frame['Permit No'].eq('40323'),'Placed'].iloc[0]))==33000
+    assert Decimal(str(frame.loc[frame['Permit No'].eq('45323'),'Placed'].iloc[0]))==33000
     assert any('BIRD_COUNT fallback' in item.value for item in app.caption)
     assert not any('PROVISIONAL Disposal Age' in item.value for item in app.warning)

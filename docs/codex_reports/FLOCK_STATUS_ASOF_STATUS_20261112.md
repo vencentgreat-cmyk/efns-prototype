@@ -2,7 +2,7 @@
 
 Base: latest fetched main `2c75cf9ea93ec919448571a39fdada3e8c5fda35`, including Production PDF and Facility Housing. Branch: `codex-flock-status-asof-20261112`. Read-only source/fixture investigation; no Snowflake queries, deployment, application edits or data changes.
 
-## 40378 / producer registration 7169 / 2026-06-19
+## 45378 / producer registration 8169 / 2026-06-19
 
 The exact data-specific cause is **not yet confirmed**. No DEV query results for this flock at this date are available in this task. The committed fixture `releases/employee_trial_2026_10_29/tests/fixtures/producers_over_quota/DEV_FlockCurrent.csv:52` shows placement 2026-04-16, hatch 2025-12-04 and Count Date 2026-10-02. That is a later report projection, not the complete transaction history. It does not prove that an earlier Count/Delivery is absent.
 
@@ -28,14 +28,14 @@ SELECT f.FLOCK_ID, f.PERMIT_NUMBER, a.REGISTRATION_NUMBER,
        f.EST_DISPOSAL, f.DISPOSAL_DATE, f.BIRD_COUNT
 FROM EFNS_DEV.CORE.FLOCK f
 JOIN EFNS_DEV.CORE.ACCOUNT a ON a.ACCOUNT_ID = f.ACCOUNT_ID
-WHERE f.PERMIT_NUMBER = '40378' AND a.REGISTRATION_NUMBER = '7169';
+WHERE f.PERMIT_NUMBER = '45378' AND a.REGISTRATION_NUMBER = '8169';
 
 SELECT ft.FLOCK_ID, ft.FLOCK_TRANSACTION_ID, ft.TRANSACTION_TYPE,
        ft.TRANSACTION_DATE, ft.QUANTITY, ft.COUNT_SOURCE_LABEL
 FROM EFNS_DEV.CORE.FLOCK_TRANSACTION ft
 JOIN EFNS_DEV.CORE.FLOCK f ON f.FLOCK_ID = ft.FLOCK_ID
 JOIN EFNS_DEV.CORE.ACCOUNT a ON a.ACCOUNT_ID = f.ACCOUNT_ID
-WHERE f.PERMIT_NUMBER = '40378' AND a.REGISTRATION_NUMBER = '7169'
+WHERE f.PERMIT_NUMBER = '45378' AND a.REGISTRATION_NUMBER = '8169'
   AND ft.TRANSACTION_TYPE IN ('Count', 'Delivery')
 ORDER BY ft.TRANSACTION_DATE, ft.TRANSACTION_TYPE, ft.FLOCK_TRANSACTION_ID;
 ```
@@ -46,4 +46,4 @@ Keep future rows in the second query so a late first Delivery can be distinguish
 
 No application change is complete and no fix-specific tests or full suites have run for this checkpoint. No shipped files changed, and no manifest changed. The only committed change is this investigation document at repository-root docs/codex_reports. Previously reported main-baseline test results are not claimed as validation of an as-of fix.
 
-Still required: source evidence for 40378; a confirmed upcoming-quantity fallback when all transactions are future-dated; implementation and synthetic as-of/future-hatch/unknown/conflict regressions; a full release and root run and manifest regeneration for any eventual runtime changes. A missing earlier observation would be a source-data gap, not a justification to substitute a later Count silently. That classification cannot yet be made from the available projection alone.
+Still required: source evidence for 45378; a confirmed upcoming-quantity fallback when all transactions are future-dated; implementation and synthetic as-of/future-hatch/unknown/conflict regressions; a full release and root run and manifest regeneration for any eventual runtime changes. A missing earlier observation would be a source-data gap, not a justification to substitute a later Count silently. That classification cannot yet be made from the available projection alone.

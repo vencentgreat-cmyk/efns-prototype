@@ -66,22 +66,22 @@ class QuotaSummaryRepository:
                 {
                     "QUOTA_ID": "quota-1", "ACCOUNT_ID": "account-1",
                     "REGISTRATION_NUMBER": "REG-1", "ACCOUNT_NAME": "Synthetic One",
-                    "ADDRESS": "1 Test Road", "CITY": "Truro", "PROVINCE": "NS",
-                    "POSTAL_CODE": "B2N 1A1", "PHONE": "555-0100", "FAX": None,
+                    "ADDRESS": '102 Example Road', "CITY": 'Example Town 011', "PROVINCE": "NS",
+                    "POSTAL_CODE": 'Z0Z 1Z9', "PHONE": "555-0100", "FAX": None,
                     "PRODUCER_ROLE": True, "ISSUANCE": 12,
                 },
                 {
                     "QUOTA_ID": "quota-1", "ACCOUNT_ID": "account-1",
                     "REGISTRATION_NUMBER": "REG-1", "ACCOUNT_NAME": "Synthetic One",
-                    "ADDRESS": "1 Test Road", "CITY": "Truro", "PROVINCE": "NS",
-                    "POSTAL_CODE": "B2N 1A1", "PHONE": "555-0100", "FAX": None,
+                    "ADDRESS": '102 Example Road', "CITY": 'Example Town 011', "PROVINCE": "NS",
+                    "POSTAL_CODE": 'Z0Z 1Z9', "PHONE": "555-0100", "FAX": None,
                     "PRODUCER_ROLE": True, "ISSUANCE": 12,
                 },
                 {
                     "QUOTA_ID": "quota-2", "ACCOUNT_ID": "account-1",
                     "REGISTRATION_NUMBER": "REG-2", "ACCOUNT_NAME": "Synthetic One",
-                    "ADDRESS": "1 Test Road", "CITY": "Truro", "PROVINCE": "NS",
-                    "POSTAL_CODE": "B2N 1A1", "PHONE": "555-0100", "FAX": None,
+                    "ADDRESS": '102 Example Road', "CITY": 'Example Town 011', "PROVINCE": "NS",
+                    "POSTAL_CODE": 'Z0Z 1Z9', "PHONE": "555-0100", "FAX": None,
                     "PRODUCER_ROLE": True, "ISSUANCE": 8,
                 },
             ]
@@ -168,8 +168,8 @@ class CustomRepository:
         self.filters = filters
         return pd.DataFrame(
             [
-                {"ACCOUNT_ID": "a1", "ORGANIZATION_NAME": "Beta", "STATUS": "Active", "CITY": "Truro"},
-                {"ACCOUNT_ID": "a2", "ORGANIZATION_NAME": "Alpha", "STATUS": "Active", "CITY": "Kentville"},
+                {"ACCOUNT_ID": "a1", "ORGANIZATION_NAME": "Beta", "STATUS": "Active", "CITY": 'Example Town 011'},
+                {"ACCOUNT_ID": "a2", "ORGANIZATION_NAME": "Alpha", "STATUS": "Active", "CITY": 'Example Town 009'},
             ]
         )
 

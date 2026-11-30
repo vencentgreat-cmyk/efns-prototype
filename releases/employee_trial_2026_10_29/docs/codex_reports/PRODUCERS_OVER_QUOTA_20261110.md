@@ -22,6 +22,6 @@ placements. Dates remain DD/MM/YYYY. CSV/XLSX contain the original result data;
 red UI/PDF formatting does not add columns or change values. No SQL was added.
 
 The newer local DEV report export supplies observations for most previously
-missing source-calculation checks, including Cornwallis. Its evidence limits and
+missing source-calculation checks, including Example Farm 905. Its evidence limits and
 remaining absent 40407 source row are documented in the parity report. No Count
 quantity or Hatch Date was reverse-solved or fabricated.

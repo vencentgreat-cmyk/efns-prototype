@@ -22,7 +22,7 @@ correctly. Missing actual dates must not be invented in a runtime report.
 |---|---|---|
 | 1. Producer filtering | **Fixed** | All Accounts with a positive confirmed quota supplied by the existing owner-position helper are listed. At/below 100% remain visible; only the Account Total % Quota cell above 100% is red, in UI and PDF. Producers with Quota counts the listed Accounts. |
 | 2. Disposal | **Data gap; current precedence is not a report bug** | Both saved DEV DISPOSAL_DATE values are 2026-11-30. The legacy actual dates/quantities are missing from these CORE fields. Regression tests prove actual dates on/before the report date exclude both flocks, and future actual dates override estimates. No runtime date override or new transaction interpretation was introduced. |
-| 3. Missing 40407 / future flocks | **Data/source gap for 40407; future-zero logic is not a bug** | Nine of ten legacy future flocks exist in the DEV report export. 40407 is absent from that export; available CORE extracts are incomplete, so its absence from the live table or exclusion due to STATUS cannot be established. A previously supplied Bayview source fixture retains it at Inventory 0. |
+| 3. Missing 45407 / future flocks | **Data/source gap for 45407; future-zero logic is not a bug** | Nine of ten legacy future flocks exist in the DEV report export. 45407 is absent from that export; available CORE extracts are incomplete, so its absence from the live table or exclusion due to STATUS cannot be established. A previously supplied Example Farm 903 source fixture retains it at Inventory 0. |
 | 4. Dates | **Data gap / not a report bug** | 40406 is already 2027-03-02 in the CORE export; the DEV report already has 40398 at 2026-12-08. No report timezone conversion or placement calculation causes these values. Preserve them. Another established difference is 40375 disposal 2027-03-22 versus legacy 2027-05-27. |
 | 5. Notes | **Fixed** | All nonempty calculation notes appear in one collapsed `Calculation notes (N)` expander. PDF keeps its Notes section. |
 
@@ -78,7 +78,7 @@ Report extract = `DEV_FlockCurrent.csv` (all exported rows, including subtotals)
 
 | Legacy Account / Permit | Legacy placement | Exists in saved DEV report? | Exists in limited CORE extract? | DEV placement / Inventory |
 |---|---|---|---|---|
-| 7038 / 40407 | 2027-01-19 | No | Not covered | Unknown from these exports; earlier supplied Bayview fixture has 2027-01-19 / 0 |
+| 7038 / 40407 | 2027-01-19 | No | Not covered | Unknown from these exports; earlier supplied Example Farm 903 fixture has 2027-01-19 / 0 |
 | 7050 / 40397 | 2026-12-03 | Yes | Not covered | 2026-12-03 / 0 |
 | 7078 / 40404 | 2027-02-08 | Yes | Yes | 2027-02-08 / 0 |
 | 7101 / 40399 | 2026-12-21 | Yes | Not covered | 2026-12-21 / 0 |
@@ -89,9 +89,9 @@ Report extract = `DEV_FlockCurrent.csv` (all exported rows, including subtotals)
 | 7173 / 40403 | 2027-02-01 | Yes | Yes | 2027-02-01 / 0 |
 | 7178 / 40398 | 2026-12-07 | Yes | Not covered | 2026-12-08 / 0 |
 
-40407 was already absent from Flock Current, before this report's grouping/filter.
-Bayview is over quota, so the previous >100% Account filter does not explain that
-missing flock. To resolve it in live data requires the 40407 FLOCK row including
+45407 was already absent from Flock Current, before this report's grouping/filter.
+Example Farm 903 is over quota, so the previous >100% Account filter does not explain that
+missing flock. To resolve it in live data requires the 45407 FLOCK row including
 FLOCK_ID, ACCOUNT_ID, STATUS, FLOCK_QUOTA_TYPE, HATCH_DATE, PLACEMENT_DATE,
 EST_DISPOSAL and DISPOSAL_DATE, plus its Count/Delivery rows. A missing row and
 an existing row rejected by current eligibility cannot be distinguished from
@@ -134,7 +134,7 @@ all 47 legacy rows with the real shared builders. Its exact allowlist is:
 |---|---|---|
 | Extra 7159 / 40366 | 5,174 / 12.04% | Excluded: actual disposal data gap |
 | Extra 7402 / 40369 | 1,863 / 104.08% | Excluded: actual disposal data gap |
-| Missing 7038 / 40407 | Missing source row in report extract | Future flock / 0 / 0.00% |
+| Missing 8038 / 45407 | Missing source row in report extract | Future flock / 0 / 0.00% |
 | 7168 / 40371 | 40,524 / 73.45% from Count 2026-10-02 | 40,558 / 73.51% with newer 2026-11-03 Count |
 | 7168 / 40395 | 19,550 / 35.44% from Delivery 2026-06-04 | 19,659 / 35.63% with newer 2026-11-03 Count |
 

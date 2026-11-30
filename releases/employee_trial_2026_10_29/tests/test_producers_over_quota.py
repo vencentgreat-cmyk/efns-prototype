@@ -17,7 +17,7 @@ from app.services.report_pdf import (render_report_pdf, pdf_display_rows, pdf_su
     QUANTITY_COLUMNS_BY_REPORT, SUMMARY_QUANTITY_COLUMNS_BY_REPORT)
 from tests.test_flock_age_report import QUOTAS
 from tests.test_flock_reports import flock, transaction
-from tests.test_flock_status_producer import bayview
+from tests.test_flock_status_producer import example_farm_903
 from tests.test_report_center import user
 
 DAY = date(2026, 11, 10)
@@ -25,7 +25,7 @@ LEGACY = Path(__file__).parent/'fixtures/legacy_reports/EIMSProducersOverQuota.p
 
 
 def legacy_rows():
-    pattern = re.compile(r'^\s*(?:(\d{4})\b)?\s*.*?\b(40\d{3})\s+(\d+)\s+'
+    pattern = re.compile(r'^\s*(?:(\d{4})\b)?\s*.*?\b(4\d{4})\s+(\d+)\s+'
         r'(\d{2}/\d{2}/\d{4})\s+(\d{2}/\d{2}/\d{4})\s+Egg\s+'
         r'(?:(\d{2}/\d{2}/\d{4})\s+)?([\d,]+)\s+([\d.]+%)\s*$')
     registration, rows, totals = None, [], {}
@@ -53,27 +53,27 @@ def account_totals(frame):
 
 
 def sources():
-    f, t, _, barns, _ = bayview()
+    f, t, _, barns, _ = example_farm_903()
     f = f.loc[f.ACCOUNT_ID.eq('a')].copy()
-    f['ACCOUNT_ID'] = '7038'
+    f['ACCOUNT_ID'] = '8038'
     t = t.loc[t.FLOCK_ID.isin(f.FLOCK_ID)].copy()
     # Reuse supplied source observations. 40402's effective disposal date is
     # taken from the legacy PDF; no claim is made about its current DEV fields.
     f = pd.concat([f, pd.DataFrame([
-        flock('40394', owner='7159', HATCH_DATE='2026-06-01', PLACEMENT_DATE='2026-10-12', EST_DISPOSAL='2027-10-11'),
-        flock('40402', owner='7402', HATCH_DATE='2026-06-18', PLACEMENT_DATE='2026-10-29', EST_DISPOSAL='2027-10-28'),
-        flock('40390', owner='7106', HATCH_DATE='2026-05-04', PLACEMENT_DATE='2026-09-14')])], ignore_index=True)
+        flock('45394', owner='8159', HATCH_DATE='2026-06-01', PLACEMENT_DATE='2026-10-12', EST_DISPOSAL='2027-10-11'),
+        flock('45402', owner='8402', HATCH_DATE='2026-06-18', PLACEMENT_DATE='2026-10-29', EST_DISPOSAL='2027-10-28'),
+        flock('45390', owner='8106', HATCH_DATE='2026-05-04', PLACEMENT_DATE='2026-09-14')])], ignore_index=True)
     t = pd.concat([t, pd.DataFrame([
-        transaction('7159-count','40394','2026-10-20',QUANTITY=45773),
-        transaction('7402-delivery','40402','2026-06-18',TRANSACTION_TYPE='Delivery',QUANTITY=1979),
-        transaction('7106-count','40390','2026-10-02',QUANTITY=12439)])], ignore_index=True)
-    names = {'7038':'Bayview Poultry Farm Ltd.', '7159':'2405272 Nova Scotia Ltd.', '7402':'Six Maples Farm'}
+        transaction('8159-count','45394','2026-10-20',QUANTITY=45773),
+        transaction('8402-delivery','45402','2026-06-18',TRANSACTION_TYPE='Delivery',QUANTITY=1979),
+        transaction('8106-count','45390','2026-10-02',QUANTITY=12439)])], ignore_index=True)
+    names = {'8038':'Example Farm 014', '8159':'2405272 Nova Scotia Ltd.', '8402':'Example Farm 051'}
     a = pd.DataFrame([dict(ACCOUNT_ID=reg,REGISTRATION_NUMBER=reg,
         ORGANIZATION_NAME=names.get(reg,'Quota-only fixture '+reg),PRODUCER_ROLE=True) for reg in QUOTAS])
     return f,t,a,barns,dict(QUOTAS)
 
 
-def test_source_observations_reproduce_7038_7159_7402_and_shared_summary():
+def test_source_observations_reproduce_8038_8159_8402_and_shared_summary():
     f,t,a,b,q = sources()
     before = [frame.copy(deep=True) for frame in (f,t,a,b)]
     result, summary = report.build_producers_over_quota_report(f,t,a,b,q,DAY)
@@ -83,7 +83,7 @@ def test_source_observations_reproduce_7038_7159_7402_and_shared_summary():
     assert summary['Producers with Quota'] == 24
     assert set(result.loc[result['Reg No'].ne(''),'Reg No']) == set(QUOTAS)
     totals = account_totals(result)
-    assert [totals[reg] for reg in ['7038','7159','7402']] == [(16550,'102.46%'),(45646,'106.20%'),(1941,'108.44%')]
+    assert [totals[reg] for reg in ['8038','8159','8402']] == [(16550,'102.46%'),(45646,'106.20%'),(1941,'108.44%')]
     pdf, _ = legacy_rows()
     indexed = result.loc[result['Permit No'].ne('')].set_index('Permit No')
     for expected in pdf:
@@ -91,8 +91,8 @@ def test_source_observations_reproduce_7038_7159_7402_and_shared_summary():
         row = indexed.loc[expected['permit']]
         assert (row['Flock Age'],row['Inventory'],row['% Quota'],row['Placement Date'],row['Disposal Date'],row['Last Count']) == (
             expected['age'],expected['inventory'],expected['percent'],expected['placed'],expected['disposed'],expected['counted'])
-    assert indexed.loc['40407','Inventory'] == 0 and indexed.loc['40407','Flock Age'] == 9
-    assert indexed.loc['40407','Last Count'] == indexed.loc['40402','Last Count'] == ''
+    assert indexed.loc['45407','Inventory'] == 0 and indexed.loc['45407','Flock Age'] == 9
+    assert indexed.loc['45407','Last Count'] == indexed.loc['45402','Last Count'] == ''
     assert summary['Inventory Birds'] == result.iloc[:result.attrs['overall_total_row']].loc[lambda frame: frame['Account Name'].eq('Total'),'Inventory'].sum()
     for frame, original in zip((f,t,a,b),before):pd.testing.assert_frame_equal(frame,original)
 
@@ -124,57 +124,57 @@ def test_all_legacy_account_totals_projection_from_pdf_not_reconstructed_counts(
             expected = by_permit[row['Permit No']]
             assert row['Inventory'] == expected['inventory'] and row['% Quota'] == expected['percent']
     assert actual == expected_totals and summary == {**province,'Producers with Quota':16}
-    assert actual['7113'] == (33513,'120.97%')  # Projection proof only; raw Counts unavailable.
-    assert frame.set_index('Permit No').loc['40406','Inventory'] == 0
+    assert actual['8113'] == (33513,'120.97%')  # Projection proof only; raw Counts unavailable.
+    assert frame.set_index('Permit No').loc['45406','Inventory'] == 0
 
 
 @pytest.mark.parametrize('quota,expected',[(16550,True),(16549,True),(20000,True),(0,False),(None,False)])
 def test_all_positive_quota_accounts_are_listed_and_undefined_quota_noted(quota,expected):
-    f,t,a,b,q = sources(); q['7038']=quota
+    f,t,a,b,q = sources(); q['8038']=quota
     result,_ = report.build_producers_over_quota_report(f,t,a,b,q,DAY)
-    assert ('7038' in result['Reg No'].tolist()) == expected
+    assert ('8038' in result['Reg No'].tolist()) == expected
     if quota in (None,0):
-        assert any('7038: excluded' in n for n in result.attrs['notes'])
-        assert {'7159','7402'} <= set(result['Reg No'])
+        assert any('8038: excluded' in n for n in result.attrs['notes'])
+        assert {'8159','8402'} <= set(result['Reg No'])
 
 
 def test_rounding_does_not_control_account_inclusion():
-    f,t,a,b,q=sources(); q['7038']=16549.9999
+    f,t,a,b,q=sources(); q['8038']=16549.9999
     # Confirmed quotas are whole birds: fractional/unusable quota remains unknown.
     result,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY)
-    assert '7038' not in result['Reg No'].tolist()
-    f=f.loc[f.ACCOUNT_ID.eq('7038')].copy();t=t.loc[t.FLOCK_ID.isin(f.FLOCK_ID)]
-    f=f.loc[f.FLOCK_ID.eq('40368')];t=t.loc[t.FLOCK_ID.eq('40368')].copy();t['QUANTITY']=1000001;t['TRANSACTION_DATE']=DAY
-    result,_=report.build_producers_over_quota_report(f,t,a,b,{'7038':1000000},DAY)
+    assert '8038' not in result['Reg No'].tolist()
+    f=f.loc[f.ACCOUNT_ID.eq('8038')].copy();t=t.loc[t.FLOCK_ID.isin(f.FLOCK_ID)]
+    f=f.loc[f.FLOCK_ID.eq('45368')];t=t.loc[t.FLOCK_ID.eq('45368')].copy();t['QUANTITY']=1000001;t['TRANSACTION_DATE']=DAY
+    result,_=report.build_producers_over_quota_report(f,t,a,b,{'8038':1000000},DAY)
     assert result.iloc[-1]['% Quota']=='100.00%' and result.iloc[-1]['Inventory']==1000001
 
 
 def test_unknown_detail_known_subtotal_future_zero_and_mortality():
     f,t,a,b,q=sources()
-    extra=pd.DataFrame([flock('unknown',owner='7038',PLACEMENT_DATE=None),
-                        flock('not-counted',owner='7038',PLACEMENT_DATE='2027-01-19')])
+    extra=pd.DataFrame([flock('unknown',owner='8038',PLACEMENT_DATE=None),
+                        flock('not-counted',owner='8038',PLACEMENT_DATE='2027-01-19')])
     f=pd.concat([f,extra],ignore_index=True)
     result,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY)
     indexed=result.loc[result['Permit No'].ne('')].set_index('Permit No')
     assert indexed.loc['unknown','Inventory']==''
     assert indexed.loc['not-counted','Inventory']==0 and indexed.loc['not-counted','Last Count']==''
-    assert account_totals(result)['7038'][0]==16550
-    assert any('7038: total excludes 1 flock' in n for n in result.attrs['notes'])
-    q['7038']=16600
+    assert account_totals(result)['8038'][0]==16550
+    assert any('8038: total excludes 1 flock' in n for n in result.attrs['notes'])
+    q['8038']=16600
     ordinary,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY)
     zero,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY,mortality=0)
-    assert '7038' in ordinary['Reg No'].tolist() and '7038' in zero['Reg No'].tolist()
-    assert account_totals(ordinary)['7038'][1]=='99.70%'
-    assert account_totals(zero)['7038'][1]=='101.37%'
+    assert '8038' in ordinary['Reg No'].tolist() and '8038' in zero['Reg No'].tolist()
+    assert account_totals(ordinary)['8038'][1]=='99.70%'
+    assert account_totals(zero)['8038'][1]=='101.37%'
 
 
 def test_future_count_is_blank_same_day_count_beats_delivery_and_empty_nulls():
     f,t,a,b,q=sources()
-    t=pd.concat([t,pd.DataFrame([transaction('future-count','40407','2026-11-09',QUANTITY=11000),
-        transaction('same-day-delivery','40368','2026-07-08',TRANSACTION_TYPE='Delivery',QUANTITY=1)])],ignore_index=True)
+    t=pd.concat([t,pd.DataFrame([transaction('future-count','45407','2026-11-09',QUANTITY=11000),
+        transaction('same-day-delivery','45368','2026-07-08',TRANSACTION_TYPE='Delivery',QUANTITY=1)])],ignore_index=True)
     result,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY)
     indexed=result.loc[result['Permit No'].ne('')].set_index('Permit No')
-    assert indexed.loc['40407','Last Count']=='' and indexed.loc['40368','Last Count']=='08/07/2026'
+    assert indexed.loc['45407','Last Count']=='' and indexed.loc['45368','Last Count']=='08/07/2026'
     empty,_=report.build_producers_over_quota_report(f.iloc[:0],t.iloc[:0],a.iloc[:0],b.iloc[:0],{},DAY)
     assert empty.empty and list(empty)==report.COLUMNS
     a[['REGISTRATION_NUMBER','ORGANIZATION_NAME']]=None;f[['HATCH_DATE','PLACEMENT_DATE']]=None;t['QUANTITY']=None
@@ -184,31 +184,31 @@ def test_future_count_is_blank_same_day_count_beats_delivery_and_empty_nulls():
 
 @pytest.mark.parametrize('kind,expected',[('not-counted',0),('conflict',''),('invalid','')])
 def test_not_yet_counted_zero_is_distinct_from_genuinely_unknown(kind,expected):
-    f,t,a,b,q=sources();q['7038']=9000
-    t=t.loc[t.FLOCK_ID.ne('40382')].copy()
+    f,t,a,b,q=sources();q['8038']=9000
+    t=t.loc[t.FLOCK_ID.ne('45382')].copy()
     if kind!='not-counted':
-        extra=[transaction('bad','40382','2026-07-08',QUANTITY=None if kind=='invalid' else 6840)]
-        if kind=='conflict':extra.append(transaction('other','40382','2026-07-08',QUANTITY=6841))
+        extra=[transaction('bad','45382','2026-07-08',QUANTITY=None if kind=='invalid' else 6840)]
+        if kind=='conflict':extra.append(transaction('other','45382','2026-07-08',QUANTITY=6841))
         t=pd.concat([t,pd.DataFrame(extra)],ignore_index=True)
     result,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY)
-    assert result.set_index('Permit No').loc['40382','Inventory']==expected
-    assert account_totals(result)['7038'][0]==9823
+    assert result.set_index('Permit No').loc['45382','Inventory']==expected
+    assert account_totals(result)['8038'][0]==9823
 
 
 def test_scope_matches_status_and_non_egg_note():
     f,t,a,b,q=sources()
-    f.loc[f.ACCOUNT_ID.eq('7038'),'STATUS']='Inactive'
+    f.loc[f.ACCOUNT_ID.eq('8038'),'STATUS']='Inactive'
     result,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY)
-    assert account_totals(result)['7038']==(0,'0.00%')
-    assert '40368' not in result['Permit No'].tolist()
-    f.loc[f.ACCOUNT_ID.eq('7159'),'FLOCK_QUOTA_TYPE']='Special Permit'
+    assert account_totals(result)['8038']==(0,'0.00%')
+    assert '45368' not in result['Permit No'].tolist()
+    f.loc[f.ACCOUNT_ID.eq('8159'),'FLOCK_QUOTA_TYPE']='Special Permit'
     result,_=report.build_producers_over_quota_report(f,t,a,b,q,DAY,quota_type='All')
-    assert account_totals(result)['7159']==(0,'0.00%')
+    assert account_totals(result)['8159']==(0,'0.00%')
     assert any('Only Egg Production' in n for n in result.attrs['notes'])
 
 
 def test_exports_pdf_summary_quantities_dates_and_catalog():
-    f,t,a,b,q=sources();a.loc[a.ACCOUNT_ID.eq('7038'),'ORGANIZATION_NAME']='=Untrusted name'
+    f,t,a,b,q=sources();a.loc[a.ACCOUNT_ID.eq('8038'),'ORGANIZATION_NAME']='=Untrusted name'
     frame,summary=report.build_producers_over_quota_report(f,t,a,b,q,DAY)
     csv=pd.read_csv(BytesIO(report_csv(user(),frame)),keep_default_na=False)
     xlsx=pd.read_excel(BytesIO(report_xlsx(user(),frame))).fillna('')
@@ -219,8 +219,8 @@ def test_exports_pdf_summary_quantities_dates_and_catalog():
     assert QUANTITY_COLUMNS_BY_REPORT[definition.report_id]==('Inventory',)
     assert SUMMARY_QUANTITY_COLUMNS_BY_REPORT[definition.report_id]==('Inventory Birds','NFPMC Allocation','Issuance for Province','Producers with Quota')
     rows=pdf_display_rows(frame,definition.report_id)
-    sample=next(row for row in rows[1:] if row[2]=='40368')
-    assert sample[0]=='7038' and sample[8]=='9,823' and sample[9]=='60.82%'
+    sample=next(row for row in rows[1:] if row[2]=='45368')
+    assert sample[0]=='8038' and sample[8]=='9,823' and sample[9]=='60.82%'
     lines=pdf_summary_lines(summary,definition.report_id)
     assert 'NFPMC Allocation: 1,027,985' in lines
     pdf=render_report_pdf(definition.name,[frame.attrs['header'],*lines],frame,report_id=definition.report_id)

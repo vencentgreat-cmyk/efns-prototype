@@ -34,7 +34,7 @@ Every unavailable selected-record value is blank and disclosed in the app. The a
 
 ## Confirmed selections and remaining conventions
 
-- User-confirmed pairing: layer `4NNNN` pairs with pullet `3NNNN` and optional letter suffixes, including `40403` -> `30403`, `30403a` and `30403b`. The selector offers one matching Pullet Number or All matching pullet permits (default). A note appears immediately when no match exists. Unrelated permits and duplicate permit records are rejected with a clear message. No relationship is written.
+- User-confirmed pairing: layer `4NNNN` pairs with pullet `3NNNN` and optional letter suffixes, including `45403` -> `30403`, `35403a` and `35403b`. The selector offers one matching Pullet Number or All matching pullet permits (default). A note appears immediately when no match exists. Unrelated permits and duplicate permit records are rejected with a clear message. No relationship is written.
 - User-confirmed filter: Pass accepts stored Pass/Negative; Fail accepts Fail/Positive. The app labels these SE Not Present and SE Present and offers All (default). Stored result text is printed unchanged.
 - Sample dates are inclusive. The date filter is optional, so historical records are not excluded by a guessed default window.
 - Licence barn rows use the confirmed Active Layers filter. The printed Facility Type is the stored housing system. Linked Farm Location remains the barn-address source; no owner-address fallback is introduced.

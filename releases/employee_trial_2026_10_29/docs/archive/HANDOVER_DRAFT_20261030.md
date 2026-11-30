@@ -174,7 +174,7 @@ not independently queried or recalculated in this delivery task.
   a displayed registration label or name is not an approved relationship.
 - Carbon Dioxide: confirm reference-data versus Account modeling separately;
   do not remove or merge the current Account or the 71 reported links.
-- Windy Bay: the one-day lease labelled `6/1/2026` awaits a staff answer. Confirm
+- Example Farm 913: the one-day lease labelled `6/1/2026` awaits a staff answer. Confirm
   the date interpretation and effective/end-date treatment; no automatic fix.
 - Adjustment entry/correction accepts finite nonzero positive or negative
   quantity (confirmed from historical data 2026-10-30; provisional until staff

@@ -32,19 +32,19 @@ def position(rows, inactive=(), registrations=None, date=DAY):
 
 
 def real_case(number):
-    if number in {'7038','7176'}:
+    if number in {'8038','8176'}:
         # Supplied facts give duplicate Adjustment and final net, not all other
         # transactions. This synthetic Base represents their remaining subtotal.
-        net, adjustment = (16152,27) if number=='7038' else (1319,1)
+        net, adjustment = (16152,27) if number=='8038' else (1319,1)
         return [tx('base','Base',net-adjustment,'2019-01-01'),
                 tx('active-adjustment','Adjustment',adjustment),
                 tx('inactive-adjustment','Adjustment',adjustment)], {'inactive-adjustment'}, net
-    if number=='7402':
+    if number=='8402':
         rows=[tx('b1','Base',500,'2017-06-27'),tx('b2','Base',1500,'2019-02-24'),
               tx('pre-base','Adjustment',500,'2017-06-24')]
         values=[41,3,11,1,19,38,36,3,65,34,39]
         return rows+[tx('adjustment-'+str(i),'Adjustment',v,'2021-01-01') for i,v in enumerate(values)],set(),1790
-    if number=='7404':
+    if number=='8404':
         rows=[tx('base','Base',1500,'2020-01-01'),tx('inactive-base','Base',1500,'2020-01-01'),
               tx('inactive-41','Adjustment',41,'2019-02-24'),tx('active-41','Adjustment',41,'2020-01-01'),
               dict(tx('expired','Lease (In)',1139,'2025-01-01'),END_DATE='2026-06-01')]
@@ -54,7 +54,7 @@ def real_case(number):
             tx('buy','Purchase',15005),tx('sell','Sale',25271),tx('out','Lease (Out)',1247)],set(),12500
 
 
-@pytest.mark.parametrize('number',['7038','7176','7402','7404','7106'])
+@pytest.mark.parametrize('number',['8038','8176','8402','8404','8106'])
 def test_five_legacy_transaction_cases(number):
     rows,inactive,expected=real_case(number)
     before=deepcopy(rows)
@@ -62,7 +62,7 @@ def test_five_legacy_transaction_cases(number):
     assert not result['reasons']
     assert result['net_position']==expected
     assert rows==before
-    if number in {'7038','7176'}:
+    if number in {'8038','8176'}:
         assert position(rows)['net_position']>expected
 
 
@@ -78,18 +78,18 @@ def test_base_tiebreaker_and_same_day_activity():
 
 
 @pytest.mark.parametrize('number,components,expected',[
-    ('7172',[('Adjustment',15343),('Purchase',45659)],61002),
-    ('7173',[('Adjustment',62406),('Purchase',172507)],234913),
-    ('7174',[('Adjustment',4178),('Purchase',12557)],16735),
-    ('7177',[('Adjustment',2680),('Purchase',24466),('Lease (In)',3452)],30598),
-    ('7178',[('Purchase',45495)],45495),
+    ('8172',[('Adjustment',15343),('Purchase',45659)],61002),
+    ('8173',[('Adjustment',62406),('Purchase',172507)],234913),
+    ('8174',[('Adjustment',4178),('Purchase',12557)],16735),
+    ('8177',[('Adjustment',2680),('Purchase',24466),('Lease (In)',3452)],30598),
+    ('8178',[('Purchase',45495)],45495),
     # Remaining subtotal is synthetic: only duplicate +1 and net were supplied.
-    ('7176',[('Adjustment',1318),('Adjustment',1)],1319),
+    ('8176',[('Adjustment',1318),('Adjustment',1)],1319),
 ])
 def test_legacy_cases_without_active_base(number,components,expected):
     rows=[tx(number+'-'+str(i),kind,value) for i,(kind,value) in enumerate(components)]
     inactive=set()
-    if number=='7176':
+    if number=='8176':
         rows.append(tx('inactive-duplicate','Adjustment',1))
         inactive.add('inactive-duplicate')
     result=position(rows,inactive)
@@ -175,7 +175,7 @@ def test_state_reader_unavailable_unknown_or_conflicting_evidence(repo):
 
 
 def test_age_report_uses_confirmed_quota_and_unknown_state_stays_unknown():
-    rows,inactive,expected=real_case('7402')
+    rows,inactive,expected=real_case('8402')
     f,t,a=sources([FIXTURES[0]])
     f['ACCOUNT_ID']='owner'
     a['ACCOUNT_ID']='owner'
@@ -221,7 +221,7 @@ def test_flock_age_ui_computes_quota_from_transactions(tmp_path,monkeypatch):
     f['ACCOUNT_ID']='owner'
     a['ACCOUNT_ID']='owner'
     a['PRODUCER_ROLE']=True
-    rows,_,_=real_case('7402')
+    rows,_,_=real_case('8402')
     repo=MockRepository()
     repo.get_flocks=lambda:f
     repo.get_flock_transactions=lambda:t

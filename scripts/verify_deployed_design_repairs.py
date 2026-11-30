@@ -1,5 +1,6 @@
 """Execute downloaded deployed code against DEV with read-only data access."""
 
+import os
 import argparse
 from collections import Counter
 import hashlib
@@ -14,6 +15,9 @@ import snowflake.connector
 
 
 def main(source, package, output):
+    operator_email = os.environ.get('EFNS_ADMIN_EMAIL', '').strip().casefold()
+    if not operator_email:
+        raise SystemExit('Set EFNS_ADMIN_EMAIL to the approved administrator email before running this script.')
     output.mkdir(parents=True,exist_ok=True)
     file_checks=[]
     for file in source.rglob('*'):
@@ -93,7 +97,7 @@ def main(source, package, output):
         source_count=int(reader.query('SELECT SOURCE_ROW_COUNT FROM EFNS_DEV.RAW.MIGRATION_BATCH WHERE MIGRATION_BATCH_ID=%s',(batch,)).iloc[0,0])
         assert original+added+extra+len(preview.pending_rows)==source_count
         evidence['reconciliation']={'source_rows':source_count,'original_targets':original,'correction_targets':added,'extra_lineages':extra,'pending':len(preview.pending_rows),'final_targets':original+added}
-        user=User('read-only-verification','verification@nsegg.ca','Verification',Role.REPORTING_VIEWER,True,False,'','',None)
+        user=User('read-only-verification',operator_email,'Verification',Role.REPORTING_VIEWER,True,False,'','',None)
         reports=[]
         for year,week in ((1999,21),(2017,15)):
             result=build_custom_report(repo,user=user,dataset='Production Records',selected_fields=['PRODUCER_ACCOUNT_ID','PRODUCER_ACCOUNT_NAME','TOTAL'],filters={'reporting_year':year,'reporting_week':week},group_by=['PRODUCER_ACCOUNT_ID','PRODUCER_ACCOUNT_NAME'],aggregations={'TOTAL':'sum'})

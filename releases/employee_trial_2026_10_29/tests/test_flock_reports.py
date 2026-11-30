@@ -19,7 +19,7 @@ from tests.test_report_center import user
 DAY = date(2026, 11, 5)
 
 
-def flock(number='40370', owner='a', **extra):
+def flock(number='45370', owner='a', **extra):
     row = dict(FLOCK_ID=number, FLOCK_NUMBER=number, PERMIT_NUMBER=number,
         ACCOUNT_ID=owner, FACILITY_ID='facility', FLOCK_QUOTA_TYPE='Egg Production',
         STATUS='Active', HATCH_DATE='2025-09-15', PLACEMENT_DATE='2026-01-01',
@@ -27,7 +27,7 @@ def flock(number='40370', owner='a', **extra):
     return dict(row, **extra)
 
 
-def transaction(identity='t', parent='40370', when='2026-09-04', source='Producer', **extra):
+def transaction(identity='t', parent='45370', when='2026-09-04', source='Producer', **extra):
     return dict(dict(FLOCK_TRANSACTION_ID=identity, FLOCK_ID=parent,
         TRANSACTION_TYPE='Count', TRANSACTION_DATE=when, COUNT_SOURCE_LABEL=source,
         QUANTITY=38895), **extra)
@@ -35,8 +35,8 @@ def transaction(identity='t', parent='40370', when='2026-09-04', source='Produce
 
 def accounts():
     return pd.DataFrame([
-        dict(ACCOUNT_ID='a', ORGANIZATION_NAME='Zulu', REGISTRATION_NUMBER='7107', PRODUCER_ROLE=True),
-        dict(ACCOUNT_ID='b', ORGANIZATION_NAME='Alpha', REGISTRATION_NUMBER='7065', PRODUCER_ROLE=True)])
+        dict(ACCOUNT_ID='a', ORGANIZATION_NAME='Zulu', REGISTRATION_NUMBER='8107', PRODUCER_ROLE=True),
+        dict(ACCOUNT_ID='b', ORGANIZATION_NAME='Alpha', REGISTRATION_NUMBER='8065', PRODUCER_ROLE=True)])
 
 
 def facilities():
@@ -44,7 +44,7 @@ def facilities():
 
 
 def test_status_reuses_age_summary_and_puts_account_totals_first_by_registration():
-    f = pd.DataFrame([flock('40370'), flock('40371'), flock('40350', 'b')])
+    f = pd.DataFrame([flock('45370'), flock('45371'), flock('45350', 'b')])
     t = pd.DataFrame([transaction(parent=n, identity=n) for n in f.FLOCK_ID])
     a, quotas = accounts(), {'a': 77862, 'b': 40981}
     snapshots = [frame.copy(deep=True) for frame in (f, t, a)]
@@ -52,20 +52,20 @@ def test_status_reuses_age_summary_and_puts_account_totals_first_by_registration
     status, summary = build_flock_status_report(f, t, a, facilities(), quotas, DAY)
     assert list(status) == STATUS_COLUMNS
     assert summary == expected_summary
-    assert status['Reg No'].tolist() == ['7065', '7065', '7107', '7107', '7107']
-    assert status['Permit No'].tolist() == ['Total', '40350', 'Total', '40370', '40371']
+    assert status['Reg No'].tolist() == ['8065', '8065', '8107', '8107', '8107']
+    assert status['Permit No'].tolist() == ['Total', '45350', 'Total', '45370', '45371']
     assert list(status)[:2] == ['Reg No', 'Account']
     assert status.Account.tolist() == ['Alpha', 'Alpha', 'Zulu', 'Zulu', 'Zulu']
     assert status.Sold.tolist() == [''] * 5
     assert status.iloc[3]['Facility Name'] == 'Synthetic barn'
-    for permit in ('40350', '40370', '40371'):
+    for permit in ('45350', '45370', '45371'):
         for column in ('Inventory', 'Quota', 'Flock Age', 'Up. Flocks', 'Util.', 'Disp. Date'):
             assert status.loc[status['Permit No'].eq(permit), column].iloc[0] == age.loc[age['Permit No'].eq(permit), column].iloc[0]
     for actual, before in zip((f, t, a), snapshots):
         pd.testing.assert_frame_equal(actual, before)
 
 
-def test_counted_40370_inclusive_range_every_transaction_and_explicit_test_exclusion():
+def test_counted_45370_inclusive_range_every_transaction_and_explicit_test_exclusion():
     f = pd.DataFrame([flock(), flock('test', FLOCK_NUMBER='DEV_TEST_counted'),
                       flock('other', FLOCK_QUOTA_TYPE='Commercial Pullet Grower')])
     t = pd.DataFrame([transaction(), transaction('board', source='Board'),
@@ -87,15 +87,15 @@ def test_counted_40370_inclusive_range_every_transaction_and_explicit_test_exclu
 
 
 def needing_sources():
-    birds = {'40396': 39772, '40395': 19968, '40402': 1979, '40382': 6840,
-             '40377': 14712, '40394': 45123, '40393': 51072}
+    birds = {'45396': 39772, '45395': 19968, '45402': 1979, '45382': 6840,
+             '45377': 14712, '45394': 45123, '45393': 51072}
     # Unprovided dates are synthetic within-scope values; these fixtures verify
     # Count-type absence and original Bird Count, not full live-data parity.
     f = pd.DataFrame([flock(n, HATCH_DATE='2026-05-04', PLACEMENT_DATE='2026-09-14',
         BIRD_COUNT=value) for n, value in birds.items()])
-    t = pd.DataFrame([transaction(n, n, source='Board') for n in ('40377','40382','40393','40394')]
-        + [transaction('delivery', '40402', TRANSACTION_TYPE='Delivery'),
-           transaction('future-count', '40402', when='2026-11-06')])
+    t = pd.DataFrame([transaction(n, n, source='Board') for n in ('45377','45382','45393','45394')]
+        + [transaction('delivery', '45402', TRANSACTION_TYPE='Delivery'),
+           transaction('future-count', '45402', when='2026-11-06')])
     return f, t, birds
 
 
@@ -104,12 +104,12 @@ def test_needing_counts_legacy_permit_sets_and_original_bird_counts():
     board = build_flocks_needing_counts_report(f, t, accounts(), DAY, count_type='Board')
     producer = build_flocks_needing_counts_report(f, t, accounts(), DAY, count_type='Producer')
     assert list(board) == NEEDING_COLUMNS
-    assert board['Permit No'].tolist() == ['40395','40396','40402']
-    assert producer['Permit No'].tolist() == ['40377','40382','40393','40394','40395','40396','40402']
+    assert board['Permit No'].tolist() == ['45395','45396','45402']
+    assert producer['Permit No'].tolist() == ['45377','45382','45393','45394','45395','45396','45402']
     assert producer.set_index('Permit No')['Bird Count'].to_dict() == birds
     # Multiple matching Counts do not multiply the Flock result.
     t = pd.concat([t, t.iloc[:1]])
-    assert build_flocks_needing_counts_report(f, t, accounts(), DAY)['Permit No'].tolist() == ['40395','40396','40402']
+    assert build_flocks_needing_counts_report(f, t, accounts(), DAY)['Permit No'].tolist() == ['45395','45396','45402']
 
 
 def test_needing_counts_age_placement_disposal_and_other_source_rules():
@@ -119,11 +119,11 @@ def test_needing_counts_age_placement_disposal_and_other_source_rules():
              flock('young', HATCH_DATE=DAY-timedelta(weeks=18)),
              flock('old', HATCH_DATE=DAY-timedelta(weeks=300))]
     f = pd.concat([f, pd.DataFrame(extra)])
-    t = pd.concat([t, pd.DataFrame([transaction('efc', '40395', source='EFC'),
-                                    transaction('blank', '40396', source=None)])])
+    t = pd.concat([t, pd.DataFrame([transaction('efc', '45395', source='EFC'),
+                                    transaction('blank', '45396', source=None)])])
     result = build_flocks_needing_counts_report(f, t, accounts(), DAY, count_type='EFC/CEMA')
-    assert set(result['Permit No']) == {'40377','40382','40393','40394','40402'}
-    assert build_flocks_needing_counts_report(f, t, accounts(), DAY)['Permit No'].tolist() == ['40402']
+    assert set(result['Permit No']) == {'45377','45382','45393','45394','45402'}
+    assert build_flocks_needing_counts_report(f, t, accounts(), DAY)['Permit No'].tolist() == ['45402']
     # Age boundaries are inclusive, and actual disposal overrides an old estimate.
     row = pd.DataFrame([flock('boundary', HATCH_DATE=DAY-timedelta(weeks=19),
         EST_DISPOSAL='2026-01-01', DISPOSAL_DATE='2026-12-03')])
@@ -132,13 +132,13 @@ def test_needing_counts_age_placement_disposal_and_other_source_rules():
 
 
 DISPOSALS = [
-    ('40350','7065','Scotia Poultry',20832,15356,'In-Barn CO2','2026-09-03'),
-    ('40351','7106','Southview',12500,11229,'','2026-08-07'),
-    ('40348','7107','Atlantic Poultry',30573,48820,'','2026-10-06'),
-    ('40357','7159','Registration 7159',44808,38108,'S.F Rendering','2026-09-24'),
-    ('40366','7159','Registration 7159',5100,5196,'S.F Rendering','2026-09-24'),
-    ('40358','7168','Registration 7168',25792,24052,'','2026-09-24'),
-    ('40369','7402','Registration 7402',1979,1851,'CO2 Chamber','2026-10-08')]
+    ('45350','8065','Example Farm 048',20832,15356,'In-Barn CO2','2026-09-03'),
+    ('45351','8106','Example Farm 053',12500,11229,'','2026-08-07'),
+    ('45348','8107','Example Farm 007',30573,48820,'','2026-10-06'),
+    ('45357','8159','Registration 8159',44808,38108,'S.F Rendering','2026-09-24'),
+    ('45366','8159','Registration 8159',5100,5196,'S.F Rendering','2026-09-24'),
+    ('45358','8168','Registration 8168',25792,24052,'','2026-09-24'),
+    ('45369','8402','Registration 8402',1979,1851,'CO2 Chamber','2026-10-08')]
 
 
 def test_disposals_legacy_rows_and_account_totals_without_capping_disposed():
@@ -148,14 +148,14 @@ def test_disposals_legacy_rows_and_account_totals_without_capping_disposed():
         DISPOSAL_DATE=when, STATUS='Inactive') for n,reg,_,placed,disposed,plant,when in DISPOSALS])
     a = pd.DataFrame([dict(ACCOUNT_ID=reg, REGISTRATION_NUMBER=reg, ORGANIZATION_NAME=name)
                       for reg,name in dict((r[1],r[2]) for r in DISPOSALS).items()])
-    quotas = {'7065':40981,'7106':12500,'7107':77862,'7159':42980,'7168':55171,'7402':1790}
+    quotas = {'8065':40981,'8106':12500,'8107':77862,'8159':42980,'8168':55171,'8402':1790}
     result = build_flock_disposals_report(f, a, quotas, '2026-08-01', DAY)
     assert list(result) == DISPOSAL_COLUMNS and len(result) == 13
     assert result['Reg No'].tolist() == sorted(result['Reg No'].tolist())
     for permit,reg,_,placed,disposed,plant,when in DISPOSALS:
         row = result.loc[result['Permit No'].eq(permit)].iloc[0]
         assert (row.Placed,row.Disposed,row['Disposal Plant'],row['Disposal Date'],row.Quota) == (placed,disposed,plant,when,quotas[reg])
-    total = result.loc[result['Reg No'].eq('7159')].iloc[-1]
+    total = result.loc[result['Reg No'].eq('8159')].iloc[-1]
     assert total['Permit No'] == 'Total'
     assert (total.Placed,total.Disposed,total.Quota) == (49908,43304,42980)
     assert legacy_disposal_age('2025-07-21','2026-09-24') == 80

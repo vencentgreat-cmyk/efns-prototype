@@ -697,7 +697,7 @@
     "Metadata evidence": "E01 dev_evidence.json /columns/12: CORE.ACCOUNT.ADDRESS_LINE2; GET_DDL CORE.ACCOUNT",
     "Business confirmation": "Technical role/purpose explained; not a claim of approved business formulas",
     "View expression": "",
-    "Source and transformation": "Historical v3: account.csv.address1_line2 -> ADDRESS_LINE2; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE2] = street2.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns rng.choice(['', '', 'Unit A', 'Site 2']); not evidence of a real imported value.",
+    "Source and transformation": "Historical v3: account.csv.address1_line2 -> ADDRESS_LINE2; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE2] = street2.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns rng.choice(['', '', 'Unit A', '116 Example Road']); not evidence of a real imported value.",
     "Units": "No measured unit; identifier/text/flag semantics are described above.",
     "Code/allowed values": "No separately declared field code list established.",
     "NULL zero negative policy": "Nullable absence is SQL NULL, not literal None/null. Explicit historical null placeholders are normalized; genuine text/identifiers are retained, not guessed.",

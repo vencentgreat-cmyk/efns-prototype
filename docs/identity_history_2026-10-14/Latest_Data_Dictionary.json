@@ -427,7 +427,7 @@
     "Nullable": "YES",
     "Default": "No default declared",
     "Declared keys": "No declared key membership",
-    "Source and transformation": "Historical v3: account.csv.address1_line2 -> ADDRESS_LINE2; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE2] = street2.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns rng.choice(['', '', 'Unit A', 'Site 2']); not evidence of a real imported value.",
+    "Source and transformation": "Historical v3: account.csv.address1_line2 -> ADDRESS_LINE2; converter string. Manual form 3_Accounts_Facilities_Flocks.py record[ADDRESS_LINE2] = street2.strip() or None. SnowflakeRepository.upsert_account -> _upsert_with_executor binds supplied MODEL fields; this is write capability, not proof of a particular row origin. Local synthetic generator generate_accounts assigns rng.choice(['', '', 'Unit A', '116 Example Road']); not evidence of a real imported value.",
     "Units and codes": "No measured unit; identifier/text/flag semantics are described above. Technical identifiers/free text; no approved enum asserted",
     "Historical exception": "",
     "Code evidence": "E05 data/migration.py:215-233 (_source_value); E05 data/migration.py:142-179 (_convert); E05 app/pages/3_Accounts_Facilities_Flocks.py:351 (record payload assignment); E05 data/repositories/snowflake.py:475-491 (upsert_account); E05 data/repositories/snowflake.py:300-417 (_upsert_with_executor); E05 data/synthetic.py:93 (generate_accounts, fabricated only)",

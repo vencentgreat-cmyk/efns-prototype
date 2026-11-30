@@ -69,12 +69,12 @@ def test_summary_week_totals_first_and_producer_totals_once():
     assert len(frame.loc[frame['Row Type'].eq('Producer Total')])==26
 
 
-def test_7022_rounding_stored_total_mismatch_and_half_up_is_provisional():
+def test_8022_rounding_stored_total_mismatch_and_half_up_is_provisional():
     records,accounts,_=mock_fixture('grader')
-    target=records.PRODUCER_NUMBER.eq('7022')&records.SOURCE_WEEK_CODE.eq(202602)
+    target=records.PRODUCER_NUMBER.eq('8022')&records.SOURCE_WEEK_CODE.eq(202602)
     records.loc[target,'TOTAL']=24945
     rows,meta=prepare_production(records,accounts,202601,202610)
-    row=next(row for row in rows if row['Reg No']=='7022' and row['Week']==202602)
+    row=next(row for row in rows if row['Reg No']=='8022' and row['Week']==202602)
     assert row['Levy']==24502 and row['NonLevy']==442 and row['Total']==24944
     assert meta['notes']==[]
     assert len(meta['rounding_differences'])==1 and meta['rounding_differences'][0]['Difference']==-1

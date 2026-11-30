@@ -7,10 +7,10 @@ from data.producer_identity import resolve_producer
 
 def accounts(statuses=('Active','Inactive')):
     return pd.DataFrame([
-        dict(ACCOUNT_ID='active-id',REGISTRATION_NUMBER='7402',
-             ORGANIZATION_NAME='Six Maples Farm',STATUS=statuses[0]),
-        dict(ACCOUNT_ID='inactive-id',REGISTRATION_NUMBER='7402',
-             ORGANIZATION_NAME='Six Maples Farm INACTIVE',STATUS=statuses[1]),
+        dict(ACCOUNT_ID='active-id',REGISTRATION_NUMBER='8402',
+             ORGANIZATION_NAME='Example Farm 051',STATUS=statuses[0]),
+        dict(ACCOUNT_ID='inactive-id',REGISTRATION_NUMBER='8402',
+             ORGANIZATION_NAME='Example Farm 052',STATUS=statuses[1]),
     ])
 
 
@@ -18,18 +18,18 @@ def accounts(statuses=('Active','Inactive')):
 def test_one_active_registration_match_ignores_inactive_duplicate(statuses):
     frame=accounts(statuses)
     before=frame.copy(deep=True)
-    result=resolve_producer({'PRODUCER_NUMBER':'7402'},frame)
+    result=resolve_producer({'PRODUCER_NUMBER':'8402'},frame)
     assert result['status']=='UNIQUE_MATCHED'
     assert result['account_id']=='active-id'
     assert result['method']=='EXACT_REGISTRATION_NUMBER_ACTIVE_ONLY'
     assert 'inactive-id' in result['basis']
-    assert result['source_number']=='7402'
+    assert result['source_number']=='8402'
     pd.testing.assert_frame_equal(frame,before)
 
 
 @pytest.mark.parametrize('statuses',[('Active','Active'),('Inactive','Inactive')])
 def test_ambiguous_active_count_stays_multiple(statuses):
-    result=resolve_producer({'PRODUCER_NUMBER':'7402'},accounts(statuses))
+    result=resolve_producer({'PRODUCER_NUMBER':'8402'},accounts(statuses))
     assert result['status']=='MULTIPLE_CANDIDATES'
     assert result['account_id'] is None
     assert result['method']=='EXACT_REGISTRATION_NUMBER'
@@ -37,14 +37,14 @@ def test_ambiguous_active_count_stays_multiple(statuses):
 
 def test_frames_without_status_keep_existing_registration_behavior():
     frame=accounts().drop(columns='STATUS')
-    assert resolve_producer({'PRODUCER_NUMBER':'7402'},frame)['status']=='MULTIPLE_CANDIDATES'
-    result=resolve_producer({'PRODUCER_NUMBER':'7402'},frame.iloc[:1])
+    assert resolve_producer({'PRODUCER_NUMBER':'8402'},frame)['status']=='MULTIPLE_CANDIDATES'
+    result=resolve_producer({'PRODUCER_NUMBER':'8402'},frame.iloc[:1])
     assert result['status']=='UNIQUE_MATCHED'
     assert result['method']=='EXACT_REGISTRATION_NUMBER'
 
 
 @pytest.mark.parametrize('record,method',[
-    ({'PRODUCER_NUMBER':'7402','PRODUCER_ACCOUNT_ID':'INACTIVE-ID'},'SOURCE_GUID'),
+    ({'PRODUCER_NUMBER':'8402','PRODUCER_ACCOUNT_ID':'INACTIVE-ID'},'SOURCE_GUID'),
     ({'PRODUCER_NUMBER':'INACTIVE-ID'},'EXACT_ACCOUNT_ID'),
 ])
 def test_guid_matches_are_unchanged_even_when_inactive(record,method):
