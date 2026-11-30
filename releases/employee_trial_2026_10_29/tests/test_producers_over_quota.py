@@ -67,7 +67,7 @@ def sources():
         transaction('8159-count','45394','2026-10-20',QUANTITY=45773),
         transaction('8402-delivery','45402','2026-06-18',TRANSACTION_TYPE='Delivery',QUANTITY=1979),
         transaction('8106-count','45390','2026-10-02',QUANTITY=12439)])], ignore_index=True)
-    names = {'8038':'Example Farm 014', '8159':'2405272 Nova Scotia Ltd.', '8402':'Example Farm 051'}
+    names = {'8038':'Example Farm 014', '8159':'Example Company 001', '8402':'Example Farm 051'}
     a = pd.DataFrame([dict(ACCOUNT_ID=reg,REGISTRATION_NUMBER=reg,
         ORGANIZATION_NAME=names.get(reg,'Quota-only fixture '+reg),PRODUCER_ROLE=True) for reg in QUOTAS])
     return f,t,a,barns,dict(QUOTAS)

@@ -161,7 +161,7 @@ not independently queried or recalculated in this delivery task.
 7. TransactionInitialFlag No marks bulk migration into Dataverse on 2018-05-16
    with EIMS IDs; Yes marks later staff-created rows. It is not a direction.
    Earlier reverse-cohort hypotheses are superseded by this finding.
-8. The 21 T & P Meisners Poultry Farm Ltd. transactions had Registration links
+8. The 21 Example Farm 003 transactions had Registration links
    in the old UI, but export lost the links. Never guess or auto-fill them.
 9. Carbon Dioxide exists as an active Account and 71 Flocks reference it as
    disposal plant/method. This task does not reclassify that Account or links.
@@ -170,7 +170,7 @@ not independently queried or recalculated in this delivery task.
 
 ## Known data issues for later
 
-- Meisners: recover the actual missing Registration GUIDs with source evidence;
+- Example Farm 003: recover the actual missing Registration GUIDs with source evidence;
   a displayed registration label or name is not an approved relationship.
 - Carbon Dioxide: confirm reference-data versus Account modeling separately;
   do not remove or merge the current Account or the 71 reported links.

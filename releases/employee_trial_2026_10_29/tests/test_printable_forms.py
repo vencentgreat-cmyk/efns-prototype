@@ -31,12 +31,12 @@ def legacy_form_repository():
              GRADING_STATION_ACCOUNT_ID='grader',SPENT_FOWL_PLANS='In-Barn CO2',PULLET_GROWER_ACCOUNT_ID='maritime',STATUS='Active'),
         dict(ACCOUNT_ID='grader',ORGANIZATION_NAME='Example Farm 036'),
         dict(ACCOUNT_ID='layer',REGISTRATION_NUMBER='8165',ORGANIZATION_NAME='Example Farm 019'),
-        dict(ACCOUNT_ID='pullet',REGISTRATION_NUMBER='8325',ORGANIZATION_NAME='Jeffrey Clarke'),
+        dict(ACCOUNT_ID='pullet',REGISTRATION_NUMBER='8325',ORGANIZATION_NAME='Contact 017'),
         dict(ACCOUNT_ID='salmonella',REGISTRATION_NUMBER='8107',ORGANIZATION_NAME='Ueffing')])
     repo._farm_locations = pd.DataFrame([
         dict(FARM_LOCATION_ID='maritime-address',ACCOUNT_ID='maritime',ADDRESS_1='112 Example Road',CITY='Example Town 001',PROVINCE='Nova Scotia'),
         dict(FARM_LOCATION_ID='layer-address',ACCOUNT_ID='layer',ADDRESS_1='612 Marsh Road',CITY='Example Town 002',PROVINCE='NS'),
-        dict(FARM_LOCATION_ID='pullet-address',ACCOUNT_ID='pullet',ADDRESS_1='Jeffrey Clarke St',CITY='Example Town 004',PROVINCE='NS')])
+        dict(FARM_LOCATION_ID='pullet-address',ACCOUNT_ID='pullet',ADDRESS_1='Contact 017 St',CITY='Example Town 004',PROVINCE='NS')])
     repo._facilities = pd.DataFrame([
         *[dict(FACILITY_ID='maritime-'+str(i),ACCOUNT_ID='maritime',FACILITY_NAME='8173 - A'+str(i),STATUS='Active',FACILITY_TYPE='Layers',HOUSING_SYSTEM='Enriched',FARM_LOCATION_ID='maritime-address') for i in range(1,5)],
         *[dict(FACILITY_ID='excluded-'+name,ACCOUNT_ID='maritime',FACILITY_NAME='8173 - '+name,STATUS=status,FACILITY_TYPE=kind,HOUSING_SYSTEM='Excluded housing',FARM_LOCATION_ID='maritime-address')
@@ -78,7 +78,7 @@ def test_legacy_pdf_text_layout_and_logo(handler):
     assert page.images
     assert not re.search(r'(?<!\w)(None|nan|NaT|<NA>)(?!\w)',content)
     expected = (w.LICENSE_TITLE+(*w.DECLARATIONS,'complaince','234,913','Example Farm 037','Contact 011','Friday, January 1, 2027') if handler=='license_application_pdf'
-        else (w.PERMIT_TITLE,*w.PERMIT_SECTIONS,'45289','35289','Example Farm 019','Jeffrey Clarke','10000','Example Farm 009 - NB Hatchery') if handler=='flock_permit_pdf'
+        else (w.PERMIT_TITLE,*w.PERMIT_SECTIONS,'45289','35289','Example Farm 019','Contact 017','10000','Example Farm 009 - NB Hatchery') if handler=='flock_permit_pdf'
         else (*w.SALMONELLA_TITLE,w.NOTIFICATION,w.MARKET_RESTRICTION,w.FARM_GATE,w.RESULT_CLOSING,'8107','45285','8107-Ueffing','1/3/2024','1/8/2024','12/4/2024','12/10/2024','Negative'))
     flat=' '.join(content.split())
     for value in expected:assert ' '.join(value.split()) in flat

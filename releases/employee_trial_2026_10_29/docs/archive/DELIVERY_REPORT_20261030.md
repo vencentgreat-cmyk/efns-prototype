@@ -83,7 +83,7 @@ commit hash without changing it.
   a wording change. A permanent scan regression was added.
 - **T5:** Handover now records supplied F1–F10, corrects the Base and initial-flag
   interpretation, and separates confirmed old-system facts from current stock
-  certification. Meisners, Carbon Dioxide and Example Farm 913 remain documented issues.
+  certification. Example Farm 003, Carbon Dioxide and Example Farm 913 remain documented issues.
 - **T6:** Saved-baseline comparison is complete: 89 baseline runtime files,
   94 candidate artifacts, **13 modified + 5 new + 0 deleted**. Every difference
   and reason is listed in `docs/DEPLOYMENT_CHECKLIST_20261030.md`, with hashes in
@@ -163,7 +163,7 @@ probe and browser UAT are **to verify**, not a deployment claim.
 3. Confirm quota units/opening completeness, Example Farm 913's one-day `6/1/2026` lease
    interpretation, current/live flock scope and count-source priority. Old rollup
    agreement does not certify present occupancy; Inactive/source gaps still block.
-4. Recover real Registration GUIDs for the 21 Meisners transactions; do not guess
+4. Recover real Registration GUIDs for the 21 Example Farm 003 transactions; do not guess
    links. Carbon Dioxide's Account/reference modeling and 71 reported links remain
    out of scope, with no cleanup or reclassification.
 5. Separately authorize any engine/browser validation or release. Existing frozen

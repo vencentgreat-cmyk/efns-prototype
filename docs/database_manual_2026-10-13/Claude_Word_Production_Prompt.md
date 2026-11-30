@@ -1,6 +1,6 @@
 # Claude Handoff: Produce the Word Manual and PDF
 
-Create an editable English DOCX and matching PDF for Dr. Lu Yang and future EFNS
+Create an editable English DOCX and matching PDF for Contact 018 and future EFNS
 maintainers, using this complete documentation package. Do not convert the former
 presentation into one page per slide. Title: **EFNS Database Design and Maintenance
 Manual**. Date: **13 October 2026**. Status: **Working documentation draft - Not approved**.

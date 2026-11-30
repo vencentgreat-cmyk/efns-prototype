@@ -1,6 +1,6 @@
 # EFNS Database Design and Maintenance Manual
 
-**Working documentation draft for Dr. Lu Yang and future maintainers**
+**Working documentation draft for Contact 018 and future maintainers**
 **13 October 2026 - EFNS_DEV only - Not approved**
 
 **Targeted dictionary revision:** input explanations, examples and claim-specific
@@ -12,7 +12,7 @@ ERD or imply a new deployment. Snapshot/execution dates below remain unchanged.
 
 This manual explains the implemented EFNS development database as a connected
 information system, rather than as a collection of presentation slides. It is
-intended for Dr. Lu Yang to review the design and for a future maintainer to
+intended for Contact 018 to review the design and for a future maintainer to
 understand what is stored, how records enter the database, how relationships
 are used, and what the current reports can legitimately answer. It also gives
 EFNS readers a way to distinguish stored evidence from an unconfirmed business
@@ -4350,7 +4350,7 @@ which required report outputs and attribution rules are authoritative, including
 Salmonella statistics and Account/Contact synchronization. Retention and effective
 ownership/occupancy rules need an explicit business/security policy.
 
-Dr. Lu's technical review can focus on the suitability of the entity/event split,
+Contact 019 technical review can focus on the suitability of the entity/event split,
 optional roles, composite source-row identity, informational constraint strategy,
 query grains and the independent-session uniqueness risk. Allocation/Calendar
 relationships should only be proposed after business evidence, not drawn as existing
@@ -4404,7 +4404,7 @@ permission changes, data import, retry submission or automatic monitoring.
 | E03 | evidence/current/code_queries/deployed_verification.json | Fresh SELECT-only reads using saved deployed source and EFNS_DEV_DEPLOYER, secondary roles NONE; correction/target/query/export checks. Snapshot code, not new live download or browser run. |
 | E04 | evidence/prior/deployment_scope.json, permissions.json, preserved_values.json, final_supplement.json | Prior 12 October executed deployment/permission/value evidence; not rerun as writes in this work. |
 | E05 | evidence/material_inventory.json; metadata/local_vs_deployed.csv; source_code_index.csv | Actual local files/hashes/line references. Local behavior is not deployment proof. |
-| E06 | Downloads/Database Developer Work Plan.pdf; evidence/source_text/Database Developer Work Plan.txt | Original collected scope by Dr. Lu, dated source; not formula approval. |
+| E06 | Downloads/Database Developer Work Plan.pdf; evidence/source_text/Database Developer Work Plan.txt | Original collected scope by Contact 018, dated source; not formula approval. |
 | E07 | Downloads/EFNS_DEV_Database_Design_Review_v1.4.pdf; evidence/source_text/EFNS_DEV_Database_Design_Review_v1.4.txt | 26-page 13 October presentation read fully; secondary design summary. Matching PPTX not found in Downloads. |
 | E08 | Prior EFNS_DEV_Data_Dictionary_2026-10-12.xlsx and claude_handoff.zip; material inventory | Existing files inspected including workbook sheets and archive members; prior dictionary, not enhanced current wording. |
 | E09 | docs/BUSINESS_RULES.md; docs/FACILITY_FLOCK_DESIGN.md; dated user confirmations in material provenance notes | Sara 8 October Facility rule and user-reported acceptance; repository notes include stale deployment descriptions, not independently authoritative for current views. |
