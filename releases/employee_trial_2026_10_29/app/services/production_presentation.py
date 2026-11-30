@@ -8,7 +8,7 @@ from data.position_evidence import known_sum, number
 
 DOZENS_PER_BOX = 15
 BOXES_CAPTION = ('In Boxes: 1 box = 15 dozens; each value, including totals, is rounded half up '
-                 'to 1 decimal from its own Dozens value. Totals may differ from the sum of displayed components.')
+                 'to a whole number from its own Dozens value. Totals may differ from the sum of displayed components.')
 UNITS = ('Dozens', 'Boxes')
 
 
@@ -19,7 +19,8 @@ def boxes_from_dozens(value):
         return None
     with localcontext() as context:
         context.prec = max(28, len(value.as_tuple().digits) + abs(value.as_tuple().exponent) + 4)
-        return (value / DOZENS_PER_BOX).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
+        rounded = (value / DOZENS_PER_BOX).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+        return int(rounded)
 
 
 def _sum(rows, column):
@@ -35,7 +36,8 @@ def production_units_frame(frame, unit='Dozens'):
     result = frame.copy(deep=True)
     for column in AMOUNTS:
         if column in result:
-            result[column] = result[column].map(boxes_from_dozens).astype(object)
+            result[column] = pd.Series([boxes_from_dozens(value) for value in result[column]],
+                                       index=result.index, dtype=object)
     result = result.where(result.notna(), '')
     result.attrs = frame.attrs.copy()
     return result

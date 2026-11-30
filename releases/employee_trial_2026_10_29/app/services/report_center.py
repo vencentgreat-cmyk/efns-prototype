@@ -438,7 +438,7 @@ def report_xlsx(user: User, frame: pd.DataFrame, sheet_name="EFNS Report", *, no
             for index, column in enumerate(frame.columns, 1):
                 if column in AMOUNTS:
                     for cell in list(sheet.columns)[index-1][1:]:
-                        if cell.data_type == 'n': cell.number_format = '0.0'
+                        if cell.data_type == 'n': cell.number_format = '#,##0'
 
         if frame.attrs.get('producer_parameters'):
             spreadsheet_safe(pd.DataFrame({'Parameter':frame.attrs['producer_parameters']})).to_excel(writer,index=False,sheet_name='Parameters')

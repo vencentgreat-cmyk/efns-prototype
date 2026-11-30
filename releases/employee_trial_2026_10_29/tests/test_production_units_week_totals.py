@@ -42,14 +42,15 @@ def build(layout):
     return frame,metadata
 
 
-@pytest.mark.parametrize('dozens,boxes',[(29,Decimal('1.9')),(30,Decimal('2.0')),(44,Decimal('2.9')),(45,Decimal('3.0')),(0,Decimal('0.0')),(-1,Decimal('-0.1'))])
+@pytest.mark.parametrize('dozens,boxes',[(29,Decimal('2')),(30,Decimal('2')),(44,Decimal('3')),(45,Decimal('3')),(0,Decimal('0')),(-1,Decimal('0'))])
 def test_named_box_factor_and_exact_half_up(dozens,boxes):
     assert type(DOZENS_PER_BOX) is int and DOZENS_PER_BOX==15
     assert boxes_from_dozens(Decimal(dozens))==boxes
     assert boxes_from_dozens(None) is None
-    assert boxes_from_dozens(Decimal('32.4'))==Decimal('2.2')
-    assert boxes_from_dozens(Decimal('31.8'))==Decimal('2.1')
-    assert boxes_from_dozens(Decimal('6.75'))==Decimal('0.5')
+    assert boxes_from_dozens(Decimal('32.4'))==Decimal('2')
+    assert boxes_from_dozens(Decimal('31.8'))==Decimal('2')
+    assert boxes_from_dozens(Decimal('6.75'))==Decimal('0')
+    assert (boxes_from_dozens(Decimal('7.5')),boxes_from_dozens(Decimal('6')))==(Decimal('1'),Decimal('0'))
 
 
 @pytest.mark.parametrize('layout',LAYOUTS)
