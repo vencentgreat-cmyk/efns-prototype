@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import io
 import pandas as pd
@@ -10,6 +11,7 @@ import streamlit as st
 
 from app.auth import require_page_permission
 from app.security import Permission
+from app.navigation import format_timestamp
 from app.ui import apply_theme, page_header, section_intro, secondary_text, show_data_error
 from data.repositories.base import RepositoryError
 from data.constants import EIMS_WORKSHEET_NAME
@@ -23,6 +25,38 @@ from data.repositories import get_repository
 from data.production_intake import prepare_workbook
 from data.production_replacement import upload_errors
 from app.services.production_import_review import render_past_replacements, render_import_summary
+
+
+def import_completion_text(result):
+    row_label = 'row' if result['imported_count'] == 1 else 'rows'
+    message = f"Imported {result['imported_count']:,} {row_label} for {result['producer_count']:,} "
+    message += 'producer' if result['producer_count'] == 1 else 'producers'
+    if result['week_start'] == result['week_end']:
+        message += f" across production week {result['week_start']}."
+    else:
+        message += f" across production weeks {result['week_start']} to {result['week_end']}."
+    replaced = (result.get('summary') or {}).get('producer_weeks_replaced')
+    if replaced is not None:
+        message += f" Replaced {replaced:,} existing producer-week" + ('.' if replaced == 1 else 's.')
+    return message
+
+
+def render_completed_production_import(result):
+    section_intro('Import complete', 'This file was successfully imported; repeat submission remains blocked.')
+    st.success(import_completion_text(result))
+    summary = result.get('summary') or {}
+    rows = [('Rows imported', result['imported_count']), ('Producers', result['producer_count']),
+        ('Production weeks', f"{result['week_start']} to {result['week_end']}")]
+    for label, key in [('Rows inserted for new producer-weeks', 'rows_inserted'),
+            ('Old rows replaced', 'rows_replaced'), ('Existing producer-weeks replaced', 'producer_weeks_replaced'),
+            ('Other rows unchanged', 'rows_unchanged')]:
+        if summary.get(key) is not None: rows.append((label, summary[key]))
+    st.table(pd.DataFrame(rows, columns=['Summary', 'Result']).astype({'Result': str}).set_index('Summary'))
+    render_import_summary(result.get('summary'))
+    st.caption('Completion confirmed: '+format_timestamp(result['confirmed_at']))
+    with st.expander('Import reference', expanded=False):
+        st.code(str(result['import_id']), language=None)
+    if result.get('audit_warning'): st.warning(result['audit_warning'])
 
 
 require_page_permission(Permission.IMPORT_DATA)
@@ -87,6 +121,7 @@ prepared_id = repo.stage_production_upload({
     "SOURCE_FILE_ID": archive["SOURCE_FILE_ID"], "ERROR_COUNT": len(errors),
 }, source_rows)
 already_committed = bool(existing_import and str(existing_import.get("STATUS", "")).lower() == "committed")
+completion_slot = st.container()
 with st.container(border=True):
     section_intro("Review validation", "Check records, blocking errors and warnings before importing.")
 
@@ -129,6 +164,16 @@ with st.container(border=True):
         st.download_button("Download validation issues",pd.DataFrame({'Validation issue':errors+warnings}).to_csv(index=False).encode('utf-8-sig'),'production-validation.csv','text/csv')
     if already_committed:
         st.warning("This exact file was already imported.")
+        st.caption(f"Import reference: {existing_import['IMPORT_ID']}")
+        completed_time = next((format_timestamp(existing_import.get(key)) for key in
+            ('COMMITTED_AT', 'COMPLETED_AT', 'IMPORTED_AT')
+            if format_timestamp(existing_import.get(key)) != 'Not available'), None)
+        if completed_time:
+            st.caption('Completed: '+completed_time)
+        else:
+            previous_result = st.session_state.get('production_import_results', {}).get(file_hash)
+            if previous_result and previous_result['import_id'] == existing_import['IMPORT_ID']:
+                st.caption('Completion confirmed: '+format_timestamp(previous_result['confirmed_at']))
         with st.expander("Imported batch reference", expanded=False):
             st.code(str(existing_import["IMPORT_ID"]), language=None)
         st.caption("Repeat uploads reuse the archived original and cannot duplicate this committed batch.")
@@ -196,11 +241,22 @@ if st.button(
 ):
     try:
         import_id, imported_count = repo.commit_staged_production(prepared_id)
-        render_import_summary(repo.get_production_import_summary(import_id))
-        with st.expander("Import reference", expanded=False):
-            st.code(import_id, language=None)
-        if getattr(repo,'last_audit_warning',None): st.warning(repo.last_audit_warning)
+        confirmed_at = dt.datetime.now(dt.timezone.utc).isoformat()
+        summary = repo.get_production_import_summary(import_id)
+        uploaded_weeks = normalized_df['REPORTING_YEAR'].astype(int) * 100 + normalized_df['REPORTING_WEEK'].astype(int)
+        result = dict(file_hash=file_hash, import_id=import_id, imported_count=imported_count,
+            producer_count=int(normalized_df['PRODUCER_ACCOUNT_ID'].dropna().astype(str).str.strip().str.casefold().nunique()),
+            week_start=int(uploaded_weeks.min()), week_end=int(uploaded_weeks.max()),
+            summary=summary, confirmed_at=confirmed_at, audit_warning=getattr(repo, 'last_audit_warning', None))
+        results = dict(st.session_state.get('production_import_results', {}))
+        results[file_hash] = result
+        st.session_state.production_import_results = results
     except RepositoryError as exc:
         show_data_error(exc)
     except Exception:
         st.error("Import failed while processing the validated data; RAW and the original file remain saved.")
+
+result = st.session_state.get('production_import_results', {}).get(file_hash)
+if result and (not existing_import or result['import_id'] == existing_import.get('IMPORT_ID')):
+    with completion_slot:
+        render_completed_production_import(result)
