@@ -429,7 +429,7 @@
       "path": "tests/test_flock_reports.py",
       "status": "MODIFIED",
       "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "525f636bb0b3403e8a4ce4020cf5a16356ad38ce217e5534e3b3ae40dcaf4596"
+      "candidate_lf_sha256": "ec5d263375f8b1b06b9ae541d07e5f61cc94c7aaed9924d43d6b2f7df6d9d5be"
     },
     {
       "path": "tests/test_flock_reports_2.py",
@@ -1436,6 +1436,20 @@
       "status": "ADDED",
       "reason": "Current Producer Quota Summary using existing confirmed positions and flock inventory helpers.",
       "candidate_lf_sha256": "886475e33ffa21c3a5b63065c9340cab8abe0b0012865801edd930c865fada0c"
+    }
+  ],
+  "handover_hygiene_20261129": [
+    {
+      "path": "docs/HANDOVER.md",
+      "status": "ADDED",
+      "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged.",
+      "candidate_lf_sha256": "2b3beec7efab2fc0206d9d78679e52f8c75ca0d7d7ff8ab9413dafd477fe2bae"
+    },
+    {
+      "path": "tests/test_confirmed_quota_position.py",
+      "status": "MODIFIED",
+      "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged.",
+      "candidate_lf_sha256": "c431850ab09371543f72f5fd543485696e146c48e5638919da5078d43c8ec3a9"
     }
   ]
 }
