@@ -1,4 +1,5 @@
 """Explicit form review snapshots and replay identities; no business inference."""
+from data.correction_reason import normalize_reason
 import copy,uuid
 import pandas as pd
 import streamlit as st
@@ -78,7 +79,7 @@ def save_form(repo,entity,record,current,prefix,reason=None):
         changes={k:v for k,v in changes.items() if k in MODEL[entity][1].split()}
         if not changes:return current[key]
         reason=reason if reason is not None else st.session_state.get(prefix+'revision_reason','')
-        if not str(reason or '').strip():raise RepositoryError('A reason for the correction is required.')
+        reason=normalize_reason(reason)
         payload=dict(entity=entity,id=current[key],changes=changes,reason=reason)
         request=request_for(prefix,payload)
         result=repo.revise_record(entity,current[key],changes,reason,request,expected_updated_at=baseline.get('UPDATED_AT'))
@@ -92,10 +93,11 @@ def save_form(repo,entity,record,current,prefix,reason=None):
 
 def delete_confirmation(repo,method,record_id,prefix):
     st.warning('Confirm deletion. Referenced records are protected; the before-image will remain in history.')
-    reason=st.text_input('Reason for deletion *',key=prefix+'_reason')
+    reason=st.text_input('Reason for deletion (optional)',key=prefix+'_reason')
     confirmed=st.checkbox('I confirm this deletion.',key=prefix+'_confirmed')
-    if st.button('Confirm delete',key=prefix+'_confirm',disabled=not confirmed or not reason.strip()):
+    if st.button('Confirm delete',key=prefix+'_confirm',disabled=not confirmed):
         try:
+            reason=normalize_reason(reason)
             result=getattr(repo,method)(record_id,reason=reason,request_id=request_for(prefix,dict(method=method,id=record_id,reason=reason)))
             finish_request(prefix,result)
             return True

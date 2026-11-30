@@ -1,4 +1,5 @@
 """Append-only lease changes in existing revision storage and atomic boundary."""
+from data.correction_reason import normalize_reason
 import datetime as dt
 import json
 from zoneinfo import ZoneInfo
@@ -65,9 +66,9 @@ def adjust_lease(repo, transaction_id, kind, adjustment_date, returned_amount, r
     from data.repositories.continuity import stable_id
     if not isinstance(actor,dict) or actor.get('role') not in LEASE_WRITER_ROLES or not text(actor.get('user_id')):
         raise RepositoryError('Only Admin, Data Editor or Developer may adjust a lease.')
-    reason=text(reason); when=day(adjustment_date)
-    if kind not in ADJUSTMENT_KINDS or when is None or not reason or len(reason)>2000 or not text(request_id):
-        raise RepositoryError('Choose a lease adjustment, valid date and reason of 1 to 2,000 characters.')
+    reason=normalize_reason(text(reason)); when=day(adjustment_date)
+    if kind not in ADJUSTMENT_KINDS or when is None or len(reason)>2000 or not text(request_id):
+        raise RepositoryError('Choose a lease adjustment and valid date; a reason must be at most 2,000 characters.')
     amount=number(returned_amount) if kind=='Partial return' else None
     fingerprint=evidence_json(dict(id=transaction_id,kind=kind,date=when,amount=amount,reason=reason,actor=actor['user_id'],
         **({'reports_confirmed':True} if reports_confirmed is True else {})))

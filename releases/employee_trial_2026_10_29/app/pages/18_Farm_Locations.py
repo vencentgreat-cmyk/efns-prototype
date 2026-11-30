@@ -141,7 +141,7 @@ else:
             phone = right.text_input("Phone", value=str(current.get("PHONE") or ""), key="farm_location_form_phone")
             status = right.selectbox("Status", stored_options(FARM_LOCATION_STATUSES,current.get("STATUS"),bool(view.record_id)), index=(stored_index(FARM_LOCATION_STATUSES,current.get("STATUS")) if view.record_id else option_index(list(FARM_LOCATION_STATUSES), current.get("STATUS"))), key="farm_location_form_status")
         capture_form('farm_location_form_',current,{'ACCOUNT_ID': ['farm_location_form_account'], 'LOCATION_NAME': ['farm_location_form_name'], 'ADDRESS_1': ['farm_location_form_address1'], 'ADDRESS_2': ['farm_location_form_address2'], 'CITY': ['farm_location_form_city'], 'PROVINCE': ['farm_location_form_province'], 'POSTAL_CODE': ['farm_location_form_postal'], 'PHONE': ['farm_location_form_phone'], 'STATUS': ['farm_location_form_status']})
-        if view.record_id: st.text_input("Reason for correction *",key='farm_location_form_revision_reason')
+        if view.record_id: st.text_input("Reason for correction (optional)",key='farm_location_form_revision_reason')
         if action == "save":
             record = {
                 "FARM_LOCATION_ID": view.record_id, "ACCOUNT_ID": account_options[account_label],

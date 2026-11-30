@@ -1,4 +1,5 @@
 """Admin-only, reasoned correction of a saved lease; no delete or undo."""
+from data.correction_reason import normalize_reason
 import streamlit as st
 from app.auth import current_user
 from app.security import Role
@@ -18,11 +19,12 @@ def render_void_action(repo,current):
         return
     identity=current['QUOTA_TRANSACTION_ID'];scope='lease_void_'+identity
     st.caption('Void lease corrects the whole saved lease period. It does not delete the record and cannot be undone here.')
-    reason=st.text_input('Reason for voiding *',key=scope+'_reason',max_chars=2000)
+    reason=st.text_input('Reason for voiding (optional)',key=scope+'_reason',max_chars=2000)
     when=current.get('EFFECTIVE_DATE')
     confirmed=confirm_report_changes(scope,when)
-    if st.button('Void lease',key=scope+'_submit',disabled=not reason.strip() or (confirmation_required(when) and not confirmed)):
+    if st.button('Void lease',key=scope+'_submit',disabled=(confirmation_required(when) and not confirmed)):
         try:
+            reason=normalize_reason(reason.strip())
             request=request_for(scope,dict(id=identity,reason=reason.strip(),**({'reports_confirmed':True} if confirmed else {})))
             result=repo.void_quota_lease(identity,reason.strip(),request,current.get('UPDATED_AT'),reports_confirmed=confirmed)
             finish_request(scope,result)

@@ -1,4 +1,5 @@
 """One-way, audited lease correction inside the existing continuity boundary."""
+from data.correction_reason import normalize_reason
 import datetime as dt
 import json
 import pandas as pd
@@ -83,9 +84,9 @@ def void_lease(repo,transaction_id,reason,request_id,expected_updated_at,actor,*
     from data.repositories.continuity import stable_id
     if not isinstance(actor,dict) or actor.get('role')!='Admin' or not text(actor.get('user_id')):
         raise RepositoryError('Only an application Admin can void a lease.')
-    reason=text(reason)
-    if not reason or len(reason)>2000 or not text(request_id):
-        raise RepositoryError('A reason of 1 to 2,000 characters and request identity are required.')
+    reason=normalize_reason(text(reason))
+    if len(reason)>2000 or not text(request_id):
+        raise RepositoryError('A reason must be at most 2,000 characters; request identity is required.')
     fingerprint=evidence_json(dict(id=transaction_id,reason=reason,actor=actor['user_id'],
         **({'reports_confirmed':True} if reports_confirmed is True else {})))
     revision_id=stable_id('void-lease',transaction_id,request_id)

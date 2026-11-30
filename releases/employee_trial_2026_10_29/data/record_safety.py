@@ -1,4 +1,5 @@
 """Small shared CRUD history and request boundary; uses existing history tables."""
+from data.correction_reason import normalize_reason
 import copy,datetime as dt,json
 from functools import wraps
 from decimal import Decimal
@@ -186,6 +187,7 @@ def create_once(repo,entity,record,request_id,actor):
     return target
 
 def delete_with_history(repo,entity,record_id,method,actor,request_id,reason):
+    reason=normalize_reason(reason)
     if entity not in ENTITIES:raise RepositoryError('Unsupported deletion type.')
     with repo._continuity_transaction() as tx:
         before=read_record(repo,entity,record_id,tx)
@@ -202,7 +204,8 @@ def delete_with_history(repo,entity,record_id,method,actor,request_id,reason):
 def revise_entity(repo,entity,record_id,changes,reason,request_id,actor,business_at,expected_updated_at):
     from data.repositories.snowflake import MODEL
     from data.repositories.continuity import utc_time
-    if entity not in ENTITIES or not reason or not request_id or not actor_id(actor):raise RepositoryError('A record type, reason, authenticated recorder and request identity are required.')
+    reason=normalize_reason(reason)
+    if entity not in ENTITIES or not request_id or not actor_id(actor):raise RepositoryError('A record type, authenticated recorder and request identity are required.')
     if expected_updated_at is None:raise RepositoryError('Reload the record and review its version before correcting it.')
     key=MODEL[entity][0];changes=dict(changes)
     if not changes:raise RepositoryError('No changed attributes were supplied.')

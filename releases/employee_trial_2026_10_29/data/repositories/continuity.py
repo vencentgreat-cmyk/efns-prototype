@@ -1,4 +1,5 @@
 """Shared source evidence, explicit matching, and append-only business history."""
+from data.correction_reason import normalize_reason
 from contextlib import contextmanager
 import copy
 import datetime as dt
@@ -441,9 +442,9 @@ class ContinuityRepository:
                 raise RepositoryError("This record already has a producer Account; do not overwrite an existing attribution.")
             accounts = self.get_accounts()
             if account_id:
-                if not text(actor) or not text(basis) or len(accounts[accounts.ACCOUNT_ID == account_id]) != 1:
-                    raise RepositoryError("Staff confirmation requires one existing Account, a recorder and a reason.")
-                decision = dict(status="STAFF_CONFIRMED", account_id=account_id, method="STAFF_SELECTION", basis=basis)
+                if not text(actor) or len(accounts[accounts.ACCOUNT_ID == account_id]) != 1:
+                    raise RepositoryError("Staff confirmation requires one existing Account and a recorder.")
+                decision = dict(status="STAFF_CONFIRMED", account_id=account_id, method="STAFF_SELECTION", basis=normalize_reason(basis))
                 handling = "STAFF"
             else:
                 decision = resolve_producer(before, accounts)
@@ -611,8 +612,9 @@ class ContinuityRepository:
 
     def record_flock_event(self, flock_id, event_type, effective_at, reason, request_id,
                            to_facility_id=None, supersedes_event_id=None, actor=None, position_confirmed=False):
-        if event_type not in {"MOVE", "END", "INITIAL_POSITION"} or not text(reason) or not text(request_id) or not text(actor):
-            raise RepositoryError("A move or actual end requires a business time, reason, recorder and request ID.")
+        reason=normalize_reason(reason)
+        if event_type not in {"MOVE", "END", "INITIAL_POSITION"} or not text(request_id) or not text(actor):
+            raise RepositoryError("A move or actual end requires a business time, recorder and request ID.")
         if event_type in {'MOVE', 'INITIAL_POSITION'} and position_confirmed is not True:
             raise RepositoryError("Confirm the recorded origin/destination and business time from evidence; current location alone is not proof of a past movement.")
         effective = utc_time(effective_at)
@@ -691,8 +693,9 @@ class ContinuityRepository:
         actor=actor_id(actor)
         from data.repositories.snowflake import PRODUCTION_DECIMAL_COLUMNS, normalize_numeric_bind, normalize_timestamp_bind
         allowed = PRODUCTION_DECIMAL_COLUMNS | {'REPORTING_YEAR', 'REPORTING_WEEK'}
-        if not changes or not set(changes).issubset(allowed) or not all(text(v) for v in (reason, request_id, actor)) or expected_updated_at is None:
-            raise RepositoryError("Production correction requires an original Production ID, numeric/period changes, expected version, recorder and reason. Producer attribution uses Producer matching.")
+        reason=normalize_reason(reason)
+        if not changes or not set(changes).issubset(allowed) or not all(text(v) for v in (request_id, actor)) or expected_updated_at is None:
+            raise RepositoryError("Production correction requires an original Production ID, numeric/period changes, expected version and recorder. Producer attribution uses Producer matching.")
         values = {field: normalize_numeric_bind(value,field,1,integer=field in {'REPORTING_YEAR','REPORTING_WEEK'}) for field,value in changes.items()}
         for field, maximum in (('REPORTING_YEAR',9999),('REPORTING_WEEK',53)):
             if field in values and (values[field] is None or not 1 <= values[field] <= maximum):

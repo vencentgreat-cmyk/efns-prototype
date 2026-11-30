@@ -252,12 +252,12 @@ else:
                 bird_strain = bird_strain_input(flocks, current.get('BIRD_STRAIN'), target=right)
                 comments = st.text_area("Comments", value=str(current.get("COMMENTS") or ""), key="flock_form_comments")
             if view.record_id:
-                revision_reason = st.text_input("Reason for correction *",key="flock_form_revision_reason")
+                revision_reason = st.text_input("Reason for correction (optional)",key="flock_form_revision_reason")
                 st.session_state.setdefault("flock_form_revision_request",uuid.uuid4().hex)
             else:
                 initial_confirmed = st.checkbox('Record an evidence-confirmed initial Facility and placement time',key='flock_form_initial_confirmed')
                 initial_time = st.time_input('Confirmed initial placement time (Atlantic / Halifax)',value=dt.time(12),key='flock_form_initial_time')
-                initial_reason = st.text_input('Evidence for initial position',key='flock_form_initial_reason')
+                initial_reason = st.text_input('Evidence for initial position (optional)',key='flock_form_initial_reason')
                 st.session_state.setdefault('flock_form_initial_request',uuid.uuid4().hex)
         capture_form('flock_form_',current,{'ACCOUNT_ID': ['flock_form_account'], 'FACILITY_ID': ['flock_form_account', 'flock_form_facility'], 'FACILITY_DETAIL_ID': ['flock_form_account', 'flock_form_detail', 'flock_form_facility'], 'QUOTA_ID': ['flock_form_account', 'flock_form_quota'], 'FLOCK_QUOTA_TYPE': ['flock_form_quota_type'], 'STATUS': ['flock_form_status'], 'CREATE_DELIVERY_TRANSACTION': ['flock_form_delivery'], 'PERMIT_NUMBER': ['flock_form_permit'], 'PERMIT_DATE': ['flock_form_permit_date'], 'HATCH_DATE': ['flock_form_hatch'], 'DATE_ORDERED': ['flock_form_ordered'], 'BIRD_COUNT': ['flock_form_birds'], 'EGG_COLOUR': ['flock_form_colour'], 'BIRD_STRAIN': ['flock_form_strain', 'flock_form_strain_other'], 'PLACEMENT_DATE': ['flock_form_placement'], 'EST_DISPOSAL': ['flock_form_est_disposal'], 'DISPOSAL_DATE': ['flock_form_disposal'], 'BIRDS_DISPOSED': ['flock_form_disposed_text'], 'DISPOSAL_PLANT': ['flock_form_disposal_plant', 'flock_form_disposal_plant_other'], 'COMMENTS': ['flock_form_comments'], 'HATCHERY': ['flock_form_hatchery'], 'BREEDER': ['flock_form_breeder']})
         if view.record_id:
@@ -294,7 +294,7 @@ else:
                     if view.record_id:
                         saved_id = save_flock_edit(repo,record,current,revision_reason,actor=current_user().user_id)
                     elif initial_confirmed:
-                        if not placement_date or not initial_reason.strip(): raise RepositoryError('Confirmed initial position requires placement date, time and evidence.')
+                        if not placement_date: raise RepositoryError('Confirmed initial position requires placement date and time.')
                         saved_id = repo.create_flock_with_initial_position(record,dt.datetime.combine(placement_date,initial_time,ZoneInfo('America/Halifax')),initial_reason,st.session_state.flock_form_initial_request)
                     else: saved_id = save_form(repo,'FLOCK',record,current,'flock_form_')
                     open_saved_record(saved_id)

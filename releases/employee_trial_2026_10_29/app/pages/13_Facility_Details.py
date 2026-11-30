@@ -134,7 +134,7 @@ else:
             status = right.selectbox("Status", stored_options(FACILITY_DETAIL_STATUSES,current.get("STATUS"),bool(view.record_id)), index=(stored_index(FACILITY_DETAIL_STATUSES,current.get("STATUS")) if view.record_id else option_index(list(FACILITY_DETAIL_STATUSES), current.get("STATUS"))), key="facility_detail_form_status")
             comments = right.text_area("Comments", value=str(current.get("COMMENTS") or ""), key="facility_detail_form_comments")
         capture_form('facility_detail_form_',current,{'FACILITY_ID': ['facility_detail_form_facility'], 'DETAIL_NAME': ['facility_detail_form_name'], 'DETAIL_TYPE': ['facility_detail_form_type'], 'STATUS': ['facility_detail_form_status'], 'COMMENTS': ['facility_detail_form_comments']})
-        if view.record_id: st.text_input("Reason for correction *",key='facility_detail_form_revision_reason')
+        if view.record_id: st.text_input("Reason for correction (optional)",key='facility_detail_form_revision_reason')
         if action == "save":
             if not detail_name.strip(): st.error("Detail Name is required.")
             else:

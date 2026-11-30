@@ -147,14 +147,18 @@ def test_missing_schema_and_history_failures_leave_lease_unchanged(monkeypatch,f
     assert len(r.get_record_revisions())==count
 
 
-def test_required_reason_version_and_no_void_status_on_creation():
+def test_optional_reason_version_and_no_void_status_on_creation():
     r,identity=saved()
-    with pytest.raises(RepositoryError,match='reason'):void(r,identity,reason=' ')
     with pytest.raises(ConcurrencyError):
         r.void_quota_lease(identity,'Reason','stale','2000-01-01',actor=ADMIN)
     with pytest.raises(RepositoryError,match='New leases cannot set'):
         r.upsert_quota_transaction(lease(LEASE_STATUS='Voided'))
     assert not is_voided(r.get_quota_transaction(identity))
+    assert void(r,identity,reason=' \t ')==identity
+    history=r.get_record_revisions_for('QUOTA_TRANSACTION',identity)
+    assert history.iloc[0].REASON=='No reason provided'
+    assert r._migration_review_audit[-1]['DETAILS']['reason']=='No reason provided'
+    assert void(r,identity,reason='')==identity  # Blank variants retain the same retry identity.
 
 
 def test_snowflake_missing_status_column_rejects_without_any_write(monkeypatch):

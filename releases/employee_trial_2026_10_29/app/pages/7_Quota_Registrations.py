@@ -208,7 +208,7 @@ else:
             end_date = right.date_input("End Date", value=as_date(current.get("END_DATE")), key="quota_reg_form_end")
             comments = st.text_area("Comments", value=str(current.get("COMMENTS") or ""), key="quota_reg_form_comments")
         capture_form('quota_reg_form_',current,{'ACCOUNT_ID': ['quota_reg_form_account'], 'REGISTRATION_NUMBER': ['quota_reg_form_number'], 'QUOTA_NAME': ['quota_reg_form_name', 'quota_reg_form_number'], 'QUOTA_TYPE': ['quota_reg_form_type'], 'STATUS': ['quota_reg_form_status'], 'EFFECTIVE_DATE': ['quota_reg_form_effective'], 'END_DATE': ['quota_reg_form_end'], 'COMMENTS': ['quota_reg_form_comments']})
-        if view.record_id: st.text_input("Reason for correction *",key='quota_reg_form_revision_reason')
+        if view.record_id: st.text_input("Reason for correction (optional)",key='quota_reg_form_revision_reason')
         if action == "save":
             record = {"QUOTA_ID": view.record_id, "ACCOUNT_ID": account_options[account_label], "REGISTRATION_NUMBER": registration.strip(), "QUOTA_NAME": quota_name.strip() or registration.strip(), "QUOTA_TYPE": quota_type, "STATUS": status, "EFFECTIVE_DATE": effective, "END_DATE": end_date, "COMMENTS": comments.strip() or None}
             if not view.record_id: record.pop("QUOTA_ID")
