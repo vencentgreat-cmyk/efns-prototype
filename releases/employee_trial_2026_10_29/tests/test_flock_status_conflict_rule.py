@@ -157,7 +157,7 @@ def test_tie_break_note_is_visible_in_report_center(handler,tmp_path,monkeypatch
     app.switch_page('app/pages/4_Reports.py').run()
     app.session_state['report_center_open_report']=handler.replace('_','-')
     app.run()
-    if handler=='flock_status_producer':app.selectbox(key=handler+'_account').set_value('Example Farm 903').run()
+    if handler=='flock_status_producer':app.multiselect(key=handler+'_producers').set_value(['Example Farm 903']).run()
     app.date_input(key=handler+'_date').set_value(DAY)
     app.button(key='run_'+handler).click().run()
     assert not app.exception and not app.error

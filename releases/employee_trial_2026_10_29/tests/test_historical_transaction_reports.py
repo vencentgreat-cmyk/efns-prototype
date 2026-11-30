@@ -113,7 +113,8 @@ def test_actual_customize_page_historical_filter_group_and_exports(history, tmp_
     assert not app.exception and not app.error, [e.value for e in app.error]
     result = app.session_state.custom_report_result
     assert len(result) == 1 and result.iloc[0]['Quota Count'] == Decimal('7.0002')
-    assert any(frame.value.equals(result) for frame in app.dataframe)
+    from app.services.quota_display import quota_display_frame
+    assert any(frame.value.equals(quota_display_frame(result)) for frame in app.dataframe)
     assert_exports_equal(result)
     # Changing dataset clears the old quota-only filter, instead of ignoring it.
     app.selectbox(key='custom_report_dataset').set_value('Flock Transactions').run()

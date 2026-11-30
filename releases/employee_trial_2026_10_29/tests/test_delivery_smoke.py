@@ -146,7 +146,8 @@ def test_grouped_report_exports_exact_preview(chain,tmp_path,monkeypatch):
     next(b for b in app.button if b.label=='Run Report').click().run()
     assert not app.exception and not app.error
     preview=app.session_state.custom_report_result
-    pd.testing.assert_frame_equal(app.dataframe[-1].value,preview)
+    from app.services.quota_display import quota_display_frame
+    pd.testing.assert_frame_equal(app.dataframe[-1].value,quota_display_frame(preview))
     assert len(preview)==4
     totals=dict(zip(preview['Transaction Type'],preview['Quota Count']))
     assert totals['Global Adjustment']==1.125 and totals['Terminate Quota']==0 and pd.isna(totals['Base'])

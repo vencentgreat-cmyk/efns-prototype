@@ -53,9 +53,9 @@ class OfflineSql:
             ('FLOCK_TRANSACTION','_flock_transactions','FLOCK_TRANSACTION_ID'),
             ('FLOCK','_flocks','FLOCK_ID'),('ACCOUNT','_accounts','ACCOUNT_ID'),
             ('FACILITY','_facilities','FACILITY_ID')):
-            if f'.{table} ' in sql:
+            if re.search(rf'\.{table}(?:\s|$)',sql):
                 frame=getattr(self.state,attribute)
-                return frame[frame[key].astype(str).str.upper().isin(str(x).upper() for x in params)].copy()
+                return (frame[frame[key].astype(str).str.upper().isin(str(x).upper() for x in params)] if params else frame).copy()
         raise AssertionError(sql)
 
     def execute(self,sql,params=None):
