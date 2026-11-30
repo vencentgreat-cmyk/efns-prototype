@@ -102,11 +102,11 @@ def test_A02_producer_confirmation_is_cleared_on_record_switch(chain,tmp_path,mo
 
     account=next(w for w in app.selectbox if w.label=='Confirmed producer Account')
     assert account.value=='Choose an Account'
-    assert next(w for w in app.text_area if w.label=='Evidence for this producer decision').value==''
+    assert next(w for w in app.text_area if w.label=='Evidence for this producer decision (optional)').value==''
     button=lambda:next(b for b in app.button if b.label=='Confirm producer Account')
     assert button().disabled
     account.select(next(o for o in account.options if 'counterparty' in o))
-    next(w for w in app.text_area if w.label=='Evidence for this producer decision').input('DEV_TEST record-specific evidence')
+    next(w for w in app.text_area if w.label=='Evidence for this producer decision (optional)').input('DEV_TEST record-specific evidence')
     app.run()
     assert button().disabled
     checkbox().check().run()
@@ -134,7 +134,7 @@ def test_event_confirmation_resets_when_reviewed_inputs_change(chain,tmp_path,mo
     repo.upsert_facility(dict(ACCOUNT_ID=account,FACILITY_NAME='DEV_TEST destination',FACILITY_TYPE='Layer',STATUS='Active'))
     app=page(repo,tmp_path,monkeypatch,'21_Record_History.py')
     confirm=lambda:next(c for c in app.checkbox if c.label.startswith('I checked the recorded original Facility'))
-    next(t for t in app.text_area if t.label=='Reason for the event').input('DEV_TEST movement evidence')
+    next(t for t in app.text_area if t.label=='Reason for the event (optional)').input('DEV_TEST movement evidence')
     dest=next(s for s in app.selectbox if s.label=='Destination Facility')
     dest.select(dest.options[1]).run()
     confirm().check().run()

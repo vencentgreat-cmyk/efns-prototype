@@ -50,7 +50,12 @@ def test_failed_current_save_does_not_leave_activity_retry_stuck(chain, tmp_path
     app = new_transaction_page(r, tmp_path, monkeypatch)
     app.number_input(key='flock_tx_form_quantity').set_value(7)
     app.checkbox(key='flock_tx_form_apply_'+fid).check()
-    app.button(key='flock_tx_record_save').click().run()
+    from data.repositories.base import RepositoryError
+    def rejected_quantity(*args, **kwargs):
+        raise RepositoryError('Synthetic current quantity save failure')
+    with monkeypatch.context() as failure:
+        failure.setattr(r, 'record_current_flock_quantity', rejected_quantity)
+        app.button(key='flock_tx_record_save').click().run()
     assert not app.exception and app.error and r.get_flock_transactions(fid).empty
     assert not app.session_state['flock_tx_form_quantity_intent']
     app.button(key='flock_tx_record_save').click().run()

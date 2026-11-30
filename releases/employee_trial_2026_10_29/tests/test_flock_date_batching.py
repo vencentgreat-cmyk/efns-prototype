@@ -51,7 +51,9 @@ def test_1803_rows_emit_31_sql_calls_not_5424(repo,monkeypatch):
         if event['committed']:assert engine.calls[-1][0]=='COMMIT'
         events.append(event)
     result=r.commit_flock_date_repair(BATCH,BASIS,{},p['review_token'],confirmed=True,actor=ACTOR,progress=progress)
-    assert result['changed']==1803 and len(engine.calls)==31
+    archive_reads=[c for c in engine.calls if any(c[0].endswith('.CORE.'+table) for table in ('ACCOUNT','FACILITY','FLOCK'))]
+    assert len(archive_reads)==3
+    assert result['changed']==1803 and len(engine.calls)==31+len(archive_reads)
     assert len(loads)==1  # hash is reused from the fresh in-transaction preview
     updates=[c for c in engine.calls if c[0].startswith('UPDATE EFNS_DEV.CORE.FLOCK AS')]
     reads=[c for c in engine.calls if 'FROM EFNS_DEV.CORE.FLOCK WHERE FLOCK_ID IN' in c[0]]

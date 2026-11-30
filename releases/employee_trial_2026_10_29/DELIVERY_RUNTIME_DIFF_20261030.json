@@ -683,7 +683,7 @@
       "path": "tests/test_flock_status_conflict_rule.py",
       "status": "NEW",
       "reason": "Confirmed 40357 sourced/update-time tie-break, conservative unresolved cases, visible Status notes and unchanged priority/invalid behavior.",
-      "candidate_lf_sha256": "01c8e65560d8f9ea057e44627197859a275f69b1bd4ceb5a03c523e7a38e49a6"
+      "candidate_lf_sha256": "2f2ac6d8df00023cb23203adb6126730e11755cc99121ff29b71ccb1e548ebe9"
     },
     {
       "path": "docs/codex_reports/FLOCK_STATUS_CONFLICT_RULE_20261113.md",
@@ -1277,7 +1277,7 @@
       "path": "tests/test_flock_activity_entry.py",
       "status": "ADDED",
       "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "d955ed47fae8fd91c2886467c34334d3d5355d8f572d403e9ad863fec50d650d"
+      "candidate_lf_sha256": "fa48acad3466f39664e8ca5f187c67da8fb34fcae12854354aab745ff0736171"
     },
     {
       "path": "tests/test_flock_disposal_entry.py",

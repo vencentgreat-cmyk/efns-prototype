@@ -33,8 +33,10 @@ class DateSql:
         if 'CURRENT_ORGANIZATION_NAME' in sql:return pd.DataFrame([['QDCTNKN','UW19058','CB12755','AWS_CA_CENTRAL_1','EFNS_DEV']],columns=['ORG','ACCOUNT_NAME','LOCATOR','REGION','DB'])
         for table,attr in [('MIGRATION_BATCH','_migration_batches'),('MIGRATION_RAW_ROW','_migration_raw_rows'),('MIGRATION_ID_MAP','_migration_id_map')]:
             if f'.{table} ' in sql:return pd.DataFrame(deepcopy(getattr(self.state,attr)))
-        if '.CORE.FLOCK ' in sql:
-            return self.state._flocks[self.state._flocks.FLOCK_ID.astype(str).str.upper().isin(str(v).upper() for v in params)].copy()
+        for table,attr,key in [('ACCOUNT','_accounts','ACCOUNT_ID'),('FACILITY','_facilities','FACILITY_ID'),('FLOCK','_flocks','FLOCK_ID')]:
+            if re.search(rf'\.CORE\.{table}(?:\s|$)',sql):
+                frame=getattr(self.state,attr)
+                return (frame[frame[key].astype(str).str.upper().isin(str(v).upper() for v in params)] if params else frame).copy()
         if '.RECORD_REVISION ' in sql:rows=self.state._continuity_rows['RECORD_REVISION'];field='ENTITY_ID'
         elif '.FLOCK_EVENT ' in sql:rows=self.state._continuity_rows['FLOCK_EVENT'];field='FLOCK_ID'
         elif '.AUDIT_EVENT ' in sql:rows=getattr(self.state,'_migration_review_audit',[]);field='AUDIT_ID' if 'WHERE AUDIT_ID=' in sql else 'ENTITY_ID'

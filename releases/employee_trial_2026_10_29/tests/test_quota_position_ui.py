@@ -27,7 +27,7 @@ def test_historical_type_filter_and_credit_label_without_blind_sum(chain, tmp_pa
     app.selectbox(key='quota_tx_filter_transaction_type').select('Adjustment').run()
     assert not app.exception and not app.error
     assert app.metric[0].value == '1'
-    assert any(-3 in frame.value.get('Recorded quantity', pd.Series(dtype=object)).tolist()
+    assert any('-3' in frame.value.get('Recorded quantity', pd.Series(dtype=object)).tolist()
                for frame in app.dataframe)
     app.session_state['_efns_record_8_Quota_Transactions_view'] = 'detail'
     app.session_state['_efns_record_8_Quota_Transactions_id'] = 'synthetic-2'
