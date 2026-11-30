@@ -913,7 +913,7 @@
       "path": "app/pages/1_Production_Import.py",
       "status": "MODIFIED",
       "reason": "Task 3 scoped production replacement / lease void, offline validation and report. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
-      "candidate_lf_sha256": "e1fc1fbb16838b79926f1b6a0e298401707e16b3ada8d039f004d42191f23b5d"
+      "candidate_lf_sha256": "c5b19e422fdd54a30f8c6af75570e04f1ceec7c3f5de5b42a6f7a63ac810a1f1"
     },
     {
       "path": "app/services/authorized_repository.py",
