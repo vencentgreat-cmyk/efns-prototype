@@ -7,6 +7,7 @@ import pandas as pd
 from data.producer_identity import production_identities, text
 from data.position_evidence import number, guid, known_sum
 from data.source_scope import scope_production
+from app.services.report_producers import selected_ids
 
 MARKETING_TYPES = {'Broiler Breeder':'BB','Hatchery':'HA','Leghorn Breeder':'LB',
                    'Regulated':'RE','Unregulated':'UN'}
@@ -113,7 +114,7 @@ def _code(value):
     return MARKETING_TYPES.get(value,value.upper())
 
 
-def prepare_production(records,accounts,start_week,end_week,marketing_types=None,*,account_ids=None,grader_key=None):
+def prepare_production(records,accounts,start_week,end_week,marketing_types=None,*,account_ids=None,grader_key=None,producer_ids=None):
     """Round components per stored row, then derive totals; J2 is display-only.
 
     Fractional rounding is PROVISIONAL HALF_UP: CSVs prove integer component
@@ -141,6 +142,8 @@ def prepare_production(records,accounts,start_week,end_week,marketing_types=None
     if selected == set(MARKETING_TYPES.values()):
         selected = None  # All legacy types: retain unrecognized/blank stored codes with a note.
     selected_accounts = {guid(value) for value in account_ids} if account_ids is not None else None
+    selected_producers = selected_ids(producer_ids)
+    excluded_unmatched = 0
     rows,notes,record_notes,differences = [],[],[],[]
     for (_,raw),(_,grader_identity) in zip(source.iterrows(),graders.iterrows()):
         row = raw.to_dict()
@@ -162,6 +165,12 @@ def prepare_production(records,accounts,start_week,end_week,marketing_types=None
             continue
         if grader_key is not None and grader_identity['PRODUCER_IDENTITY_KEY'] != grader_key:
             continue
+        if selected_producers is not None:
+            if not producer:
+                excluded_unmatched += 1
+                continue
+            if guid(row.get('PRODUCER_ACCOUNT_ID')) not in selected_producers:
+                continue
         if kind not in MARKETING_TYPES.values():
             record_notes.append(f"{safe_text(row.get('PRODUCTION_ID'))}: unrecognized/blank Marketing Type retained in All Types scope")
             notes.append('Unrecognized or blank Marketing Types retained in All Types scope.')
@@ -190,6 +199,8 @@ def prepare_production(records,accounts,start_week,end_week,marketing_types=None
             '_id':safe_text(row.get('PRODUCTION_ID'))})
         record.update({key:_rounded(row.get(field)) for key,field in NEST_FIELDS.items()})
         rows.append(record)
+    if excluded_unmatched:
+        notes.append(f'{excluded_unmatched:,} unmatched production row(s) excluded by the Producers selection.')
     return rows, {'notes':list(dict.fromkeys(notes)),
         'record_notes':list(dict.fromkeys(record_notes)), 'rounding_differences':differences,
         'headers':[f'Production Week: {start} to {end}','Type: '+', '.join(marketing_types if marketing_types is not None else MARKETING_TYPES),'In Dozens'],
@@ -211,14 +222,14 @@ def production_grader_options(records,accounts,start_week,end_week):
 
 
 def build_production_report(records,accounts,start_week,end_week,marketing_types=None,*,
-                            layout='summary',account_ids=None,grader_key=None):
+                            layout='summary',account_ids=None,grader_key=None,producer_ids=None):
     """Preserve stored detail rows, including repeated visible keys, like the CSVs."""
     if layout not in {'summary','producer','details','grader'}:
         raise ValueError('Unknown Production Management layout.')
     if layout == 'grader' and not grader_key:
         raise ValueError('Select a Grading Station before running this report.')
     rows,meta = prepare_production(records,accounts,start_week,end_week,marketing_types,
-        account_ids=account_ids,grader_key=grader_key)
+        account_ids=account_ids,grader_key=grader_key,producer_ids=producer_ids)
     if layout == 'grader' and rows:
         meta['headers'].append('Grading Station: '+rows[0]['Grading Station'])
         meta['headers'].append('Account selection: '+('All Accounts' if account_ids is None else str(len(account_ids))+' selected'))

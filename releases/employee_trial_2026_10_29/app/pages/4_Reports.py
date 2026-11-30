@@ -150,7 +150,8 @@ if section == "Report Library":
             if include_archived: repo = ArchiveReadView(repo)
         report_account_ids = []
         report_producer_line = 'Producers: All'
-        if definition.category in {'Flock','Quota'} and definition.status == 'Available':
+        production_producer_filter = definition.handler in {'production_management_producer','production_management_details','production_management_grader'}
+        if (definition.category in {'Flock','Quota'} or production_producer_filter) and definition.status == 'Available':
             producer_accounts = repo.get_accounts()
             options = producer_options(producer_accounts)
             labels = {identity:label for label,identity in options.items()}
@@ -160,7 +161,8 @@ if section == "Report Library":
             report_account_ids = st.multiselect('Producers',list(labels),format_func=labels.get,
                 help='Leave empty for all producers.',key=selection_key)
             report_producer_line = producer_line(producer_accounts,report_account_ids)
-            st.caption('NFPMC Allocation, Issuance for Province and Provincial Utilization remain province-wide. Producer rows and totals use the selected producers.')
+            if definition.category in {'Flock','Quota'}:
+                st.caption('NFPMC Allocation, Issuance for Province and Provincial Utilization remain province-wide. Producer rows and totals use the selected producers.')
         def producer_result(frame):
             if definition.category in {'Flock','Quota'}:
                 frame.attrs['producer_parameters'] = [report_producer_line]
@@ -179,7 +181,7 @@ if section == "Report Library":
             year = parameters[0].number_input('Year',min_value=1900,max_value=9999,value=halifax_today().year,step=1,key=prefix+'_year') if prefix == 'production_nest_run' else halifax_today().year
             start = parameters[1].text_input('Start Week',help='Production Week (YYYYWW), for example 202601.',value=str(year)+'01',key=prefix+'_start')
             end = parameters[2].text_input('End Week',help='Production Week (YYYYWW), for example 202653.',value=str(year)+'53',key=prefix+'_end')
-            source_accounts = repo.get_accounts()
+            source_accounts = producer_accounts if production_producer_filter else repo.get_accounts()
             types,selected_accounts,grader_key = list(MARKETING_TYPES),None,None
             unit, weekly_only = 'Dozens', False
             if prefix != 'production_nest_run':
@@ -214,9 +216,13 @@ if section == "Report Library":
                         result,metadata = build_nest_run_report(source_records,source_accounts,year,*bounds)
                     else:
                         layout = prefix.removeprefix('production_management_')
-                        result,metadata = build_production_report(source_records,source_accounts,*bounds,types,layout=layout,account_ids=selected_accounts,grader_key=grader_key)
+                        result,metadata = build_production_report(source_records,source_accounts,*bounds,types,layout=layout,account_ids=selected_accounts,grader_key=grader_key,
+                            producer_ids=report_account_ids if production_producer_filter else None)
                         result = production_report_view(result,unit,weekly_totals_only=weekly_only)
                         metadata = production_view_metadata(metadata,unit,weekly_totals_only=weekly_only)
+                        if production_producer_filter:
+                            result.attrs['producer_parameters'] = [report_producer_line]
+                            metadata['headers'].append(report_producer_line)
                     st.session_state[prefix+'_result'] = annotate_archive_result(result, include_archived) if definition.handler in HISTORICAL_ARCHIVE_HANDLERS else result
                     st.session_state[prefix+'_metadata'] = metadata
                 except ValueError as exc:
