@@ -142,12 +142,14 @@ else:
                 right.markdown(f"**Bird Count**  \n{int(known_count) if pd.notna(known_count) else 'Unknown'}")
                 try:
                     observed = flock_stock(current, repo.get_flock_transactions(view.record_id), halifax_today(), load_rules())
-                    if observed['latest_count_date'] in observed['count_conflict_dates']:
-                        right.warning('Latest Count: same-day source/quantity conflict; no observation selected.')
+                    if observed['latest_count_date'] and observed['latest_count_quantity'] is None:
+                        right.warning('Latest Count: ' + observed['latest_count_note'])
                     elif observed['latest_count_date']:
                         right.markdown(f"**Latest Count observation**  \n{observed['latest_count_date']} · {observed['latest_count_quantity'] if observed['latest_count_quantity'] is not None else 'Unknown'}")
                     else:
                         right.caption('Latest Count: not available.')
+                    if observed['latest_count_quantity'] is not None and observed['latest_count_note']:
+                        right.caption('Latest Count: ' + observed['latest_count_note'])
                     right.caption('Count is an observation, not a current stock total.')
                     if observed['latest_counts']:
                         count_rows = pd.DataFrame(observed['latest_counts'])

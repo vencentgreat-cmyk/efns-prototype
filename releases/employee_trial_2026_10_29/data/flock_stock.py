@@ -1,7 +1,7 @@
 """Count observations and candidate changes; no inferred lifecycle/priority.
 
 Count is never an addition. NEW_NETBIRDCOUNT is only an old-system reference.
-Same-day counts from different sources are a conflict, even if quantities match.
+Details Count selection reuses the report observation resolver.
 """
 from data.position_evidence import day, guid, inactive, known_sum, number, records
 from data.producer_identity import text
@@ -9,6 +9,8 @@ from data.producer_identity import text
 
 def flock_stock(flock, transactions, as_of, rules, *, source_verified=False,
                 missing_source_rows=None, inactive_source_rows=None, live_scope=None):
+    from app.services.flock_current_report import latest_observation
+
     rules = rules.get('flock_stock', rules)
     date = day(as_of)
     reasons = []
@@ -46,15 +48,13 @@ def flock_stock(flock, transactions, as_of, rules, *, source_verified=False,
     by_day = {}
     for row in counts:
         by_day.setdefault(day(row['TRANSACTION_DATE']), []).append(row)
-    conflicts = [d for d, group in by_day.items()
-                 if len({text(r.get('COUNT_SOURCE_LABEL')) or 'Unknown' for r in group}) > 1
-                 or len({number(r.get('QUANTITY')) for r in group}) > 1]
+    resolved = {when: latest_observation(group) for when, group in by_day.items()}
+    conflicts = [when for when, result in resolved.items() if result[3] == 'Count conflict']
     if conflicts:
-        reasons.append('Same-day Count source/quantity conflict; no automatic priority')
-    latest_qty = number(latest[0].get('QUANTITY')) if latest and count_date not in conflicts else None
-    if latest_qty is None or latest_qty < 0 or latest_qty != latest_qty.to_integral_value():
+        reasons.append('Count conflict')
+    _, selected, latest_qty, count_note = latest_observation(latest)
+    if latest_qty is None:
         reasons.append('No usable latest Count observation')
-        latest_qty = None
     deltas = {kind: [] for kind in ('Delivery', 'Removal', 'Sale')}
     for row in active:
         kind = text(row.get('TRANSACTION_TYPE'))
@@ -82,5 +82,6 @@ def flock_stock(flock, transactions, as_of, rules, *, source_verified=False,
             'old_system_reference': number(flock.get('NEW_NETBIRDCOUNT')),
             'status': text(flock.get('STATUS')), 'latest_count_date': count_date,
             'latest_count_quantity': latest_qty, 'latest_counts': latest,
+            'latest_count_note': count_note, 'selected_count': selected,
             'count_conflict_dates': sorted(conflicts), 'changes_after_count': sums,
             'candidate_current_stock': candidate if not reasons else None, 'reasons': reasons}

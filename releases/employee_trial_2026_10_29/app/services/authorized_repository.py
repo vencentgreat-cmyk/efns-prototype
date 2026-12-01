@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from data.correction_reason import normalize_reason
+from data.dashboard_metrics import recent_quota_transaction_count
 
 from functools import wraps
 import datetime as dt
@@ -210,9 +211,7 @@ class AuthorizedRepository:
                     value[key] = int(visible.get('STATUS',pd.Series(dtype=object)).eq('Active').sum())
                 value['active_quota_count'] = len(scope.visible(self.repository.get_quota_registrations(active_only=True)))
                 quotas = scope.visible(self.repository.get_quota_transactions())
-                from data.business_time import halifax_today
-                cutoff = halifax_today() - dt.timedelta(days=30)
-                value['recent_quota_transaction_count'] = int(pd.to_datetime(quotas.get('EFFECTIVE_DATE',pd.Series(dtype=object)),errors='coerce').dt.date.ge(cutoff).sum())
+                value['recent_quota_transaction_count'] = recent_quota_transaction_count(quotas)
                 tests = scope.visible(self.repository.get_salmonella_tests())
                 value['pending_salmonella_count'] = int(tests.get('TEST_RESULT',pd.Series(dtype=object)).eq('Pending').sum())
                 value['attention_salmonella_count'] = int(tests.get('TEST_RESULT',pd.Series(dtype=object)).isin(['Positive','Inconclusive']).sum())

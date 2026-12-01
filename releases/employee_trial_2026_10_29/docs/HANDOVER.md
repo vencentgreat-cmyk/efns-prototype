@@ -92,3 +92,16 @@ The legacy migration omissions below are reported delivery gaps, not independent
 * Legacy Quota Lease Type values and 21 legacy transactions without a quota registration were not migrated. The currently mapped Credit Type field is not evidence that the original lease-type metadata was migrated.
 * Legacy inactive data was not migrated.
 * Per-user pinned reports are not implemented.
+
+
+## Maintenance notes
+
+These remaining audit findings are not changed by the dashboard/Count-selection fixes:
+
+* **Usable quota quantity:** `data/confirmed_quota_position.py` accepts fractional quota; `quantity` in `app/services/flock_current_report.py`, used by `flock_age_report.py` and `flock_summary_report.py`, accepts whole nonnegative bird counts only. If quota acceptance changes, align the Flock quota gates with `current_producer_quota_summary.py` without relaxing Count validation.
+* **Account ID matching:** `data/position_evidence.py::guid`, `data/confirmed_quota_position.py` and `app/services/report_producers.py` normalize identity case; some joins in `flock_current_report.py`, `flock_age_report.py`, `flock_summary_report.py` and `flock_reports.py` use raw strings. Change selection, joins, grouping and quota-key lookups together if identity matching changes.
+* **Quota-type aliases:** `data/quota_types.py::quota_type_key`, `app/services/flock_reports.py::_matches_type` and Flock Summary normalize recognized aliases; `flock_current_report.py::flock_is_in_current_report` compares stored labels directly. Align both selection and inventory eligibility if aliases change; retain deliberate Special Permit scopes.
+* **Lease capacity boundary dates:** `data/quota_leases.py::validate_lease_period` and `data/quota_allocation_capacity.py::allocation_capacity_error` independently enumerate dates for capacity checks. Update both for any new effective-date, expiry or adjustment boundary, preserving locks and their different check windows.
+* **Inventory snapshots and known-value totals:** `app/services/flock_current_report.py`, `flock_summary_report.py`, `current_producer_quota_summary.py` and `report_producers.py::provincial_snapshot` share inventory rules but separately select/evaluate snapshots. Update each orchestration path for scope changes; keep `flock_age_report.py::known_total` and `data/position_evidence.py::known_sum` aligned on unknown versus zero and partial totals.
+* **Production-week parsing and validity:** `app/services/production_reports.py`, `data/production_replacement.py` and `data/importing.py` parse or validate week codes separately; `data/efc_calendar.py` also validates actual requested calendar weeks. Update parsing and replacement identities together, without silently imposing calendar completeness on historical code-only paths.
+* **Provisional versus confirmed quota:** `data/quota_position.py`, `data/confirmed_quota_position.py` and `config/quota_rules.json` retain separate direction/evidence policies. The provisional caller is `app/services/quota_usage.py`, whose panel is hidden. Review signs, Base ordering, registration eligibility and lease dates in every engine before changing rules or re-enabling that panel; do not replace conservative evidence handling silently.
