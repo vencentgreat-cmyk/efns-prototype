@@ -110,7 +110,7 @@ if view.name == "list":
         list_columns["FLOCK_NUMBER"] = None
         st.dataframe(display.reindex(columns=FLOCK_COLUMNS), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_list_grid", column_config=list_columns, placeholder="—")
 else:
-    current = repo.get_flock(view.record_id) if view.record_id else None
+    current = repo.get_flock(view.record_id, include_archived=True) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None:
         st.error("The requested Flock could not be found.")
         if st.button("Back to Flocks"): open_view("list")
@@ -122,6 +122,8 @@ else:
     if action == "edit": start_new_form("flock_form_"); open_view("edit", view.record_id)
     if action == "delete" and view.record_id: st.session_state['flock_form___delete_pending']=view.record_id
     if not is_form:
+        from app.services.archive_visibility import render_archive_control
+        render_archive_control(repo,'FLOCK',current,key='flock_archive')
         st.caption(f"Created On: {format_timestamp(current.get('CREATED_AT'))} · Modified On: {format_timestamp(current.get('UPDATED_AT'))}")
         linked_quota = flock_quota_link(repo, current, can_view=can_current(Permission.VIEW_DATA))
         summary, details, related = st.tabs(["Summary", "Details", "Related Records"])
@@ -145,7 +147,7 @@ else:
                     if observed['latest_count_date'] and observed['latest_count_quantity'] is None:
                         right.warning('Latest Count: ' + observed['latest_count_note'])
                     elif observed['latest_count_date']:
-                        right.markdown(f"**Latest Count observation**  \n{observed['latest_count_date']} · {observed['latest_count_quantity'] if observed['latest_count_quantity'] is not None else 'Unknown'}")
+                        right.markdown(f"**Latest Count observation**  \n{observed['latest_count_date']} · {int(observed['latest_count_quantity']) if observed['latest_count_quantity'] is not None else 'Unknown'}")
                     else:
                         right.caption('Latest Count: not available.')
                     if observed['latest_count_quantity'] is not None and observed['latest_count_note']:

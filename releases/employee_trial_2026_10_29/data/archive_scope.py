@@ -123,7 +123,10 @@ def active_flock_warning(scope, entity, record_id):
     rows = scope.flock_rows
     if rows.empty: return 0
     account_ids = account_descendants(scope.account_rows,{guid(record_id)}) if entity=='ACCOUNT' else set()
-    own = _column(rows,'ACCOUNT_ID').map(guid).isin(account_ids) if entity=='ACCOUNT' else _column(rows,'FACILITY_ID').map(guid).eq(guid(record_id))
+    if entity == 'FLOCK':
+        own = _column(rows,'FLOCK_ID').map(guid).eq(guid(record_id))
+    else:
+        own = _column(rows,'ACCOUNT_ID').map(guid).isin(account_ids) if entity=='ACCOUNT' else _column(rows,'FACILITY_ID').map(guid).eq(guid(record_id))
     if entity=='ACCOUNT':
         # Include Flocks whose Facility is owned by the Account even if a stale
         # direct Flock Account link disagrees; never rewrite the links.
@@ -143,7 +146,7 @@ def archive_confirmation(affected_count):
 
 def check_archive_transition(repo, entity, record_id, before, changes):
     from data.repositories.base import RepositoryError
-    if entity not in {'ACCOUNT','FACILITY'} or 'STATUS' not in changes: return
+    if entity not in {'ACCOUNT','FACILITY','FLOCK'} or 'STATUS' not in changes: return
     old, new = before.get('STATUS'), changes['STATUS']
     if old == new or not (is_archived(old) or is_archived(new)): return
     confirmed = _ARCHIVE_CONFIRMATION.get()

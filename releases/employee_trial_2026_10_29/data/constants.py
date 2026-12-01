@@ -30,7 +30,7 @@ SAVED_VIEW_STATUS_GROUPS = {
     "FARM_LOCATION": {"active": ("Active",), "inactive": ("Inactive",)},
     "FACILITY": {"active": ("Active",), "inactive": ("Inactive", "Closed", "Archived")},
     "FACILITY_DETAIL": {"active": ("Active",), "inactive": ("Inactive",)},
-    "FLOCK": {"active": ("Active",), "inactive": ("Planned", "Depopulated")},
+    "FLOCK": {"active": ("Active",), "inactive": ("Planned", "Depopulated", "Archived")},
     "QUOTA_REGISTRATION": {"active": ("Active",), "inactive": ("Inactive", "Expired")},
 }
 
