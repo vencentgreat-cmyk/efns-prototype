@@ -32,10 +32,50 @@ def quota_count_text(value, *, grouped=False, missing='—'):
     return result.partition('.')[0] if amount == amount.to_integral_value() else result
 
 
-def quota_display_frame(frame):
+def _whole_count_values(values):
+    result = []
+    for value in values:
+        amount = _number(value)
+        if amount is None:
+            if value is None or pd.isna(value) or str(value).strip().casefold() in {
+                    '', '—', 'unknown', 'not established', 'none', 'nan', 'nat', '<na>'}:
+                result.append(None)
+                continue
+            return None  # Preserve invalid source text rather than guessing a number.
+        if amount != amount.to_integral_value():
+            return None
+        result.append(int(amount))
+    return result
+
+
+def quota_display_frame(frame, *, grouped=False, extra_columns=()):
+    """Native whole counts sort numerically; fractional columns stay lossless text."""
     result = frame.copy(deep=True)
-    for column in QUOTA_COUNT_COLUMNS.intersection(result.columns):
-        result[column] = result[column].map(lambda value: quota_count_text(value, missing=''))
+    for column in (QUOTA_COUNT_COLUMNS | set(extra_columns)).intersection(result.columns):
+        values = _whole_count_values(result[column])
+        if values is None:
+            result[column] = result[column].map(lambda value: quota_count_text(value, grouped=grouped, missing=''))
+        else:
+            try:
+                result[column] = pd.array(values, dtype='Int64')
+            except (OverflowError, TypeError):
+                result[column] = pd.Series([Decimal(value) if value is not None else None
+                                            for value in values], index=result.index, dtype=object)
+    return result
+
+
+def quota_column_config(frame, column_config=None, *, extra_columns=()):
+    """Whole-number formatting without converting sortable numbers into strings."""
+    import streamlit as st
+    result = dict(column_config or {})
+    for column in (QUOTA_COUNT_COLUMNS | set(extra_columns)).intersection(frame.columns):
+        existing = result.get(column)
+        if column in result and existing is None:
+            continue  # Preserve explicitly hidden columns.
+        label = existing if isinstance(existing, str) else (existing or {}).get('label', column)
+        result[column] = (st.column_config.NumberColumn(label, format='%d')
+                          if _whole_count_values(frame[column]) is not None
+                          else st.column_config.TextColumn(label))
     return result
 
 

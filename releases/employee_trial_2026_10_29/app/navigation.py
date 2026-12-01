@@ -231,7 +231,7 @@ def related_records_table(
     if frame.empty or id_column not in frame:
         st.info(f"No related {title}.")
         return
-    from app.services.quota_display import quota_display_frame
+    from app.services.quota_display import quota_display_frame, quota_column_config
 
     display = frame.drop_duplicates(id_column).copy().reset_index(drop=True)
     display["RECORD"] = display.apply(
@@ -241,7 +241,7 @@ def related_records_table(
     st.dataframe(
         quota_display_frame(display[["RECORD", *visible]]), width="stretch", hide_index=True,
         on_select="rerun", selection_mode="single-row", key=key,
-        column_config=column_config,
+        column_config=quota_column_config(display, column_config), placeholder='—',
     )
     index = selected_row_index(key)
     if index is not None and index < len(display):

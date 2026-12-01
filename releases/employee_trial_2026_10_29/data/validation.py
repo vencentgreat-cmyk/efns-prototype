@@ -318,7 +318,7 @@ def validate_salmonella_test(repo: "BaseRepository", record: dict) -> list[str]:
         errors.append("Testing Date is required.")
     if int(record.get("NUMBER_OF_SAMPLES") or 0) <= 0:
         errors.append("Number of Samples must be greater than zero.")
-    for field, label in (("DATE_RECEIVED", "Date Received"), ("DATE_RESULT_SENT", "Date Result Sent")):
+    for field, label in (("DATE_RECEIVED", "Date Received"), ("DATE_RESULT_SENT", "Results Date")):
         value = _date(record.get(field))
         if value and testing and value < testing:
             errors.append(f"{label} cannot be earlier than Testing Date.")

@@ -142,7 +142,7 @@ def test_lessee_page_stored_count_separate_derived_section_and_original_link(tmp
     assert '**Quota Transactions (1)**' in markdown
     assert '**Leased in (from lease records) (1)**' in markdown
     frame=next(item.value for item in app.dataframe if 'Current Quantity' in item.value)
-    assert frame.iloc[0]['Current Quantity']=='13' and frame.iloc[0]['Transaction Type']=='Lease (In)'
+    assert frame.iloc[0]['Current Quantity']==13 and frame.iloc[0]['Transaction Type']=='Lease (In)'
     assert not app.get('data_editor')
     if role==Role.REPORTING_VIEWER:
         assert next(button for button in app.button if button.key=='quota_reg_record_edit').disabled
@@ -165,6 +165,6 @@ def test_lessor_status_visible_without_changing_stored_table_and_missing_registr
     assert any(item.value=='**Quota Transactions (2)**' for item in app.markdown)
     assert any(item.value=='**Leased in (from lease records) (0)**' for item in app.markdown)
     frame=next(item.value for item in app.dataframe if 'Current Quantity' in item.value)
-    assert frame.iloc[0]['Status']=='Voided' and frame.iloc[0]['Current Quantity']=='0'
+    assert frame.iloc[0]['Status']=='Voided' and frame.iloc[0]['Current Quantity']==0
     app=page(repo,tmp_path,monkeypatch,quota='missing')
     assert not app.exception and any('Quota Registration Not Found' in item.value for item in app.markdown)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.services.selector_options import unique_identity_options
 
-from app.services.quota_display import quota_display_frame, quota_count_text
+from app.services.quota_display import quota_display_frame, quota_count_text, quota_column_config
 
 import datetime as dt
 from data.business_time import halifax_today
@@ -311,7 +311,7 @@ if section == "Report Library":
                     formats = {column:lambda value: quota_count_text(value, grouped=True, missing='') for column in ('Bird Count','Quota Count Adjust','Running Balance','Current Quota') if column in result}
                     if 'Price' in result:
                         formats['Price'] = lambda value: '' if quota_number(value) is None else f'{quota_number(value):,}'
-                    st.dataframe(result.style.format(formats), hide_index=True, width='stretch')
+                    st.dataframe(quota_display_frame(result, grouped=True).style.format({'Price': formats['Price']} if 'Price' in formats else {}), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
                 if can_current(Permission.EXPORT_REPORT):
                     csv_col,xlsx_col,pdf_col=st.columns(3)
                     csv_col.download_button('Export CSV',report_csv(user,result),prefix+'.csv','text/csv',key=prefix+'_csv')
@@ -351,8 +351,7 @@ if section == "Report Library":
                 if result.empty:
                     st.info('No producers with Active Quota Registrations match these filters.')
                 else:
-                    st.dataframe(result.style.format({column: lambda value: quota_count_text(value, grouped=True)
-                        for column in CURRENT_QUOTA_MEASURES}), hide_index=True, width='stretch')
+                    st.dataframe(quota_display_frame(result, extra_columns=CURRENT_QUOTA_MEASURES), hide_index=True, width='stretch', column_config=quota_column_config(result, extra_columns=CURRENT_QUOTA_MEASURES), placeholder='—')
                 notes = result.attrs.get('notes', [])
                 if notes:
                     with st.expander(f'Calculation notes ({len(notes)})', expanded=False):
@@ -412,7 +411,7 @@ if section == "Report Library":
                     st.caption('Totals sum known amounts; Accounts with unavailable amounts are excluded from the total.')
                 st.caption(f"{max(len(result)-1, 0):,} report row(s), plus Totals where applicable")
                 if result.empty: st.info("No quota report rows match the selected parameters.")
-                else: st.dataframe(quota_display_frame(result), width="stretch", hide_index=True)
+                else: st.dataframe(quota_display_frame(result), width="stretch", hide_index=True, column_config=quota_column_config(result), placeholder='—')
                 downloads(result, prefix+"_report", definition.report_id,
                     subtitle_lines=[f'Quota Type: {applied.get("quota_type", "")} · As of: {applied.get("as_of", "")} · Account: {applied.get("account", "")} · Status: {applied.get("status", "")}'],notes=metrics['notes'])
         elif definition.handler == 'flock_summary':
@@ -457,7 +456,7 @@ if section == "Report Library":
                     if isinstance(result, pd.DataFrame):
                         for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                         if result.empty: st.info('No flock inventory rows match the selected weeks and parameters.')
-                        else: st.dataframe(quota_display_frame(result), hide_index=True, width='stretch')
+                        else: st.dataframe(quota_display_frame(result), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
                         for note in result.attrs.get('notes', []):
                             if note != WEEKLY_INVENTORY_CAPTION: st.caption(note)
                         downloads(result, 'flock_summary_report', definition.report_id, subtitle_lines=st.session_state['flock_summary_parameters'], notes=result.attrs.get('notes'))
@@ -497,7 +496,7 @@ if section == "Report Library":
                 if result.empty:
                     st.info('No producers with positive confirmed quota for the selected parameters.')
                 else:
-                    st.dataframe(style_producers_over_quota(result), hide_index=True, width='stretch')
+                    st.dataframe(style_producers_over_quota(quota_display_frame(result)), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
                 downloads(result, handler+'_report', definition.report_id,
                     subtitle_lines=[result.attrs['header'], *summary_lines], notes=notes)
         elif definition.handler in {'flock_status', 'flock_status_producer', 'flocks_counted', 'flocks_needing_counts', 'flock_disposals', 'flock_salmonella_schedule', 'scheduled_flock_placements'}:
@@ -599,7 +598,7 @@ if section == "Report Library":
                     st.info('No scheduled placements in this range.' if handler == 'scheduled_flock_placements' else 'No flocks disposed in this range.' if handler == 'flock_disposals' else 'No records match the selected parameters.')
                 else:
                     st.caption(f'{len(result):,} report row(s), including totals where applicable.')
-                    st.dataframe(quota_display_frame(result), hide_index=True, width='stretch')
+                    st.dataframe(quota_display_frame(result), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
                 if can_current(Permission.EXPORT_REPORT):
                     csv_col,xlsx_col,pdf_col=st.columns(3)
                     csv_col.download_button('Export CSV', report_csv(user, result), handler+'_report.csv', 'text/csv', key=handler+'_csv')
@@ -642,7 +641,7 @@ if section == "Report Library":
                 if result.empty:
                     st.info('No flocks are included for the selected Flock Age report parameters. Review the filters and any evidence notes above.')
                 else:
-                    st.dataframe(quota_display_frame(result), hide_index=True, width='stretch')
+                    st.dataframe(quota_display_frame(result), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
                 if can_current(Permission.EXPORT_REPORT):
                     csv_col,xlsx_col,pdf_col=st.columns(3)
                     csv_col.download_button('Export CSV', report_csv(user, result), 'flock_age_report.csv', 'text/csv', key='flock_age_csv')
@@ -676,7 +675,7 @@ if section == "Report Library":
                 if result.empty:
                     st.info('No Flocks match the report parameters.')
                 else:
-                    st.dataframe(quota_display_frame(result), hide_index=True, width='stretch')
+                    st.dataframe(quota_display_frame(result), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
                 if can_current(Permission.EXPORT_REPORT):
                     csv_col,xlsx_col,pdf_col=st.columns(3)
                     csv_col.download_button('Export CSV', report_csv(user, result), prefix+'_report.csv', 'text/csv', key=prefix+'_csv')
@@ -802,7 +801,7 @@ elif section == "Customize Report":
         if 'Source Total missing count' in result and result['Source Total missing count'].sum() > 0:
             st.warning('Source Total sums known values only. Missing values remain unknown; these counts do not establish that all observations were reported or that units are uniform.')
         if result.empty: st.info("No records match the selected configuration.")
-        else: st.dataframe(quota_display_frame(result), width="stretch", hide_index=True, column_config=timestamp_columns(result.columns))
+        else: st.dataframe(quota_display_frame(result), width="stretch", hide_index=True, column_config=quota_column_config(result, timestamp_columns(result.columns)), placeholder='—')
         downloads(result, "efns_custom_report", "custom-builder",subtitle_lines=custom_parameter_lines(st.session_state.custom_report_configuration))
         save_name = st.text_input("Save this configuration for this session", key="custom_report_save_name")
         if st.button("Save configuration", disabled=not save_name.strip(), key="custom_report_save"):
@@ -843,5 +842,5 @@ else:
         if saved_result.empty:
             st.info("No records match the saved configuration.")
         else:
-            st.dataframe(quota_display_frame(saved_result), width="stretch", hide_index=True, column_config=timestamp_columns(saved_result.columns))
+            st.dataframe(quota_display_frame(saved_result), width="stretch", hide_index=True, column_config=quota_column_config(saved_result, timestamp_columns(saved_result.columns)), placeholder='—')
         downloads(saved_result, "efns_saved_report", "custom-builder",subtitle_lines=st.session_state.get('saved_report_pdf_parameters',[]))

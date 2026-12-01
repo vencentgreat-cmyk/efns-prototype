@@ -6,7 +6,7 @@ import datetime as dt
 import uuid
 import pandas as pd
 import streamlit as st
-from app.services.quota_display import quota_count_text, quota_display_frame
+from app.services.quota_display import quota_count_text, quota_display_frame, quota_column_config
 
 from app.auth import require_operational_page, can_current
 from app.security import Permission
@@ -69,7 +69,7 @@ if view.name == "list":
     else:
         display = display.reset_index(drop=True); st.session_state.flock_tx_row_ids = display["FLOCK_TRANSACTION_ID"].tolist()
         display["TRANSACTION"] = display.apply(lambda row: f"{row['TRANSACTION_TYPE']} · {str(row['FLOCK_TRANSACTION_ID'])[:8]}", axis=1)
-        st.dataframe(quota_display_frame(display[["TRANSACTION", "FLOCK_NUMBER", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]]), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_tx_grid", column_config={"TRANSACTION": "Transaction", "FLOCK_NUMBER": "Flock", "CREATED_AT": timestamp_column("Created On")})
+        st.dataframe(quota_display_frame(display[["TRANSACTION", "FLOCK_NUMBER", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]]), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_tx_grid", column_config=quota_column_config(display[["TRANSACTION", "FLOCK_NUMBER", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]], {"TRANSACTION": "Transaction", "FLOCK_NUMBER": "Flock", "CREATED_AT": timestamp_column("Created On")}), placeholder='—')
 else:
     current = get_record(view.record_id) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None: st.error("The requested Transaction could not be found."); st.stop()

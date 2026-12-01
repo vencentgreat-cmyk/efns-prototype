@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.services.selector_options import unique_identity_options
 
-from app.services.quota_display import quota_display_frame, quota_count_text
+from app.services.quota_display import quota_display_frame, quota_count_text, quota_column_config
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
@@ -146,7 +146,7 @@ if view.name == "list":
         if 'Owner Account ID' in components:
             components['Owner Account'] = components.pop('Owner Account ID').map(
                 lambda value: owner_labels.get(stored_text(value).casefold()) or owner_ids.get(stored_text(value).casefold(), value))
-        st.dataframe(quota_display_frame(components), hide_index=True, width='stretch')
+        st.dataframe(quota_display_frame(components), hide_index=True, width='stretch', column_config=quota_column_config(components), placeholder='—')
     except Exception:
         st.caption('Calculation draft unavailable for this record')
     if display.empty:
@@ -155,9 +155,8 @@ if view.name == "list":
         display = display.reset_index(drop=True)
         display["TRANSACTION"] = display.apply(lambda row: transaction_title(row), axis=1)
         # Formatting is view-only; repository quantities and report exports stay numeric.
-        display['QUOTA_COUNT'] = display['QUOTA_COUNT'].map(display_quantity)
         st.session_state.quota_tx_list_row_ids = display["QUOTA_TRANSACTION_ID"].tolist()
-        st.dataframe(display[["TRANSACTION", "QUOTA_NAME", "OWNER_NAME", "RELATED_NAME", "TRANSACTION_TYPE", "EFFECTIVE_DATE", "QUOTA_COUNT", "PRICE", "CREATED_AT"]], width="stretch", height=520, hide_index=True, on_select="rerun", selection_mode="single-row", key="quota_tx_list_grid", column_config={"TRANSACTION": "Quota Transaction", "QUOTA_NAME": "Quota Registration", "OWNER_NAME": "Owner Account", "RELATED_NAME": "Related Account", "EFFECTIVE_DATE": st.column_config.DateColumn("Effective Date", format="YYYY-MM-DD"), "QUOTA_COUNT": st.column_config.TextColumn("Quota Count"), "PRICE": st.column_config.NumberColumn("Price", format="$%.2f"), "CREATED_AT": timestamp_column("Created On")})
+        st.dataframe(quota_display_frame(display[["TRANSACTION", "QUOTA_NAME", "OWNER_NAME", "RELATED_NAME", "TRANSACTION_TYPE", "EFFECTIVE_DATE", "QUOTA_COUNT", "PRICE", "CREATED_AT"]], grouped=True), width="stretch", height=520, hide_index=True, on_select="rerun", selection_mode="single-row", key="quota_tx_list_grid", column_config=quota_column_config(display, {"TRANSACTION": "Quota Transaction", "QUOTA_NAME": "Quota Registration", "OWNER_NAME": "Owner Account", "RELATED_NAME": "Related Account", "EFFECTIVE_DATE": st.column_config.DateColumn("Effective Date", format="YYYY-MM-DD"), "QUOTA_COUNT": st.column_config.TextColumn("Quota Count"), "PRICE": st.column_config.NumberColumn("Price", format="$%.2f"), "CREATED_AT": timestamp_column("Created On")}), placeholder='—')
 else:
     current = repo.get_quota_transaction(view.record_id) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None:

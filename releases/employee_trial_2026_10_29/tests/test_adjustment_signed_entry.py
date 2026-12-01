@@ -85,12 +85,12 @@ def test_actual_page_negative_adjustment_create_edit_and_notes_preserve_price(ch
     assert app.selectbox(key='quota_tx_form_type').value=='Adjustment'
     assert app.selectbox(key='quota_tx_form_related_account').label=='Related Account'
     assert app.number_input(key='quota_tx_form_count').proto.help=='Use a negative number for a decrease'
-    app.number_input(key='quota_tx_form_count').set_value(-5.125)
+    app.number_input(key='quota_tx_form_count').set_value(-5)
     app.text_area(key='quota_tx_form_comments').input('DEV_TEST Interim Allocation Adjustment')
     app.button(key='quota_tx_record_save').click().run()
     assert not app.exception and not app.error
     row=repo.get_quota_transactions().iloc[0]
-    assert row.QUOTA_COUNT==-5.125 and pd.isna(row.PRICE)
+    assert row.QUOTA_COUNT==-5 and pd.isna(row.PRICE)
     app.button(key='quota_tx_record_edit').click().run()
     app.text_input(key='quota_tx_form_count').input('-7.0625')
     app.text_input(key='quota_tx_form_revision_reason').input('DEV_TEST signed edit')

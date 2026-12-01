@@ -20,6 +20,7 @@ SALMONELLA_TESTING_NOTICE = (
 def build_salmonella_report(repo: BaseRepository, **filters) -> pd.DataFrame:
     # Accept obsolete caller kwargs without retaining the removed report filter.
     filters.pop("invoice_number", None)
+    filters.pop("permit_number", None)
     tests = repo.get_salmonella_tests(**filters)
     columns = [
         "Account",
@@ -31,7 +32,7 @@ def build_salmonella_report(repo: BaseRepository, **filters) -> pd.DataFrame:
         "Inspector",
         "Number of Samples",
         "Date Received",
-        "Date Result Sent",
+        "Results Date",
         "Case/File Number",
         "Comments",
     ]
@@ -57,7 +58,7 @@ def build_salmonella_report(repo: BaseRepository, **filters) -> pd.DataFrame:
         "INSPECTOR": "Inspector",
         "NUMBER_OF_SAMPLES": "Number of Samples",
         "DATE_RECEIVED": "Date Received",
-        "DATE_RESULT_SENT": "Date Result Sent",
+        "DATE_RESULT_SENT": "Results Date",
         "CASE_FILE_NUMBER": "Case/File Number",
         "COMMENTS": "Comments",
     }
