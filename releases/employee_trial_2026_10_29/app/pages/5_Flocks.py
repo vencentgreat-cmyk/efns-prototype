@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.services.quota_display import quota_count_text, quota_display_frame
+from app.services.quota_display import quota_count_text, quota_display_frame, quota_column_config
 
 from app.services.selector_options import unique_identity_options
 
@@ -112,7 +112,7 @@ if view.name == "list":
         list_columns = column_labels(FLOCK_COLUMNS, flock=True)
         list_columns["CREATED_AT"] = timestamp_column("Created On")
         list_columns["FLOCK_NUMBER"] = None
-        st.dataframe(quota_display_frame(display.reindex(columns=FLOCK_COLUMNS)), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_list_grid", column_config=list_columns, placeholder="—")
+        st.dataframe(quota_display_frame(display.reindex(columns=FLOCK_COLUMNS)), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_list_grid", column_config=quota_column_config(display.reindex(columns=FLOCK_COLUMNS), list_columns), placeholder="—")
 else:
     current = repo.get_flock(view.record_id, include_archived=True) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None:

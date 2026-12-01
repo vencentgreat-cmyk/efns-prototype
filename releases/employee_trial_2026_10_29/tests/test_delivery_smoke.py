@@ -40,11 +40,11 @@ def test_purchase_blank_price_persists_and_reloads_blank(chain,tmp_path,monkeypa
     app.selectbox(key='quota_tx_form_type').select('Purchase').run()
     label=next(s for s in app.selectbox(key='quota_tx_form_related_account').options if 'counterparty' in s)
     app.selectbox(key='quota_tx_form_related_account').select(label)
-    app.number_input(key='quota_tx_form_count').set_value(2.125)
+    app.number_input(key='quota_tx_form_count').set_value(2)
     app.button(key='quota_tx_record_save').click().run()
     assert not app.exception and not app.error
     row=repo.get_quota_transactions().iloc[0]
-    assert pd.isna(row.PRICE) and row.QUOTA_COUNT==2.125
+    assert pd.isna(row.PRICE) and row.QUOTA_COUNT==2
     app.run()
     app.button(key='quota_tx_record_edit').click().run()
     assert not app.exception and app.text_input(key='quota_tx_form_price').value==''

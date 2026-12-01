@@ -233,7 +233,7 @@ def test_report_center_wiring_only_result_frames_and_no_audit_writes(handler,tmp
     assert len(app.dataframe) == 1 and not app.dataframe[0].value.empty
     assert 'FLOCK_ID' not in app.dataframe[0].value
     if handler in {'flocks_counted','flock_disposals'}:
-        assert app.dataframe[0].value.iloc[0].Quota == "100"  # Position at end date, not today.
+        assert app.dataframe[0].value.iloc[0].Quota == 100  # Position at end date, not today.
     if handler == 'flock_status':
         assert len(app.metric) == 5
     if handler == 'flock_disposals':

@@ -237,5 +237,5 @@ def test_flock_age_ui_computes_quota_from_transactions(tmp_path,monkeypatch):
     app.date_input(key='flock_age_date').set_value(pd.Timestamp(DAY).date())
     app.button(key='run_flock_age').click().run()
     assert not app.exception and not app.error
-    assert app.dataframe[0].value.iloc[0].Quota=="1790"
+    assert app.dataframe[0].value.iloc[0].Quota==1790
     assert app.dataframe[0].value.iloc[0]['Util.']!='—'

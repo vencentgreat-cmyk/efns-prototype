@@ -1,5 +1,5 @@
 """Read-only lease activity, separate from stored transactions and report inputs."""
-from app.services.quota_display import quota_display_frame
+from app.services.quota_display import quota_display_frame, quota_column_config
 import pandas as pd
 
 from data.position_evidence import day, guid, records
@@ -85,7 +85,7 @@ def render_lease_activity(title, frame, *, key, as_of):
         st.info('No matching lease records.')
         return
     st.dataframe(quota_display_frame(frame.drop(columns=['_LEASE_ID'])), hide_index=True, width='stretch',
-        on_select='rerun', selection_mode='single-row', key=key)
+        on_select='rerun', selection_mode='single-row', key=key, column_config=quota_column_config(frame), placeholder='—')
     selected = selected_row_index(key)
     if selected is not None and selected < len(frame):
         if st.button('Open original lease record', key=key+'_open', icon=':material/visibility:'):

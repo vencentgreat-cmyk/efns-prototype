@@ -19,9 +19,9 @@
     {
       "path": "app/pages/10_Salmonella_Report.py",
       "status": "MODIFIED",
-      "reason": "R3 F5/F6: preserve distinct Account/Facility/Flock filter identities and include historical result values; existing report/export query unchanged.",
+      "reason": "R3 F5/F6: preserve distinct Account/Facility/Flock filter identities and include historical result values; existing report/export query unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
       "baseline_lf_sha256": "83e5f95c8b5d029712938449aed6984cea2a4d639b68cd5aab47ce928e9e5f1e",
-      "candidate_lf_sha256": "b4dc9f857cfc86939baa709fc2ee43180d3a28eb405161dbfbdaab311c35079b"
+      "candidate_lf_sha256": "97c5661bc321d1ba3e320f91f6391bc4e34ff87b708ef3f527b17c8cd36f73f0"
     },
     {
       "path": "app/pages/11_Facilities.py",
@@ -68,37 +68,37 @@
     {
       "path": "app/pages/4_Reports.py",
       "status": "MODIFIED",
-      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
+      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "87413dff7df7c00fffedea46bc17146c24c54143f3ec546fa521f0d46eacf851"
+      "candidate_lf_sha256": "b437e30cfe1664da2d167fffb2ebeb797b24a20a4bd6aa324469f774f9ac899f"
     },
     {
       "path": "app/pages/5_Flocks.py",
       "status": "MODIFIED",
-      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Display the shared Count selection note and resolved Details observation. Flock Archive/Restore detail control, archive-inclusive detail reads and whole-number latest Count display. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable.",
+      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Display the shared Count selection note and resolved Details observation. Flock Archive/Restore detail control, archive-inclusive detail reads and whole-number latest Count display. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
       "baseline_lf_sha256": "8eb8d27e3379901149137a653c473303f83335812aa634a10c60f9e8bf05afc3",
-      "candidate_lf_sha256": "5afa5e236919bf72244f77c27a83b161e6d73beb1683ed0ec5f5037c3a6a2c1e"
+      "candidate_lf_sha256": "367daf2de12e317e03904110c33dbcc46dfe830f2cc33a5a76ac657985a24d3e"
     },
     {
       "path": "app/pages/6_Flock_Transactions.py",
       "status": "MODIFIED",
-      "reason": "R3 F5: disambiguate colliding Flock labels while preserving normal labels, current-quantity confirmation, CAS and save paths. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable.",
+      "reason": "R3 F5: disambiguate colliding Flock labels while preserving normal labels, current-quantity confirmation, CAS and save paths. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
       "baseline_lf_sha256": "a5373c0ae327966158e0d1f14607cdbcee8aadb40bb8eceba8ccfa47b8dbce30",
-      "candidate_lf_sha256": "3fe53cc90509439f890acde8bb02a3b145dfbcccb9469a8f0955c35e13d87c6e"
+      "candidate_lf_sha256": "18cbf0801feacd1a9c5ba98e537471a2f3ca13c78ac0e7f8d0b912a831f62bf3"
     },
     {
       "path": "app/pages/8_Quota_Transactions.py",
       "status": "MODIFIED",
-      "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable.",
+      "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
       "baseline_lf_sha256": "df19ef30b2472d7f0d53fd939f4e12e59c32c2dfe3d3110cdcc0c8435fc82586",
-      "candidate_lf_sha256": "e052b62850ed603a4eccf79f659f07d16ad5e492ebeba7654fcc4e511a972fed"
+      "candidate_lf_sha256": "5fc278908e2c159b4314d508948877c743b3dcf859e97f9cae58800a6df4b6ca"
     },
     {
       "path": "app/pages/9_Salmonella_Tests.py",
       "status": "MODIFIED",
-      "reason": "R3 F5/F6: disambiguate colliding Flock/Account labels and offer stored result filters; legacy edit preservation and new-entry choices unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable.",
+      "reason": "R3 F5/F6: disambiguate colliding Flock/Account labels and offer stored result filters; legacy edit preservation and new-entry choices unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
       "baseline_lf_sha256": "ffbd36c984fbdf71f6451b0e97ede64322f5293ae61674e799b9a925d2625e3e",
-      "candidate_lf_sha256": "5b717d6388a1e073ae8e92dc832cb0c13e16461dbb664b49b45cc823e125b752"
+      "candidate_lf_sha256": "358f9c16dc199cc8c05a5a8a98f5b8937d9babf5f53a409e7f8454262dbd8e91"
     },
     {
       "path": "app/services/quota_usage.py",
@@ -236,9 +236,9 @@
     {
       "path": "data/validation.py",
       "status": "MODIFIED",
-      "reason": "Shared finite signed nonzero Adjustment, optional Price/counterparty/date rules and changed-field daily quota review helper; comments now identify the enforced rules; behavior unchanged.",
+      "reason": "Shared finite signed nonzero Adjustment, optional Price/counterparty/date rules and changed-field daily quota review helper; comments now identify the enforced rules; behavior unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
       "baseline_lf_sha256": "97a381b7ef1ed7c844717e5561100894ef195a2b71f0fc96a49112f5b4f1c632",
-      "candidate_lf_sha256": "63708ac4a5fe8417c3b215b6708db4b24063a040941ca836b9ade83cd220b6d0"
+      "candidate_lf_sha256": "a8ef36f1774146876d45b42aee3d45eabd535be0fa809b2833111c1b1ec8b210"
     },
     {
       "path": "data/dashboard_metrics.py",
@@ -312,8 +312,8 @@
     {
       "path": "app/services/printable_form_ui.py",
       "status": "NEW",
-      "reason": "Printable form parameters, data preview, blank-field notes and permission-checked PDF downloads.",
-      "candidate_lf_sha256": "f39da30b3c20dbd831db12feb943fe3183f84733773e06869b0adc3cf49b2717"
+      "reason": "Printable form parameters, data preview, blank-field notes and permission-checked PDF downloads. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "e1073fab5e963b12a89feb218f83082085d7e7bb5d3e6070b8b5e8163bbcda89"
     },
     {
       "path": "environment.yml",
@@ -441,8 +441,8 @@
     {
       "path": "tests/test_flock_reports.py",
       "status": "MODIFIED",
-      "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "4b96681c309d59f2d2e2be845915e63ad4ebf5f802c084def8baa4644295bec5"
+      "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "b0e59c027232d3111c1f1b3e7676c74d9433b56d2bc7dbbdb7eceb5e5fc5dfb2"
     },
     {
       "path": "tests/test_flock_reports_2.py",
@@ -737,14 +737,14 @@
     {
       "path": "app/navigation.py",
       "status": "MODIFIED",
-      "reason": "Optional per-caller related-table header configuration; default rendering, selected row IDs and registered-page navigation unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable.",
-      "candidate_lf_sha256": "0792337a37749d76fb1a2966a2271a5213120effaecd82d74dceb06af21e0880"
+      "reason": "Optional per-caller related-table header configuration; default rendering, selected row IDs and registered-page navigation unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "37135fb6f913a5c385ae7a223cbcf86b7ccf3a51f16f1c86af8dd2d8608ce082"
     },
     {
       "path": "tests/test_flocks_accounts_legacy_labels.py",
       "status": "NEW",
-      "reason": "Synthetic both-entrypoint labels/order, confirmed linked Location, filters, selection/edit/save, related headers and original exports.",
-      "candidate_lf_sha256": "61161955d9ae822d06217702fac00b1129adaa237ec7f58e3e9f05c9a8ce201d"
+      "reason": "Synthetic both-entrypoint labels/order, confirmed linked Location, filters, selection/edit/save, related headers and original exports. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "1faa247deedcff38a471e0ef5e369c2bacd112d6a18e1b99ca9dcad152c16649"
     },
     {
       "path": "docs/codex_reports/FLOCKS_ACCOUNTS_LEGACY_LABELS_20261113.md",
@@ -1113,14 +1113,14 @@
     {
       "path": "app/services/quota_lease_display.py",
       "status": "NEW",
-      "reason": "Read-only lease relationship projection reusing confirmed daily lease resolvers.",
-      "candidate_lf_sha256": "173095a577b16fbb235071a1cb332353c17df228dae2f2b7d96566b2eb6be1f9"
+      "reason": "Read-only lease relationship projection reusing confirmed daily lease resolvers. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "2b024aed14caa311cdec92800339f828edd59176748b25453700602a17a4bd0b"
     },
     {
       "path": "tests/test_quota_lease_display.py",
       "status": "NEW",
-      "reason": "Synthetic effective values, stored/report parity, offline read and role/entrypoint tests.",
-      "candidate_lf_sha256": "63551c327867dcf349da57582bcc6dad9af4ad50617293eb6e35b97abf2ff3ae"
+      "reason": "Synthetic effective values, stored/report parity, offline read and role/entrypoint tests. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "89dc2491b0ff0ae56dfb9d883d84636824b3e9f06a75b1b1e60fec5a84d735e7"
     },
     {
       "path": "docs/codex_reports/LESSEE_RELATED_RECORDS_20261123.md",
@@ -1349,8 +1349,8 @@
     {
       "path": "app/services/quota_display.py",
       "status": "ADDED",
-      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable.",
-      "candidate_lf_sha256": "cb04102388ee0f816f2b9e4c58d48791d1e8d2cfd228a67d94477daf6a757c9b"
+      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "c722ece9b06c323d0c1979ffeb68054cc1dad2e06eab5322121b5509139c70d0"
     },
     {
       "path": "data/flock_quantity.py",
@@ -1375,8 +1375,8 @@
     {
       "path": "app/services/salmonella_reporting.py",
       "status": "MODIFIED",
-      "reason": "Remove report-only invoice fields and add the exact EFNS testing notification.",
-      "candidate_lf_sha256": "b0488b260d464f690300c54a4df7b28a99f8ff2f2907d7625a57143541f21c0f"
+      "reason": "Remove report-only invoice fields and add the exact EFNS testing notification. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "dc2f7bf7702e33d612b982802678b095c0e86e52679df9cdbcb225357a36d5ad"
     }
   ],
   "archive_restore_20261129": [
@@ -1434,7 +1434,7 @@
       "path": "tests/test_flock_age_report.py",
       "status": "MODIFIED",
       "reason": "Producer multiselect, early report source scoping and provincial metric preservation.",
-      "candidate_lf_sha256": "b8a300531615099ed70b405ccbc7be38c34f32d0a047620eff4b7c87e1d60037"
+      "candidate_lf_sha256": "0c98cb2fd72b7f2a99f63787cbedeb54a14e39345cb9ee6830e2915acedabef4"
     }
   ],
   "current_producer_quota_20261129": [
@@ -1461,8 +1461,8 @@
     {
       "path": "tests/test_confirmed_quota_position.py",
       "status": "MODIFIED",
-      "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged.",
-      "candidate_lf_sha256": "260e01e95ebcd0c340f0bf6521774bdd2f4f77b26d70321f32a4886cceb6d42d"
+      "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "candidate_lf_sha256": "867abd974ddb0457a3f7ee2dd542680762b2b1644de9877557b76a537e9dd1dd"
     }
   ],
   "optional_correction_reasons_20261130": [

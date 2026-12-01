@@ -82,7 +82,9 @@ def test_exact_legacy_order_labels_and_values(legacy_chain,tmp_path,monkeypatch,
     if page=='flock':
         assert grid.value.iloc[0].LOCATION=='Synthetic farm'
         assert grid.value.iloc[0].REGISTRATION_NUMBER=='001'
-        assert grid.value.iloc[0].BIRD_COUNT=='10'
+        assert grid.value.iloc[0].BIRD_COUNT==10
+        assert pd.api.types.is_integer_dtype(grid.value.BIRD_COUNT)
+        assert config['BIRD_COUNT']['type_config']['format']=='%d'
         assert app.session_state['flock_list_row_ids']==[flock]
     else:
         row=grid.value.loc[grid.value.REGISTRATION_NUMBER.eq('001')].iloc[0]

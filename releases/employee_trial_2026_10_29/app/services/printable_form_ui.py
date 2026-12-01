@@ -7,6 +7,8 @@ from app.services.printable_forms import (build_printable_form, matching_pullet_
 from app.services import printable_form_text as wording
 from data.business_time import halifax_today
 from data.constants import QUOTA_TYPES
+from app.services.selector_options import unique_identity_options
+from collections import Counter
 
 
 def render_printable_form(repo, user, handler):
@@ -29,11 +31,22 @@ def render_printable_form(repo, user, handler):
         parameters['report_date'] = st.date_input('Flock Status Report Date',value=halifax_today(),key=key+'_date')
     elif handler == 'flock_permit_pdf':
         flocks = repo.get_flocks()
-        permits = sorted({clean(r.get('PERMIT_NUMBER')) for r in flocks.to_dict('records') if clean(r.get('PERMIT_NUMBER')).startswith('4')})
+        flock_rows = [row for row in flocks.to_dict('records') if clean(row.get('PERMIT_NUMBER'))]
+        counts = Counter(clean(row.get('PERMIT_NUMBER')) for row in flock_rows)
+        names = {clean(row.get('ACCOUNT_ID')):clean(row.get('ORGANIZATION_NAME')) for row in rows}
+        by_id = {str(row['FLOCK_ID']):row for row in flock_rows}
+        permits = unique_identity_options((
+            (clean(row['PERMIT_NUMBER']) if counts[clean(row['PERMIT_NUMBER'])] == 1 else
+             clean(row['PERMIT_NUMBER'])+' · '+(names.get(clean(row.get('ACCOUNT_ID'))) or 'Unnamed Account'), row['FLOCK_ID'])
+            for row in sorted(flock_rows,key=lambda row:(clean(row['PERMIT_NUMBER']),str(row['FLOCK_ID'])))))
         if not permits:
-            st.info('No Layer permits are available for this form.')
+            st.info('No Flocks with a Permit Number are available for this form.')
             return
-        parameters['layer_permit'] = st.selectbox('Layer permit number',permits,key=key+'_layer')
+        # Retain the previous default when legacy Layer permits exist.
+        default = next((i for i, identity in enumerate(permits.values())
+                        if clean(by_id[identity]['PERMIT_NUMBER']).startswith('4')), 0)
+        label = st.selectbox('Layer permit number',list(permits),index=default,key=key+'_layer')
+        parameters['layer_permit'] = clean(by_id[permits[label]]['PERMIT_NUMBER'])
         options = matching_pullet_permits(flocks,parameters['layer_permit'])
         chosen = st.selectbox('Pullet permit number',['All matching pullet permits',*options],key=key+'_pullets_'+parameters['layer_permit'])
         parameters['pullet_permits'] = options if chosen=='All matching pullet permits' else [chosen]
