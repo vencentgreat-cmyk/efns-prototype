@@ -164,9 +164,7 @@ def _quota_text(value):
 
 
 def quota_account_label(account):
-    name = _quota_text(account.get('ORGANIZATION_NAME'))
-    registration = _quota_text(account.get('REGISTRATION_NUMBER'))
-    return f"{name} · {registration or _quota_text(account.get('ACCOUNT_ID'))[:8]}"
+    return _quota_text(account.get('ORGANIZATION_NAME')) or 'Unnamed Account'
 
 
 def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids=None):

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.services.selector_options import unique_identity_options
+
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
@@ -61,11 +63,10 @@ def option_index(options, value, default=0):
 
 
 def account_lookup(accounts: pd.DataFrame, current_id=None):
-    result = {"Not selected": None}
-    for row in accounts.itertuples():
-        if row.ACCOUNT_ID != current_id:
-            result[f"{row.ORGANIZATION_NAME} · {row.REGISTRATION_NUMBER or row.ACCOUNT_ID[:8]}"] = row.ACCOUNT_ID
-    return result
+    return {"Not selected": None, **unique_identity_options(
+        ((stored_text(row.ORGANIZATION_NAME) or 'Unnamed Account', row.ACCOUNT_ID)
+         for row in accounts.itertuples() if row.ACCOUNT_ID != current_id),
+        reserved_labels=('Not selected',))}
 
 
 def lookup_label(options, value):

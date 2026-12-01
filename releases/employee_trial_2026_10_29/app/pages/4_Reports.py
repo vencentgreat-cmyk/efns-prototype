@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.services.selector_options import unique_identity_options
+
 from app.services.quota_display import quota_display_frame, quota_count_text
 
 import datetime as dt
@@ -16,7 +18,6 @@ from app.security import Permission
 from app.services.report_center import (
     CUSTOM_DATASETS, build_custom_report, build_quota_summary, build_quota_summary_details, report_csv,
     report_definition, report_xlsx, visible_catalog, FLOCK_RECORD_COUNT, FLOCK_RECORD_COUNT_LABEL, transaction_type_options,
-    quota_account_label,
 )
 from app.services.current_producer_quota_summary import build_current_producer_quota_summary, BASIS_NOTE, LEASE_NOTE, MEASURES as CURRENT_QUOTA_MEASURES
 from app.services.report_producers import producer_options, producer_line
@@ -102,7 +103,9 @@ def template_record_selector(entity: str):
     if frame.empty:
         st.info(f"No {entity.replace('_', ' ').title()} records are available for selection.")
         return
-    options = {f"{row.get(label) or row[key]} · {str(row[key])[:8]}": row[key] for row in frame.to_dict("records")}
+    options = unique_identity_options(((stored_text(row.get(label)) or 'Unnamed record', row[key])
+        for row in frame.to_dict('records'))) if entity in {'ACCOUNT','FLOCK'} else {
+        f"{row.get(label) or row[key]} · {str(row[key])[:8]}": row[key] for row in frame.to_dict('records')}
     chosen = st.selectbox("Source record", list(options), key=f"report_template_{entity}")
     st.caption(f"Selected stable record ID: {options[chosen]}")
     st.warning("The official template, wording, branding, declarations and signatures have not been supplied. Document generation is disabled.")
@@ -189,7 +192,7 @@ if section == "Report Library":
                 unit = view_options[0].selectbox('Unit of Measure',UNITS,key=prefix+'_unit')
                 weekly_only = view_options[1].checkbox('Weekly totals only',value=False,key=prefix+'_weekly_only')
             if prefix == 'production_management_grader':
-                account_options = {str(row['ACCOUNT_ID']):quota_account_label(row) for row in source_accounts.to_dict('records')}
+                account_options = {identity:label for label,identity in producer_options(source_accounts).items()}
                 selected_accounts = st.multiselect('Account',list(account_options),default=list(account_options),format_func=account_options.get,key=prefix+'_accounts')
                 selected_type = st.selectbox('Marketing Type',list(MARKETING_TYPES),index=list(MARKETING_TYPES).index('Regulated'),key=prefix+'_marketing')
                 types = [selected_type]
@@ -200,6 +203,7 @@ if section == "Report Library":
                 except ValueError as exc:
                     options = {}
                     st.info(str(exc))
+                options = {identity:label for label,identity in unique_identity_options((label,identity) for identity,label in options.items()).items()}
                 grader_key = st.selectbox('Grading Station',[None,*sorted(options,key=lambda key:(options[key],key))],format_func=lambda key:options.get(key,'Select a Grading Station'),key=prefix+'_grader')
                 if grader_key is None:
                     st.info('Select a Grading Station to run this report.' if options else 'No Grading Station data is available for the selected weeks.')
@@ -706,10 +710,14 @@ elif section == "Customize Report":
     selected_fields = [labels[label] for label in selected_labels]
 
     accounts = repo.get_accounts(); farm_locations = repo.get_farm_locations(); facilities = repo.get_facilities(); flocks = repo.get_flocks()
-    account_options = {"All": None, **{f"{stored_text(r.ORGANIZATION_NAME) or ''} · {str(r.ACCOUNT_ID)[:8]}": r.ACCOUNT_ID for r in accounts.itertuples()}}
-    farm_location_options = {"All": None, **{f"{r.LOCATION_NAME} · {str(r.FARM_LOCATION_ID)[:8]}": r.FARM_LOCATION_ID for r in farm_locations.itertuples()}}
-    facility_options = {"All": None, **{f"{r.FACILITY_NAME} · {str(r.FACILITY_ID)[:8]}": r.FACILITY_ID for r in facilities.itertuples()}}
-    flock_options = {"All": None, **{f"{r.FLOCK_NUMBER} · {str(r.FLOCK_ID)[:8]}": r.FLOCK_ID for r in flocks.itertuples()}}
+    account_options = {"All": None, **unique_identity_options(
+        ((stored_text(getattr(r, 'ORGANIZATION_NAME')) or 'Unnamed record', getattr(r, 'ACCOUNT_ID')) for r in accounts.itertuples()), reserved_labels=('All',))}
+    farm_location_options = {"All": None, **unique_identity_options(
+        ((stored_text(getattr(r, 'LOCATION_NAME')) or 'Unnamed record', getattr(r, 'FARM_LOCATION_ID')) for r in farm_locations.itertuples()), reserved_labels=('All',))}
+    facility_options = {"All": None, **unique_identity_options(
+        ((stored_text(getattr(r, 'FACILITY_NAME')) or 'Unnamed record', getattr(r, 'FACILITY_ID')) for r in facilities.itertuples()), reserved_labels=('All',))}
+    flock_options = {"All": None, **unique_identity_options(
+        ((stored_text(getattr(r, 'FLOCK_NUMBER')) or 'Unnamed record', getattr(r, 'FLOCK_ID')) for r in flocks.itertuples()), reserved_labels=('All',))}
     filters = {}
     filter_cols = st.columns(4)
     account_label = "Producer Account" if dataset == "Production Records" else "Flock Account" if dataset in {"Flocks", "Flock Transactions"} else "Owner or Related Account" if dataset=="Quota Transactions" else "Account"

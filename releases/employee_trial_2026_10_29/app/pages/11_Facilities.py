@@ -35,7 +35,7 @@ facilities = repo.get_facilities()
 accounts = repo.get_accounts()
 account_names = {row.ACCOUNT_ID: row.ORGANIZATION_NAME for row in accounts.itertuples()}
 account_registrations = {row.ACCOUNT_ID: row.REGISTRATION_NUMBER for row in accounts.itertuples()}
-account_options = {f"{row.ORGANIZATION_NAME} · {row.REGISTRATION_NUMBER or row.ACCOUNT_ID[:8]}": row.ACCOUNT_ID for row in accounts.itertuples()}
+account_options = unique_identity_options(((stored_text(row.ORGANIZATION_NAME) or 'Unnamed Account', row.ACCOUNT_ID) for row in accounts.itertuples()), reserved_labels=('All', 'Unassigned', 'Not selected'))
 farm_location_names = {}
 if view.name in {"list", "detail"}:
     farm_location_names = {row.FARM_LOCATION_ID: row.LOCATION_NAME for row in repo.get_farm_locations().itertuples()}
