@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.services.selector_options import unique_identity_options
+
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
@@ -29,10 +31,7 @@ repo = st.session_state.repo
 view = read_record_view()
 accounts = repo.get_accounts()
 account_names = dict(zip(accounts.get("ACCOUNT_ID", []), accounts.get("ORGANIZATION_NAME", [])))
-account_options = {
-    f"{row.ORGANIZATION_NAME} · {row.REGISTRATION_NUMBER or str(row.ACCOUNT_ID)[:8]}": row.ACCOUNT_ID
-    for row in accounts.itertuples()
-}
+account_options = unique_identity_options(((stored_text(row.ORGANIZATION_NAME) or 'Unnamed Account', row.ACCOUNT_ID) for row in accounts.itertuples()), reserved_labels=('All', 'Unassigned', 'Not selected'))
 
 
 def option_index(options, value):

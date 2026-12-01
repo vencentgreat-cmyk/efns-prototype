@@ -25,15 +25,17 @@ def flock_sources(flocks, transactions, accounts, account_ids=None, account_id=N
     return flocks, transactions, select_rows(accounts,'ACCOUNT_ID',identities)
 
 
-def producer_options(accounts):
-    return unique_identity_options(((f"{text(row.get('ORGANIZATION_NAME')) or 'Unnamed Account'} · {text(row.get('REGISTRATION_NUMBER')) or 'No registration number'}", row['ACCOUNT_ID'])
+def producer_options(accounts, *, with_registration=False):
+    # Export parameter text retains its existing wording independently of selectors.
+    return unique_identity_options((((f"{text(row.get('ORGANIZATION_NAME')) or 'Unnamed Account'} · {text(row.get('REGISTRATION_NUMBER')) or 'No registration number'}"
+        if with_registration else text(row.get('ORGANIZATION_NAME')) or 'Unnamed Account'), row['ACCOUNT_ID'])
         for row in accounts.to_dict('records')), reserved_labels=('All',))
 
 
 def producer_line(accounts, account_ids=None):
     identities = selected_ids(account_ids)
     if identities is None: return 'Producers: All'
-    names = [label for label, identity in producer_options(accounts).items() if guid(identity) in identities]
+    names = [label for label, identity in producer_options(accounts, with_registration=True).items() if guid(identity) in identities]
     names = sorted(names,key=str.casefold)
     shown, length = [], 0
     for name in names:

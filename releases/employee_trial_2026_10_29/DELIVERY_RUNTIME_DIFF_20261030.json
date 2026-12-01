@@ -26,9 +26,9 @@
     {
       "path": "app/pages/11_Facilities.py",
       "status": "MODIFIED",
-      "reason": "R3 F6: current-first historical Facility-type filter union only; unchanged new-entry type choices and all save paths. Parent list/Summary additionally expose stored Housing System read-only with the Facility Type label; edit, filter and Report Center export behavior unchanged. Legacy display-only list order, Facility Layout wording, friendly labels and stored field Summary rows; form options/save behavior unchanged. Legacy Facility entry choices and existing maintained field controls, optional Farm Location, unchanged save/revision/audit/permission helpers and historical/unshown-field preservation.",
+      "reason": "R3 F6: current-first historical Facility-type filter union only; unchanged new-entry type choices and all save paths. Parent list/Summary additionally expose stored Housing System read-only with the Facility Type label; edit, filter and Report Center export behavior unchanged. Legacy display-only list order, Facility Layout wording, friendly labels and stored field Summary rows; form options/save behavior unchanged. Legacy Facility entry choices and existing maintained field controls, optional Farm Location, unchanged save/revision/audit/permission helpers and historical/unshown-field preservation. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
       "baseline_lf_sha256": "029972a156e38efe9a6f92fef4cae4909af42df7506e36aba1fe6271ebe86f84",
-      "candidate_lf_sha256": "673b344555c41d18c53f63e626ebbea70758fd15fca5c9279cb7d5ea44890e61"
+      "candidate_lf_sha256": "2824294b01487556af069252a9e5cb55c61a3ad288b90884b1e0c1f074d7432b"
     },
     {
       "path": "app/pages/13_Facility_Details.py",
@@ -68,16 +68,16 @@
     {
       "path": "app/pages/4_Reports.py",
       "status": "MODIFIED",
-      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
+      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "087cd1fb1171d66b95a8067c1a4fccc4816ec477d9ef7eead8a7975302118edb"
+      "candidate_lf_sha256": "87413dff7df7c00fffedea46bc17146c24c54143f3ec546fa521f0d46eacf851"
     },
     {
       "path": "app/pages/5_Flocks.py",
       "status": "MODIFIED",
-      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Display the shared Count selection note and resolved Details observation. Flock Archive/Restore detail control, archive-inclusive detail reads and whole-number latest Count display.",
+      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Display the shared Count selection note and resolved Details observation. Flock Archive/Restore detail control, archive-inclusive detail reads and whole-number latest Count display. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
       "baseline_lf_sha256": "8eb8d27e3379901149137a653c473303f83335812aa634a10c60f9e8bf05afc3",
-      "candidate_lf_sha256": "8105f12c5dbb500b26181c7dca72e792d55f17e43334b98f18017d7ea51a65e9"
+      "candidate_lf_sha256": "8b215db52bee8c074cb2546a1bbee3d1a7291b2188f1a9aeef20ee2506825020"
     },
     {
       "path": "app/pages/6_Flock_Transactions.py",
@@ -89,9 +89,9 @@
     {
       "path": "app/pages/8_Quota_Transactions.py",
       "status": "MODIFIED",
-      "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
+      "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
       "baseline_lf_sha256": "df19ef30b2472d7f0d53fd939f4e12e59c32c2dfe3d3110cdcc0c8435fc82586",
-      "candidate_lf_sha256": "dd79f3877c8b7eec5b08924cacf12998ff8b8232f5123bd3b6bf966ce69c47cc"
+      "candidate_lf_sha256": "493f5365e16c13eb7965658e91f5d0f3840ced598e1ca402863829277659fcd9"
     },
     {
       "path": "app/pages/9_Salmonella_Tests.py",
@@ -117,9 +117,9 @@
     {
       "path": "app/services/report_center.py",
       "status": "MODIFIED",
-      "reason": "Historical type options, Credit Type field and view-only alias-compatible quota grouping/filtering. Flock Summary catalog wording: Friday snapshots.",
+      "reason": "Historical type options, Credit Type field and view-only alias-compatible quota grouping/filtering. Flock Summary catalog wording: Friday snapshots. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
       "baseline_lf_sha256": "9a9256d7a2a0a828081e8145269568d4309865f717ee982ca1fa1eb29dba5641",
-      "candidate_lf_sha256": "8392244bb46724063867061f8dda4804c3b3390ec5c61083c0240b17a7aa88ee"
+      "candidate_lf_sha256": "a6d82f2c799f233fcac1909ea66ec238f57a27ea292891d0309117d778ae9ce0"
     },
     {
       "path": "app/services/revision_history.py",
@@ -245,6 +245,13 @@
       "status": "NEW",
       "reason": "Shared inclusive Halifax recent quota transaction count; future-effective rows excluded.",
       "candidate_lf_sha256": "0df193489cdcbd31e9532996dce26866d2b085d261ee9768f21aed76b034ce33"
+    },
+    {
+      "path": "data/account_relationships.py",
+      "status": "MODIFIED",
+      "reason": "Plain name selector labels, existing stable-ID collision disambiguation, unchanged saved relationship/export values.",
+      "candidate_lf_sha256": "35b19a8c9e743c5b541d5476d1c17031f3a9e1565a2618d9151172b2f1b55ab7",
+      "baseline_lf_sha256": "13ad4b35e99593e1003c2571b669289b6a9f176f112d05e81d2b78f411161330"
     }
   ],
   "follow_up_runtime_changes": [
@@ -1100,8 +1107,8 @@
     {
       "path": "app/pages/7_Quota_Registrations.py",
       "status": "MODIFIED",
-      "reason": "Separate read-only lessee relationship and effective outgoing lease status; unchanged stored transaction table/count. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
-      "candidate_lf_sha256": "565bb2d7f7a512f8134453b1999cf089963c415e616cb2083a72921977503af6"
+      "reason": "Separate read-only lessee relationship and effective outgoing lease status; unchanged stored transaction table/count. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
+      "candidate_lf_sha256": "567fc099659d261096b9435b1e95452b7d084eb0bd3d01e6c27a9856fb2fa7a0"
     },
     {
       "path": "app/services/quota_lease_display.py",
@@ -1140,8 +1147,8 @@
     {
       "path": "app/pages/3_Accounts_Facilities_Flocks.py",
       "status": "MODIFIED",
-      "reason": "2026-11-23 review fixes / complete shipped-file coverage.",
-      "candidate_lf_sha256": "3f319c938c0058e985e5a5aab6612eecf99b54d0fb28097d07bac36017465045"
+      "reason": "2026-11-23 review fixes / complete shipped-file coverage. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
+      "candidate_lf_sha256": "7b0170c1cb813787d847a5198a799d09c96a760808fc10870292daaf14293d66"
     },
     {
       "path": "data/lease_confirmation.py",
@@ -1226,8 +1233,8 @@
     {
       "path": "app/pages/18_Farm_Locations.py",
       "status": "MODIFIED",
-      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged.",
-      "candidate_lf_sha256": "795d9097ae7f63f46ce8951f6e545b53b1ed42c168207af48752556743a25851"
+      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
+      "candidate_lf_sha256": "14a5135549fdb9611343ddb32125690b8f4e62a6919ca3f184c9baae1b56d07f"
     },
     {
       "path": "app/pages/20_EIMS_Reference_Data.py",
@@ -1420,8 +1427,8 @@
     {
       "path": "app/services/report_producers.py",
       "status": "ADDED",
-      "reason": "Producer multiselect, early report source scoping and provincial metric preservation.",
-      "candidate_lf_sha256": "73b8a44edff10e7fec04f8a4eb6df87204691892f70f389eca9a6820f983bd75"
+      "reason": "Producer multiselect, early report source scoping and provincial metric preservation. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged.",
+      "candidate_lf_sha256": "69646a6deba9428584ad13e9fb92120558338db864c2814cc36e25f92adcbb79"
     },
     {
       "path": "tests/test_flock_age_report.py",

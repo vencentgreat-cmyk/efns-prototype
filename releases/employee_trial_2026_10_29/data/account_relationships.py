@@ -4,6 +4,7 @@ Legacy SPENT_FOWL_PLANS text is retained separately. This module does not
 write migrations or silently promote a display-name candidate to a GUID.
 """
 from uuid import UUID
+from app.services.selector_options import unique_identity_options
 from data.producer_identity import text
 from data.repositories.base import RepositoryError
 
@@ -11,15 +12,12 @@ FIELD = 'SPENT_FOWL_PLANS_ACCOUNT_ID'
 
 
 def account_link_options(accounts, current_id=None):
-    options = {'Not selected': None}
-    for row in accounts.to_dict('records'):
-        aid = text(row.get('ACCOUNT_ID'))
-        if aid:
-            options[f"{row.get('ORGANIZATION_NAME') or 'Unnamed Account'} · {aid}"] = aid
+    items = [(text(row.get('ORGANIZATION_NAME')) or 'Unnamed Account', text(row.get('ACCOUNT_ID')))
+             for row in accounts.to_dict('records') if text(row.get('ACCOUNT_ID'))]
     value = text(current_id)
-    if value and value not in options.values():
-        options[f'Unavailable linked Account · {value}'] = value
-    return options
+    if value and value not in {identity for _,identity in items}:
+        items.append(('Unavailable linked Account', value))
+    return {'Not selected': None, **unique_identity_options(items, reserved_labels=('Not selected',))}
 
 
 def validate_spent_fowl_link(repo, record):

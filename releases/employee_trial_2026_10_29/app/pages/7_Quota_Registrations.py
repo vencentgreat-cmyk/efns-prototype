@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.services.selector_options import unique_identity_options
+
 from app.services.quota_display import quota_display_frame
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
@@ -44,10 +46,7 @@ view = read_record_view()
 accounts = repo.get_accounts()
 all_quotas = repo.get_quota_registrations()
 account_names = {row.ACCOUNT_ID: row.ORGANIZATION_NAME for row in accounts.itertuples()}
-account_options = {
-    f"{row.ORGANIZATION_NAME} · {row.REGISTRATION_NUMBER or row.ACCOUNT_ID[:8]}": row.ACCOUNT_ID
-    for row in accounts.itertuples()
-}
+account_options = unique_identity_options(((stored_text(row.ORGANIZATION_NAME) or 'Unnamed Account', row.ACCOUNT_ID) for row in accounts.itertuples()), reserved_labels=('All', 'Unassigned', 'Not selected'))
 
 
 def as_date(value, default=None):
