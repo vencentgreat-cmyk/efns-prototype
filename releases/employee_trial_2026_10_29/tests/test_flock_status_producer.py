@@ -167,8 +167,8 @@ def test_page_selection_summary_exports_and_empty_message(tmp_path,monkeypatch):
     assert result['Permit No'].tolist() == ['Total','45368','45382','45407']
     assert 'FLOCK_ID' not in result
     assert {metric.label:metric.value for metric in app.metric} == {
-        'Inventory Birds':'16560','NFPMC Allocation (province-wide)':'1027985','Provincial Utilization':'1.66%',
-        'Issuance for Province (province-wide)':'1027985','Producers with Quota':'1'}
+        'Inventory Birds':'16,560','NFPMC Allocation (province-wide)':'1,027,985','Provincial Utilization':'1.66%',
+        'Issuance for Province (province-wide)':'1,027,985','Producers with Quota':'1'}
     assert len(app.get('download_button')) == 3
     app.multiselect(key='flock_status_producer_producers').set_value(['a','b']).run()
     app.button(key='run_flock_status_producer').click().run()
