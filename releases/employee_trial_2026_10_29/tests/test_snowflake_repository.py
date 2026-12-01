@@ -115,3 +115,33 @@ def test_production_filters_are_pushed_to_sql():
     assert "REPORTING_WEEK = %s" in captured["sql"]
     assert "EGG_COLOUR = %s" in captured["sql"]
     assert captured["params"] == (5, "Brown")
+
+
+def test_dashboard_recent_quota_scope_matches_repositories_and_archive(monkeypatch):
+    import datetime as dt
+    from app.services.authorized_repository import AuthorizedRepository
+    from data.archive_scope import ArchiveScope
+    from data.repositories.mock import MockRepository
+    from tests.test_report_center import user
+
+    today = dt.date(2026, 12, 1)
+    monkeypatch.setattr('data.dashboard_metrics.halifax_today', lambda: today)
+    dates = [today-dt.timedelta(days=31), today-dt.timedelta(days=30),
+             today-dt.timedelta(days=1), today, today+dt.timedelta(days=1), None, today]
+    transactions = pd.DataFrame({'EFFECTIVE_DATE': dates,
+        'OWNER_ACCOUNT_ID': ['visible']*6 + ['archived']})
+    mock = MockRepository()
+    mock._quota_transactions = transactions
+    monkeypatch.setattr(mock, 'get_quota_transactions', lambda **kwargs: transactions.copy())
+    snowflake = repository_without_connection()
+    monkeypatch.setattr(snowflake, '_query', lambda *args, **kwargs: pd.DataFrame())
+    monkeypatch.setattr(snowflake, 'get_production_summary_metrics', lambda: {'production_record_count': 0})
+    monkeypatch.setattr(snowflake, 'get_quota_registrations', lambda **kwargs: pd.DataFrame())
+    monkeypatch.setattr(snowflake, 'get_quota_transactions', lambda **kwargs: transactions.copy())
+    monkeypatch.setattr(snowflake, 'get_salmonella_tests', lambda **kwargs: pd.DataFrame())
+    protected = AuthorizedRepository(mock, None, user())
+    scope = ArchiveScope(accounts={'archived'}, account_rows=mock._accounts,
+                         facility_rows=mock._facilities, flock_rows=mock._flocks)
+    monkeypatch.setattr(protected, '_current_archive_scope', lambda: scope)
+    assert tuple(repo.get_dashboard_metrics()['recent_quota_transaction_count']
+                 for repo in (mock, snowflake, protected)) == (4, 4, 3)

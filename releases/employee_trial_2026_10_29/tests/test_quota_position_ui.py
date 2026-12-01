@@ -35,7 +35,7 @@ def test_historical_type_filter_and_credit_label_without_blind_sum(chain, tmp_pa
     assert not app.exception and any('**Credit Type**' in md.value for md in app.markdown)
 
 
-def test_flock_latest_multisource_observation_is_not_auto_selected(chain, tmp_path, monkeypatch):
+def test_flock_latest_equal_multisource_observation_is_selected(chain, tmp_path, monkeypatch):
     monkeypatch.setattr('app.services.quota_usage.SHOW_QUOTA_USAGE_PANEL',True)
     repo, account, other, facility, quota, flock, _ = chain
     from data.business_time import halifax_today
@@ -51,6 +51,7 @@ def test_flock_latest_multisource_observation_is_not_auto_selected(chain, tmp_pa
     app.session_state['_efns_record_5_Flocks_id'] = flock
     app.switch_page('app/pages/5_Flocks.py').run()
     assert not app.exception and not app.error
-    assert any('same-day source/quantity conflict' in w.value for w in app.warning)
+    assert not any('conflict' in w.value for w in app.warning)
+    assert any('**Latest Count observation**' in md.value and '10' in md.value for md in app.markdown)
     assert any(m.label == 'Usage percentage' and m.value == 'Not established' for m in app.metric)
     pd.testing.assert_frame_equal(repo._flocks, before)

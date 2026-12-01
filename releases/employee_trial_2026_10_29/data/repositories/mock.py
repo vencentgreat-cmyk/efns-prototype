@@ -9,6 +9,7 @@ from data.quota_types import quota_type_key
 from data.producer_identity import text as optional_reference
 
 from data.archive_scope import archive_checked_import
+from data.dashboard_metrics import recent_quota_transaction_count
 
 import datetime as dt
 import copy
@@ -1637,17 +1638,12 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
         return frame.sort_values("DAY").copy() if "DAY" in frame else frame
 
     def get_dashboard_metrics(self) -> dict:
-        today = dt.date.today()
-        recent_cutoff = today - dt.timedelta(days=30)
-        quota_dates = pd.to_datetime(
-            self._quota_transactions["EFFECTIVE_DATE"], errors="coerce"
-        ).dt.date
         return {
             "active_account_count": int((self._accounts["STATUS"] == "Active").sum()),
             "active_facility_count": int((self._facilities["STATUS"] == "Active").sum()),
             "active_flock_count": int((self._flocks["STATUS"] == "Active").sum()),
             "active_quota_count": len(self.get_quota_registrations(active_only=True)),
-            "recent_quota_transaction_count": int((quota_dates >= recent_cutoff).sum()),
+            "recent_quota_transaction_count": recent_quota_transaction_count(self._quota_transactions),
             "pending_salmonella_count": int(
                 (self._salmonella_tests["TEST_RESULT"] == "Pending").sum()
             ),

@@ -2,7 +2,7 @@
   "status": "LOCAL ONLY; no live query/deployment",
   "baseline": "RELEASE_SOURCE_MANIFEST.json saved deployment, LF-normalized review comparison",
   "baseline_files": 89,
-  "candidate_artifacts": 143,
+  "candidate_artifacts": 144,
   "runtime_changes": [
     {
       "path": "data/importing.py",
@@ -75,9 +75,9 @@
     {
       "path": "app/pages/5_Flocks.py",
       "status": "MODIFIED",
-      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
+      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Display the shared Count selection note and resolved Details observation.",
       "baseline_lf_sha256": "8eb8d27e3379901149137a653c473303f83335812aa634a10c60f9e8bf05afc3",
-      "candidate_lf_sha256": "0642017a26b15d95755663b3de4daf12fe658f0e4d0ff9f855e2ce4336853b53"
+      "candidate_lf_sha256": "21871fe5d3ad1f6febe1c9e5a9c9050ab2c91c7a737c1b0183374f1a5fd894d6"
     },
     {
       "path": "app/pages/6_Flock_Transactions.py",
@@ -159,9 +159,9 @@
     {
       "path": "data/flock_stock.py",
       "status": "NEW",
-      "reason": "Prior PENDING observation-only stock draft; unchanged by this delivery task.",
+      "reason": "Details Count observation selection now reuses the report resolver; report Inventory is unchanged.",
       "baseline_lf_sha256": null,
-      "candidate_lf_sha256": "e923ddd990ed861b73a9b69150b59d35d8ef81502a8c43475160cbaaf21955c0"
+      "candidate_lf_sha256": "5b664f4a95ae6090d84954673a77b0bf0076c3b78355eca3d64f00979d9a48c0"
     },
     {
       "path": "data/migration.py",
@@ -222,16 +222,16 @@
     {
       "path": "data/repositories/mock.py",
       "status": "MODIFIED",
-      "reason": "Existing alias-compatible reads plus shared daily quota validation at commit, before writer, preserving rollback behavior.",
+      "reason": "Existing alias-compatible reads plus shared daily quota validation at commit, before writer, preserving rollback behavior. Use shared inclusive Halifax recent quota transaction count.",
       "baseline_lf_sha256": "0c19af988ddc3596ae25e5e871740bb0b23fddcaceed72d0ec8c82c6d7532330",
-      "candidate_lf_sha256": "b5edd82012f6c217bc511939c73b0f9937884a09f75bd7ffa3269cd2b8b8c281"
+      "candidate_lf_sha256": "83dc879bee79fa767549a73f4ef1b0d0432db857c5f0fa954814a2b3fb798344"
     },
     {
       "path": "data/repositories/snowflake.py",
       "status": "MODIFIED",
-      "reason": "Existing alias-compatible reads plus shared daily quota validation and unique parent checks inside existing commit transaction; no executor/transaction implementation change.",
+      "reason": "Existing alias-compatible reads plus shared daily quota validation and unique parent checks inside existing commit transaction; no executor/transaction implementation change. Use shared inclusive Halifax recent quota transaction count; no SQL changes.",
       "baseline_lf_sha256": "b7f42aa1c5f14fd888d8d7f3ea01f7baacf9850f9bfcb51b4ab04c184f7af5e3",
-      "candidate_lf_sha256": "4ed72d2ddc2b2b6ff1169ffa4d2be2c399c3da091f31b5f3cb40cd3d4576d5f9"
+      "candidate_lf_sha256": "cad8b33a3bbc0409c571e4af6cc6944d8bd7e4a08357120293e40fee948bd128"
     },
     {
       "path": "data/validation.py",
@@ -239,6 +239,12 @@
       "reason": "Shared finite signed nonzero Adjustment, optional Price/counterparty/date rules and changed-field daily quota review helper; comments now identify the enforced rules; behavior unchanged.",
       "baseline_lf_sha256": "97a381b7ef1ed7c844717e5561100894ef195a2b71f0fc96a49112f5b4f1c632",
       "candidate_lf_sha256": "63708ac4a5fe8417c3b215b6708db4b24063a040941ca836b9ade83cd220b6d0"
+    },
+    {
+      "path": "data/dashboard_metrics.py",
+      "status": "NEW",
+      "reason": "Shared inclusive Halifax recent quota transaction count; future-effective rows excluded.",
+      "candidate_lf_sha256": "0df193489cdcbd31e9532996dce26866d2b085d261ee9768f21aed76b034ce33"
     }
   ],
   "follow_up_runtime_changes": [
@@ -918,8 +924,8 @@
     {
       "path": "app/services/authorized_repository.py",
       "status": "MODIFIED",
-      "reason": "Task 3 scoped production replacement / lease void, offline validation and report.",
-      "candidate_lf_sha256": "c6b0e99744694e962e8f7d8c37f6d9b205420d89be723194e3a3b5250fa38fd9"
+      "reason": "Task 3 scoped production replacement / lease void, offline validation and report. Reuse shared recent quota transaction count after existing archive filtering.",
+      "candidate_lf_sha256": "226ce1f0e1b58fb18700f5f43c893188f76583f437cf1d935e2dc2e97d35e925"
     },
     {
       "path": "tests/test_continuity.py",
@@ -1442,8 +1448,8 @@
     {
       "path": "docs/HANDOVER.md",
       "status": "ADDED",
-      "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged.",
-      "candidate_lf_sha256": "ef432b8b3b1754c5090a7ed8b7d3893f868e5268a646e3946edfc40b942ec028"
+      "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged. Document deferred duplicated-business-rule maintenance locations.",
+      "candidate_lf_sha256": "d0ba847b4bf9e9423c27413ee847012e086495e62bfb3d914e059e45ae640043"
     },
     {
       "path": "tests/test_confirmed_quota_position.py",

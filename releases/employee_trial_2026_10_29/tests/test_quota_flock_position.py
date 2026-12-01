@@ -155,8 +155,8 @@ def test_counts_are_observations_type_only_deltas_and_reference_is_not_formula()
 
 
 @pytest.mark.parametrize('rows,reason', [
-    ([ftx(), ftx(source='Board', ident='b')], 'Same-day Count'),
-    ([ftx(), ftx(qty=11, ident='b')], 'Same-day Count'),
+    ([ftx(), ftx(source='Board', ident='b')], None),
+    ([ftx(), ftx(qty=11, ident='b')], 'Count conflict'),
     ([ftx(), dict(ftx(ident='inactive'), RAW_STATECODE='Inactive')], 'Inactive'),
     ([ftx(date=None)], 'date missing'),
     ([ftx(qty=float('nan'))], 'No usable'),
@@ -164,8 +164,12 @@ def test_counts_are_observations_type_only_deltas_and_reference_is_not_formula()
     ([ftx(), ftx('Removal', 20, '2026-06-02', ident='out')], 'negative')])
 def test_stock_conflicts_not_auto_picked(rows, reason):
     result = stock(rows)
-    assert result['candidate_current_stock'] is None
-    assert any(reason in r for r in result['reasons'])
+    if reason is None:
+        assert result['latest_count_quantity'] == 10 and result['count_conflict_dates'] == []
+        assert result['candidate_current_stock'] == 10
+    else:
+        assert result['candidate_current_stock'] is None
+        assert any(reason in r for r in result['reasons'])
 
 
 def test_scope_not_status_does_not_end_or_clear_flock():
