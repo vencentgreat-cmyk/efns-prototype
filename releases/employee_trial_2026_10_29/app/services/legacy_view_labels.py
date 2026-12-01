@@ -26,7 +26,7 @@ LABELS = {
     'CONTACT_PHONE': 'Main Phone', 'CONTACT_NAME': 'Primary Contact',
     'CONTACT_EMAIL': 'Account Email', 'CREATED_AT': 'Created On', 'UPDATED_AT': 'Modified On',
     'BREEDER_ROLE': 'Breeder', 'GRADER_ROLE': 'Grader', 'HATCHERY_ROLE': 'Hatchery',
-    'PRODUCER_ROLE': 'Producer', 'COUNT_SOURCE_LABEL': 'Count Source',
+    'PRODUCER_ROLE': 'Producer', 'COUNT_SOURCE_LABEL': 'Count Type',
 }
 
 

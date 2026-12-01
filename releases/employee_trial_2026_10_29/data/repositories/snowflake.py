@@ -616,7 +616,10 @@ class SnowflakeRepository(ControlledSupplementRepository, FlockDateRepairReposit
     def upsert_flock_transaction(self, record):
         self._guard_applied_quantity_transaction(record.get('FLOCK_TRANSACTION_ID'))
         record = self._normalize_date_fields("FLOCK_TRANSACTION", record)
-        from data.validation import validate_flock_transaction
+        from data.validation import validate_flock_transaction, prepare_count_type
+        from data.record_safety import read_record
+        before = read_record(self, 'FLOCK_TRANSACTION', record['FLOCK_TRANSACTION_ID']) if record.get('FLOCK_TRANSACTION_ID') else None
+        record = prepare_count_type(record, before)
         errors = validate_flock_transaction(self, record)
         if errors: raise RepositoryError(' '.join(errors))
         return self._upsert("FLOCK_TRANSACTION",record,_business=True)

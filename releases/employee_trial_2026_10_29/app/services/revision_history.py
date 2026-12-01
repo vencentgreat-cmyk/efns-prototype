@@ -1,6 +1,7 @@
 """Pure, display-only projection of selected record revisions; no repository I/O."""
 import json
 import pandas as pd
+from app.services.legacy_view_labels import field_label
 
 COLUMNS = ['Changed at (America/Halifax)', 'Changed by', 'Change type', 'Reason',
            'Field', 'Old value', 'New value']
@@ -144,7 +145,7 @@ def revision_changes(df, actor_labels=None):
                   if key.upper() not in IGNORED and not key.startswith('_')
                   and not _same(before.get(key), after.get(key))]
         if fields:
-            rows.extend(dict(context, Field=key, **{'Old value': _display(before.get(key)),
+            rows.extend(dict(context, Field=field_label(key) if key == 'COUNT_SOURCE_LABEL' else key, **{'Old value': _display(before.get(key)),
                                                    'New value': _display(after.get(key))}) for key in fields)
         else:
             rows.append(dict(context, Field='—', **{'Old value': '—', 'New value': '—'}))

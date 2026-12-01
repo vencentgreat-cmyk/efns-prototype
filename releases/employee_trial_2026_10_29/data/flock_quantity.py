@@ -8,7 +8,7 @@ from data.repositories.base import RepositoryError,ConcurrencyError
 from data.repositories.continuity import stable_id,NOW
 from data.source_evidence import evidence_json
 from data.producer_identity import text
-from data.validation import validate_flock_transaction
+from data.validation import validate_flock_transaction, prepare_count_type
 from data.business_time import advance_version_sql
 
 
@@ -25,7 +25,7 @@ def record_current_quantity(repo, record, request_id, expected_updated_at, reaso
     reason=normalize_reason(reason)
     if not confirmed or not request_id or not actor or not actor.get('user_id') or not actor.get('email'):
         raise RepositoryError('An authenticated recorder, request identity and current-quantity confirmation are required.')
-    record=dict(record)
+    record=prepare_count_type(record)
     if record.get('FLOCK_TRANSACTION_ID'):
         raise RepositoryError('Current quantity entry creates a new transaction; existing activity must not be reapplied.')
     errors=validate_flock_transaction(repo,record,current_count=True)
@@ -57,7 +57,7 @@ def record_current_quantity(repo, record, request_id, expected_updated_at, reaso
                 saved=json.loads(saved)
             if saved.get('_QUANTITY_REQUEST')!=fingerprint: raise RepositoryError('This quantity request was already used with different values.')
             actual=existing.iloc[0]
-            if any(text(actual.get(k))!=text(record.get(k)) for k in ('FLOCK_ID','TRANSACTION_TYPE','NOTES')) or Decimal(str(actual.QUANTITY))!=Decimal(str(record['QUANTITY'])) or pd.Timestamp(actual.TRANSACTION_DATE).date()!=business_date:
+            if any(text(actual.get(k))!=text(record.get(k)) for k in ('FLOCK_ID','TRANSACTION_TYPE','NOTES','COUNT_SOURCE_LABEL')) or Decimal(str(actual.QUANTITY))!=Decimal(str(record['QUANTITY'])) or pd.Timestamp(actual.TRANSACTION_DATE).date()!=business_date:
                 raise RepositoryError('The original quantity activity was subsequently edited; inspect history, do not reapply it.')
             return txid
         if current is None: raise RepositoryError('Flock no longer exists.')

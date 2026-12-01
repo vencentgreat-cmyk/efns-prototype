@@ -82,9 +82,9 @@
     {
       "path": "app/pages/6_Flock_Transactions.py",
       "status": "MODIFIED",
-      "reason": "R3 F5: disambiguate colliding Flock labels while preserving normal labels, current-quantity confirmation, CAS and save paths. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "reason": "R3 F5: disambiguate colliding Flock labels while preserving normal labels, current-quantity confirmation, CAS and save paths. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Optional Count Type on Count creation/editing, list/detail labels and explicit clearing on type change; quantity and permission rules unchanged.",
       "baseline_lf_sha256": "a5373c0ae327966158e0d1f14607cdbcee8aadb40bb8eceba8ccfa47b8dbce30",
-      "candidate_lf_sha256": "18cbf0801feacd1a9c5ba98e537471a2f3ca13c78ac0e7f8d0b912a831f62bf3"
+      "candidate_lf_sha256": "f241e0791f9a5382ef2d094ee9c898282eb1b27d99dcfee5c62611b9734a87a9"
     },
     {
       "path": "app/pages/8_Quota_Transactions.py",
@@ -124,9 +124,9 @@
     {
       "path": "app/services/revision_history.py",
       "status": "NEW",
-      "reason": "Pure per-field history display projection with Halifax timestamps, page-scoped actor labels and record-specific selector labels; ignores technical metadata and never returns raw VARIANT columns.",
+      "reason": "Pure per-field history display projection with Halifax timestamps, page-scoped actor labels and record-specific selector labels; ignores technical metadata and never returns raw VARIANT columns. Display Count Type changes using the existing shared label; before/after snapshots unchanged.",
       "baseline_lf_sha256": null,
-      "candidate_lf_sha256": "354c7394909790691349442eea1ec99e1c6b4c07359468cbfae445f46133b231"
+      "candidate_lf_sha256": "163aa0371872a3412c28dce715e725957126a17b5723ecc581ea0150e1258238"
     },
     {
       "path": "app/services/selector_options.py",
@@ -145,9 +145,9 @@
     {
       "path": "data/constants.py",
       "status": "MODIFIED",
-      "reason": "Three canonical quota types and six current transaction choices, plus legacy lease input compatibility. Include Archived in the existing Inactive Flocks saved view for restore reachability.",
+      "reason": "Three canonical quota types and six current transaction choices, plus legacy lease input compatibility. Include Archived in the existing Inactive Flocks saved view for restore reachability. Define manual Count Type choices Producer, Board and EFC in one place.",
       "baseline_lf_sha256": "1a559581d60da2a165859fbe21fac6cb28dceb630ac3b7f28625d65f41a8bd04",
-      "candidate_lf_sha256": "29aec37374f638555657f1159214b8002cb8765fe8372c27c87f9e56b96c8b82"
+      "candidate_lf_sha256": "1c2f87dee247f64ba87eb81f9f8c83b1f88df0d75c2cd701e90b93d7dfc9c9f4"
     },
     {
       "path": "data/flock_quota_import.py",
@@ -201,9 +201,9 @@
     {
       "path": "data/record_safety.py",
       "status": "MODIFIED",
-      "reason": "Signed Adjustment corrections and type-only sign guard; unchanged historical values preserved, with existing CAS/transaction/audit protection retained. Allow Archived Flock status through the existing confirmed revise_record path.",
+      "reason": "Signed Adjustment corrections and type-only sign guard; unchanged historical values preserved, with existing CAS/transaction/audit protection retained. Allow Archived Flock status through the existing confirmed revise_record path. Validate changed manual Count Type, retain unchanged legacy values and clear it through history on Count-to-other edits.",
       "baseline_lf_sha256": "814cc38fb0fba545d419a49e4132d3a5e10fe7d4f5ac6707725df04831e80579",
-      "candidate_lf_sha256": "a7970fb6dedfbe79f84f2250d29c08ad1f75f507eb7a0a10190de787701c8586"
+      "candidate_lf_sha256": "30314865ac2bf44af8aeb8b2892351efcd38d8b87b0b0da10be540b61010a912"
     },
     {
       "path": "data/repositories/base.py",
@@ -222,23 +222,23 @@
     {
       "path": "data/repositories/mock.py",
       "status": "MODIFIED",
-      "reason": "Existing alias-compatible reads plus shared daily quota validation at commit, before writer, preserving rollback behavior. Use shared inclusive Halifax recent quota transaction count.",
+      "reason": "Existing alias-compatible reads plus shared daily quota validation at commit, before writer, preserving rollback behavior. Use shared inclusive Halifax recent quota transaction count. Typed Flock Transaction writes validate Count Type using existing record reads; historical bulk/supplement paths unchanged.",
       "baseline_lf_sha256": "0c19af988ddc3596ae25e5e871740bb0b23fddcaceed72d0ec8c82c6d7532330",
-      "candidate_lf_sha256": "83dc879bee79fa767549a73f4ef1b0d0432db857c5f0fa954814a2b3fb798344"
+      "candidate_lf_sha256": "1932bc1b8c24c089c7b2b20f5a87097813cdff99a80d353b14f32ce0f3188274"
     },
     {
       "path": "data/repositories/snowflake.py",
       "status": "MODIFIED",
-      "reason": "Existing alias-compatible reads plus shared daily quota validation and unique parent checks inside existing commit transaction; no executor/transaction implementation change. Use shared inclusive Halifax recent quota transaction count; no SQL changes.",
+      "reason": "Existing alias-compatible reads plus shared daily quota validation and unique parent checks inside existing commit transaction; no executor/transaction implementation change. Use shared inclusive Halifax recent quota transaction count; no SQL changes. Typed Flock Transaction writes validate Count Type through the existing shared reader and writable model; no SQL definition or connection changes.",
       "baseline_lf_sha256": "b7f42aa1c5f14fd888d8d7f3ea01f7baacf9850f9bfcb51b4ab04c184f7af5e3",
-      "candidate_lf_sha256": "cad8b33a3bbc0409c571e4af6cc6944d8bd7e4a08357120293e40fee948bd128"
+      "candidate_lf_sha256": "fd290963c0afd762d981f877140f39126d234fab2bdcaf1d2bca55f68b550576"
     },
     {
       "path": "data/validation.py",
       "status": "MODIFIED",
-      "reason": "Shared finite signed nonzero Adjustment, optional Price/counterparty/date rules and changed-field daily quota review helper; comments now identify the enforced rules; behavior unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "reason": "Shared finite signed nonzero Adjustment, optional Price/counterparty/date rules and changed-field daily quota review helper; comments now identify the enforced rules; behavior unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Shared manual Count Type preparation accepts supported/blank choices and preserves unchanged historical labels.",
       "baseline_lf_sha256": "97a381b7ef1ed7c844717e5561100894ef195a2b71f0fc96a49112f5b4f1c632",
-      "candidate_lf_sha256": "a8ef36f1774146876d45b42aee3d45eabd535be0fa809b2833111c1b1ec8b210"
+      "candidate_lf_sha256": "24c5241a42d531b355eb40c097e1b825aaf9fe4a59dcdf0bf973473d5f60fb5a"
     },
     {
       "path": "data/dashboard_metrics.py",
@@ -453,8 +453,8 @@
     {
       "path": "tests/test_flock_status_producer.py",
       "status": "MODIFIED",
-      "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "a0201d994e0ce120a12473c904d8e2c087f1f8c1fa2c2b6f49bcdb4f6fed1639"
+      "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation. Update only expected metric strings for intentional thousands separators.",
+      "candidate_lf_sha256": "2983f85b3a38a34457b175d0a4a4b8f72d406d18e5d86b75660a3e356028753c"
     },
     {
       "path": "tests/test_production_reports.py",
@@ -731,8 +731,8 @@
     {
       "path": "app/services/legacy_view_labels.py",
       "status": "NEW",
-      "reason": "Presentation-only shared legacy column order and readable labels; source/export column keys unchanged.",
-      "candidate_lf_sha256": "4447cd1aa724fdeae049dbe7f735de6ec5cefad412ff1f38289e3a6ef1f22dc7"
+      "reason": "Presentation-only shared legacy column order and readable labels; source/export column keys unchanged. Use Count Type as the display label for COUNT_SOURCE_LABEL without renaming stored/report fields.",
+      "candidate_lf_sha256": "c09e4f8faaa7fefae405cfa2fef0a35d044f7ff627dc6da51ef3499745d849dc"
     },
     {
       "path": "app/navigation.py",
@@ -1355,8 +1355,8 @@
     {
       "path": "data/flock_quantity.py",
       "status": "MODIFIED",
-      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting.",
-      "candidate_lf_sha256": "dc6f61a823628af33a63df39f3bff525b3da903234467f0fcbff05a195c09fb4"
+      "reason": "Update Boxes presentation, dated Count/Removal application, new Delivery default and lossless quota count formatting. Validate optional Count Type in confirmed quantity payloads and retry verification; quantity/date/locking rules unchanged.",
+      "candidate_lf_sha256": "0cae4de2b0104209791eef19cd3f1fbb688470e82f719c4748702be08c52437a"
     },
     {
       "path": "tests/test_account_usage_quantity.py",
