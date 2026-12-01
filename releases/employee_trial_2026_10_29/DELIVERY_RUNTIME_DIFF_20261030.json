@@ -119,7 +119,7 @@
       "status": "MODIFIED",
       "reason": "Historical type options, Credit Type field and view-only alias-compatible quota grouping/filtering. Flock Summary catalog wording: Friday snapshots.",
       "baseline_lf_sha256": "9a9256d7a2a0a828081e8145269568d4309865f717ee982ca1fa1eb29dba5641",
-      "candidate_lf_sha256": "740d7c84e9f602c33b5a0ffdf4d36f91e8b1cd89f3cd7bd510af6d2f0e950606"
+      "candidate_lf_sha256": "8392244bb46724063867061f8dda4804c3b3390ec5c61083c0240b17a7aa88ee"
     },
     {
       "path": "app/services/revision_history.py",
@@ -324,7 +324,7 @@
       "path": "app/services/report_pdf.py",
       "status": "NEW",
       "reason": "Shared presentation-only SSRS-style PDF renderer using exact CSV cell text, bounded row count, fitting, pagination and Halifax footer.",
-      "candidate_lf_sha256": "98c0d65b31fffc20ca106d73b7cf1aa75022a6bf85d0d95c2cdd8bd301e5b023"
+      "candidate_lf_sha256": "e1fe9eac478375c4bc3af942be4c85d53c0acc058e66c7d2aaccb54e9581fd1e"
     },
     {
       "path": "app/services/report_pdf_ui.py",
@@ -841,13 +841,13 @@
       "path": "app/services/production_presentation.py",
       "status": "NEW",
       "reason": "Pure row-level Boxes conversion, weekly presentation and unit metadata; Dozens calculations remain untouched.",
-      "candidate_lf_sha256": "2d936cf991cb7aea55a447e2e12c2f4266fbd92f1d53fd3a10fd5d26b2027768"
+      "candidate_lf_sha256": "abda5dd56d69f216919ab213b689b8ddd9f93f2101ad25b9791323456533bd74"
     },
     {
       "path": "tests/test_production_units_week_totals.py",
       "status": "NEW",
       "reason": "Synthetic unit, total, CSV/XLSX/PDF and UI invariants.",
-      "candidate_lf_sha256": "e889115ba9be0530196c67e985060e2d318879ae58d8499724ddeea741c23d3f"
+      "candidate_lf_sha256": "6115372187a4d9082cc784a8187777644db4da30ae5e9e61ba0a6028dcd25c57"
     },
     {
       "path": "tests/test_producers_over_quota_overall_total.py",
@@ -1443,7 +1443,7 @@
       "path": "docs/HANDOVER.md",
       "status": "ADDED",
       "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged.",
-      "candidate_lf_sha256": "2b3beec7efab2fc0206d9d78679e52f8c75ca0d7d7ff8ab9413dafd477fe2bae"
+      "candidate_lf_sha256": "ef432b8b3b1754c5090a7ed8b7d3893f868e5268a646e3946edfc40b942ec028"
     },
     {
       "path": "tests/test_confirmed_quota_position.py",

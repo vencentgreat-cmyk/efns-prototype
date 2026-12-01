@@ -131,10 +131,7 @@ def pdf_display_rows(frame,report_id=None):
     for row in rows[1:]:
         for index in positions:
             value = row[index]
-            if frame.attrs.get('unit') == 'Boxes' and report_id in PRODUCTION_REPORT_IDS and QUANTITY.fullmatch(value):
-                row[index] = format(Decimal(value.replace(',', '')), ',f')
-            else:
-                row[index]=group_quantity(value)
+            row[index]=group_quantity(value)
     return rows
 
 
