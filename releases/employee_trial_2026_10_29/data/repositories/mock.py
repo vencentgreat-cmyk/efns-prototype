@@ -434,7 +434,10 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
     @serialized_write
     def upsert_flock_transaction(self, record: dict) -> str:
         self._guard_applied_quantity_transaction(record.get('FLOCK_TRANSACTION_ID'))
-        from data.validation import validate_flock_transaction
+        from data.validation import validate_flock_transaction, prepare_count_type
+        from data.record_safety import read_record
+        before = read_record(self, 'FLOCK_TRANSACTION', record['FLOCK_TRANSACTION_ID']) if record.get('FLOCK_TRANSACTION_ID') else None
+        record = prepare_count_type(record, before)
         errors = validate_flock_transaction(self, record)
         if errors:
             raise ValueError(' '.join(errors))

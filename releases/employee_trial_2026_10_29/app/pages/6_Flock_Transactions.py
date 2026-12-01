@@ -12,7 +12,7 @@ from app.auth import require_operational_page, can_current
 from app.security import Permission
 from app.navigation import format_timestamp, list_command_bar, open_module, open_view, read_record_view, record_command_bar, selected_row_index, timestamp_column
 from app.ui import apply_theme, clear_widget_prefix, page_header, show_data_error, optional_form_date
-from data.constants import FLOCK_TRANSACTION_TYPES
+from data.constants import FLOCK_TRANSACTION_TYPES, FLOCK_COUNT_TYPES
 from data.flock_quantity import latest_count_date
 from data.repositories import get_repository
 from app.services.selector_options import unique_identity_options
@@ -69,7 +69,7 @@ if view.name == "list":
     else:
         display = display.reset_index(drop=True); st.session_state.flock_tx_row_ids = display["FLOCK_TRANSACTION_ID"].tolist()
         display["TRANSACTION"] = display.apply(lambda row: f"{row['TRANSACTION_TYPE']} · {str(row['FLOCK_TRANSACTION_ID'])[:8]}", axis=1)
-        st.dataframe(quota_display_frame(display[["TRANSACTION", "FLOCK_NUMBER", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]]), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_tx_grid", column_config=quota_column_config(display[["TRANSACTION", "FLOCK_NUMBER", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]], {"TRANSACTION": "Transaction", "FLOCK_NUMBER": "Flock", "CREATED_AT": timestamp_column("Created On")}), placeholder='—')
+        st.dataframe(quota_display_frame(display[["TRANSACTION", "FLOCK_NUMBER", "COUNT_SOURCE_LABEL", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]]), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_tx_grid", column_config=quota_column_config(display[["TRANSACTION", "FLOCK_NUMBER", "COUNT_SOURCE_LABEL", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]], {"TRANSACTION": "Transaction", "FLOCK_NUMBER": "Flock", "COUNT_SOURCE_LABEL": "Count Type", "CREATED_AT": timestamp_column("Created On")}), placeholder='—')
 else:
     current = get_record(view.record_id) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None: st.error("The requested Transaction could not be found."); st.stop()
@@ -87,7 +87,7 @@ else:
                 st.markdown(f"**Flock**  \n{flock_names.get(current['FLOCK_ID'], 'Unknown')}")
                 st.markdown(f"**Transaction Type**  \n{current['TRANSACTION_TYPE']}")
                 count_source = current.get("COUNT_SOURCE_LABEL")
-                st.markdown(f"**Count Source**  \n{count_source if pd.notna(count_source) else 'Not supplied'}")
+                st.markdown(f"**Count Type**  \n{count_source if pd.notna(count_source) else 'Not supplied'}")
                 st.markdown(f"**Quantity**  \n{quota_count_text(current['QUANTITY'])}")
                 st.markdown(f"**Transaction Date**  \n{current['TRANSACTION_DATE']}")
                 st.markdown(f"**Notes**  \n{current.get('NOTES') or '—'}")
@@ -112,6 +112,12 @@ else:
         with st.container(border=True):
             flock_label = st.selectbox("Flock *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="flock_tx_form_flock")
             transaction_type = st.selectbox("Transaction Type *", stored_options(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(list(FLOCK_TRANSACTION_TYPES), current.get("TRANSACTION_TYPE"))), key="flock_tx_form_type")
+            count_type = None
+            if transaction_type == 'Count':
+                count_type_options = [None, *FLOCK_COUNT_TYPES]
+                count_type = st.selectbox('Count Type', stored_options(count_type_options,current.get('COUNT_SOURCE_LABEL'),bool(view.record_id)),
+                    index=stored_index(count_type_options,current.get('COUNT_SOURCE_LABEL')) if view.record_id else 0,
+                    format_func=lambda value: '—' if value is None else value, key='flock_tx_form_count_type')
             quantity_minimum=0 if transaction_type == 'Count' else 1
             stored_quantity=current.get('QUANTITY')
             quantity_default=1 if stored_quantity is None or pd.isna(stored_quantity) else int(stored_quantity)
@@ -154,10 +160,14 @@ else:
                 st.session_state['flock_tx_form_quantity_intent']=bool(apply_current)
                 quantity_reason=st.text_input('Reason/evidence for current quantity (optional)',key='flock_tx_form_quantity_reason')
                 st.session_state.setdefault('flock_tx_form_quantity_request',uuid.uuid4().hex)
-        capture_form('flock_tx_form_',current,{'FLOCK_ID': ['flock_tx_form_flock'], 'TRANSACTION_TYPE': ['flock_tx_form_type'], 'QUANTITY': ['flock_tx_form_quantity'], 'TRANSACTION_DATE': ['flock_tx_form_date'], 'NOTES': ['flock_tx_form_notes']})
+        capture_form('flock_tx_form_',current,{'FLOCK_ID': ['flock_tx_form_flock'], 'TRANSACTION_TYPE': ['flock_tx_form_type'], 'COUNT_SOURCE_LABEL': ['flock_tx_form_count_type','flock_tx_form_type'], 'QUANTITY': ['flock_tx_form_quantity'], 'TRANSACTION_DATE': ['flock_tx_form_date'], 'NOTES': ['flock_tx_form_notes']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='flock_tx_form_revision_reason')
         if action == "save":
             record = {"FLOCK_TRANSACTION_ID": view.record_id, "FLOCK_ID": flock_options[flock_label], "TRANSACTION_TYPE": transaction_type, "QUANTITY": quantity, "TRANSACTION_DATE": transaction_date, "NOTES": notes or None}
+            if transaction_type == 'Count':
+                record['COUNT_SOURCE_LABEL'] = count_type
+            elif current.get('TRANSACTION_TYPE') == 'Count':
+                record['COUNT_SOURCE_LABEL'] = None
             if not view.record_id: record.pop("FLOCK_TRANSACTION_ID")
             else: record["EXPECTED_UPDATED_AT"] = st.session_state.get(expected_key)
             try:

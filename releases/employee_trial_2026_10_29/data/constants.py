@@ -21,6 +21,7 @@ QUOTA_TRANSACTION_INPUT_TYPES = (*QUOTA_TRANSACTION_TYPES, 'Lease In', 'Lease Ou
 QUOTA_LEASE_TYPES = ("Fixed Term", "Open Ended", "Seasonal")
 SALMONELLA_RESULTS = ("Pending", "Negative", "Positive", "Inconclusive")
 FLOCK_TRANSACTION_TYPES = ("Count", "Delivery", "Removal", "Sale")
+FLOCK_COUNT_TYPES = ("Producer", "Board", "EFC")
 
 # Shared saved-view definitions.  Several provisional entities have lifecycle
 # values in addition to Active/Inactive; the inactive view intentionally means

@@ -81,6 +81,9 @@ def validate_edit(repo,entity,before,changes):
     """Validate newly changed fields, never reclassify untouched historical data."""
     from data.constants import FLOCK_STATUSES,FLOCK_QUOTA_TYPES,EGG_COLOURS,QUOTA_TYPES,SALMONELLA_RESULTS,FLOCK_TRANSACTION_TYPES,QUOTA_TRANSACTION_TYPES
     from data.repositories.snowflake import MODEL,DATE_FIELDS,normalize_numeric_bind
+    if entity=='FLOCK_TRANSACTION':
+        from data.validation import prepare_count_type
+        changes=prepare_count_type(changes,before)
     updated=dict(before,**changes)
     if not set(changes)<=set(MODEL[entity][1].split()):raise RepositoryError('Unknown or immutable attribute.')
     required={
@@ -163,6 +166,9 @@ def create_once(repo,entity,record,request_id,actor):
     key=MODEL[entity][0]
     if record.get(key):raise RepositoryError('Creation cannot overwrite an existing target ID.')
     values={k:v for k,v in record.items() if k!=key}
+    if entity=='FLOCK_TRANSACTION':
+        from data.validation import prepare_count_type
+        values=prepare_count_type(values)
     if not set(values)<=set(MODEL[entity][1].split()):raise RepositoryError('Unknown or immutable creation field.')
     target=stable_id('record-create',entity,request_id);revision=stable_id('record-create-revision',entity,request_id)
     fingerprint=evidence_json(dict(record=values,actor=actor_id(actor)))

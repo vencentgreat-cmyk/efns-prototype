@@ -192,6 +192,27 @@ def validate_quota_registration(repo: "BaseRepository", record: dict) -> list[st
     return errors
 
 
+def prepare_count_type(record: dict, before: dict | None = None) -> dict:
+    """Validate manual Count Type changes without reclassifying historical labels."""
+    from data.constants import FLOCK_COUNT_TYPES
+    from data.business_time import same_value
+    result = dict(record)
+    field = 'COUNT_SOURCE_LABEL'
+    kind = result.get('TRANSACTION_TYPE', (before or {}).get('TRANSACTION_TYPE'))
+    if kind != 'Count':
+        if before and before.get('TRANSACTION_TYPE') == 'Count':
+            result[field] = None
+        else:
+            result.pop(field, None)
+    elif field in result and (before is None or not same_value(result[field], before.get(field))):
+        value = result[field]
+        value = None if value is None or pd.isna(value) else str(value).strip() or None
+        if value is not None and (len(value) > 255 or value not in FLOCK_COUNT_TYPES):
+            raise ValueError('Count Type must be Producer, Board, EFC or blank (maximum 255 characters).')
+        result[field] = value
+    return result
+
+
 def validate_flock_transaction(repo: "BaseRepository", record: dict, *, current_count=False) -> list[str]:
     """Ordinary entry stays positive; only confirmed current Count admits zero."""
     errors = []
