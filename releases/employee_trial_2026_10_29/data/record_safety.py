@@ -103,6 +103,7 @@ def validate_edit(repo,entity,before,changes):
         if field in changes:
             from data.quota_types import supported_quota_type
             valid = supported_quota_type(changes[field]) if field in {'QUOTA_TYPE','FLOCK_QUOTA_TYPE'} else changes[field] in allowed
+            if entity == 'FLOCK' and field == 'STATUS' and changes[field] == 'Archived': valid = True
             if not valid:raise RepositoryError(f'{field} must use a supported choice when changed.')
     for field in set(DATE_FIELDS.get(entity,()))&set(changes):
         from data.repositories.snowflake import normalize_date_bind

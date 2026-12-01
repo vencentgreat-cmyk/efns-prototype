@@ -75,9 +75,9 @@
     {
       "path": "app/pages/5_Flocks.py",
       "status": "MODIFIED",
-      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Display the shared Count selection note and resolved Details observation.",
+      "reason": "Latest Count observations/conflicts; guarded draft failure; concise caption with details in calculation expander. Original navigation unchanged. Legacy display labels/order only; original stored values, filters, selection, save payloads and Report Center exports retained. Main-list null rendering uses Streamlit native em-dash placeholder only; unchanged Arrow values and exports. Permit-only Flock entry and readonly edit, create-only page duplicate guard, exact role-account Hatchery/Breeder names; existing identifiers, writer/audit/permission/export logic retained. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Display the shared Count selection note and resolved Details observation. Flock Archive/Restore detail control, archive-inclusive detail reads and whole-number latest Count display.",
       "baseline_lf_sha256": "8eb8d27e3379901149137a653c473303f83335812aa634a10c60f9e8bf05afc3",
-      "candidate_lf_sha256": "21871fe5d3ad1f6febe1c9e5a9c9050ab2c91c7a737c1b0183374f1a5fd894d6"
+      "candidate_lf_sha256": "8105f12c5dbb500b26181c7dca72e792d55f17e43334b98f18017d7ea51a65e9"
     },
     {
       "path": "app/pages/6_Flock_Transactions.py",
@@ -145,9 +145,9 @@
     {
       "path": "data/constants.py",
       "status": "MODIFIED",
-      "reason": "Three canonical quota types and six current transaction choices, plus legacy lease input compatibility.",
+      "reason": "Three canonical quota types and six current transaction choices, plus legacy lease input compatibility. Include Archived in the existing Inactive Flocks saved view for restore reachability.",
       "baseline_lf_sha256": "1a559581d60da2a165859fbe21fac6cb28dceb630ac3b7f28625d65f41a8bd04",
-      "candidate_lf_sha256": "9112815c254ffb885be76000272a965f81d179575326a64a811523cec10cc555"
+      "candidate_lf_sha256": "29aec37374f638555657f1159214b8002cb8765fe8372c27c87f9e56b96c8b82"
     },
     {
       "path": "data/flock_quota_import.py",
@@ -201,9 +201,9 @@
     {
       "path": "data/record_safety.py",
       "status": "MODIFIED",
-      "reason": "Signed Adjustment corrections and type-only sign guard; unchanged historical values preserved, with existing CAS/transaction/audit protection retained.",
+      "reason": "Signed Adjustment corrections and type-only sign guard; unchanged historical values preserved, with existing CAS/transaction/audit protection retained. Allow Archived Flock status through the existing confirmed revise_record path.",
       "baseline_lf_sha256": "814cc38fb0fba545d419a49e4132d3a5e10fe7d4f5ac6707725df04831e80579",
-      "candidate_lf_sha256": "ff20587c5ef405ec18906b3e68b642471200c923a14c14712a0fa3146881785b"
+      "candidate_lf_sha256": "a7970fb6dedfbe79f84f2250d29c08ad1f75f507eb7a0a10190de787701c8586"
     },
     {
       "path": "data/repositories/base.py",
@@ -1382,14 +1382,14 @@
     {
       "path": "app/services/archive_visibility.py",
       "status": "ADDED",
-      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
-      "candidate_lf_sha256": "7b6ba82421e9bd71eab71a22c46737afe663e64ed3935610ad7d4559285c18dd"
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection. Historical Include archived restores pre-archive Flock lifecycle status in the read-only report source projection.",
+      "candidate_lf_sha256": "0270f8a34e25328ad94cc16a2381034bf89904db403d291c9f46b7f4a99df7ff"
     },
     {
       "path": "data/archive_scope.py",
       "status": "ADDED",
-      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
-      "candidate_lf_sha256": "68416c28e103f887f13dc9d45cc45e7a741b851d3fad5e792663027f159f7d8d"
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection. Apply existing archive confirmation guard and active nonzero warning to individual Flocks.",
+      "candidate_lf_sha256": "50e8173c7af3db3cd1e46b18956f6048feb871e856fd7eaf19f846359c22102d"
     },
     {
       "path": "data/repositories/controlled_supplements.py",
@@ -1543,7 +1543,7 @@
       "path": "tests/test_farm_locations.py",
       "status": "MODIFIED",
       "reason": "Synthetic fixture and documentation identifiers; numeric measures, dates and application behavior preserved.",
-      "candidate_lf_sha256": "d9ac81ef7faeaed0b5f781052bc895a8cd354e80c14f79b26f2acf6748bb5061"
+      "candidate_lf_sha256": "447be682cec7c92b063d245b69df4f8cbbdb537bfdac266a9b1c827b2b1b2c07"
     },
     {
       "path": "tests/test_flock_disposals_fix.py",

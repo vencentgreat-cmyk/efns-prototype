@@ -44,7 +44,7 @@ def test_farm_location_validation_and_account_delete_protection():
 
 def test_saved_views_and_dynamic_roles_are_repository_driven():
     repo = MockRepository()
-    assert SAVED_VIEW_STATUS_GROUPS["FLOCK"]["inactive"] == ("Planned", "Depopulated")
+    assert SAVED_VIEW_STATUS_GROUPS["FLOCK"]["inactive"] == ("Planned", "Depopulated", "Archived")
     for role_field, _label in ACCOUNT_ROLE_FIELDS:
         result = repo.get_accounts(statuses=("Active",), role_field=role_field)
         if not result.empty:

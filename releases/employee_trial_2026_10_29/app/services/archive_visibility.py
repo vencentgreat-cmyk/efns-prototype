@@ -27,7 +27,14 @@ class ArchiveReadView:
             @wraps(method)
             def read(*args,**kwargs):
                 if hasattr(self._repo,'_archive_read_cache'): kwargs['include_archived'] = True
-                return method(*args,**kwargs)
+                value = method(*args,**kwargs)
+                if name == 'get_flocks' and isinstance(value, pd.DataFrame) and 'STATUS' in value:
+                    value = value.copy()
+                    # Archive is visibility, not a business-effective lifecycle change.
+                    # Explicit historical opt-in uses the status saved before archive.
+                    for index, row in value.loc[value.STATUS.map(is_archived)].iterrows():
+                        value.at[index, 'STATUS'] = restore_status(self._repo, 'FLOCK', row['FLOCK_ID'])
+                return value
             return read
         return method
 
