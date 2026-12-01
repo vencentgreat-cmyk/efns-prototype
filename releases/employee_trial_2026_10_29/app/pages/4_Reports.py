@@ -588,9 +588,13 @@ if section == "Report Library":
                 for parameter in result.attrs.get('producer_parameters', []): st.caption(parameter)
                 st.caption(st.session_state[handler+'_parameters'])
                 summary = st.session_state.get(handler+'_summary')
+                summary_metrics = []
                 if summary is not None:
                     for label in ('Inventory Birds', 'NFPMC Allocation', 'Provincial Utilization', 'Issuance for Province', 'Producers with Quota'):
-                        st.metric(label+' (province-wide)' if label in {'NFPMC Allocation','Issuance for Province'} else label, quota_count_text(summary[label]) if summary[label] is not None else '—')
+                        metric_label = label+' (province-wide)' if label in {'NFPMC Allocation','Issuance for Province'} else label
+                        metric_value = quota_count_text(summary[label], grouped=True) if summary[label] is not None else '—'
+                        summary_metrics.append((metric_label, metric_value))
+                        st.metric(metric_label, metric_value)
                     st.caption(summary['Notes'])
                 for reason in st.session_state.get(handler+'_reasons', []):
                     st.caption(reason)
@@ -604,7 +608,7 @@ if section == "Report Library":
                     csv_col.download_button('Export CSV', report_csv(user, result), handler+'_report.csv', 'text/csv', key=handler+'_csv')
                     xlsx_col.download_button('Export XLSX', report_xlsx(user, result), handler+'_report.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', key=handler+'_xlsx')
                     pdf_download_button(user,result,definition.name,[st.session_state[handler+'_parameters']],handler+'_report.pdf',definition.report_id,
-                        notes=[*st.session_state.get(handler+'_reasons',[]),*( [summary['Notes']] if summary else [])],key=handler+'_pdf',target=pdf_col)
+                        notes=[*st.session_state.get(handler+'_reasons',[]),*( [summary['Notes']] if summary else [])],key=handler+'_pdf',target=pdf_col,summary_metrics=summary_metrics)
         elif definition.handler == 'flock_age':
             age_flocks = repo.get_flocks()
             age_accounts = repo.get_accounts()

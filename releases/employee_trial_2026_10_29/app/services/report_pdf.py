@@ -214,7 +214,7 @@ def table_layout(rows, available_width, *, keep_identifiers=False):
     return size,widths
 
 
-def render_report_pdf(title, subtitle_lines, frame, notes=None, *, generated_at=None, report_id=None):
+def render_report_pdf(title, subtitle_lines, frame, notes=None, *, generated_at=None, report_id=None, summary_metrics=None):
     """Render the export frame with PDF-only quantity grouping. No repository access."""
     ensure_pdf_row_limit(len(frame))
     production_report = report_id in PRODUCTION_REPORT_IDS
@@ -225,7 +225,7 @@ def render_report_pdf(title, subtitle_lines, frame, notes=None, *, generated_at=
     from reportlab.lib.pagesizes import letter, landscape
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.pdfgen.canvas import Canvas
-    from reportlab.platypus import Paragraph, Spacer, LongTable, TableStyle
+    from reportlab.platypus import Paragraph, Spacer, LongTable, Table, TableStyle
     from xml.sax.saxutils import escape
 
     when=generated_at or datetime.now(timezone.utc)
@@ -311,6 +311,21 @@ def render_report_pdf(title, subtitle_lines, frame, notes=None, *, generated_at=
     doc.addPageTemplates(PageTemplate(id='report',frames=[Frame(24,32,available,body_top-32,
         leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)],onPage=header))
     story=[]
+    if summary_metrics:
+        # Values are already formatted alongside the screen metrics; no quota or
+        # inventory arithmetic belongs in the PDF renderer.
+        metric_label_style=ParagraphStyle('metric-label',parent=parameter_style,fontSize=8,leading=10)
+        metric_value_style=ParagraphStyle('metric-value',parent=parameter_style,fontName='Helvetica-Bold',fontSize=11,leading=13)
+        metrics=Table([
+            [paragraph(label,metric_label_style) for label,value in summary_metrics],
+            [paragraph(display_text(value) or '—',metric_value_style) for label,value in summary_metrics]],
+            colWidths=[available/len(summary_metrics)]*len(summary_metrics),splitByRow=0,hAlign='LEFT')
+        metrics.setStyle(TableStyle([
+            ('BACKGROUND',(0,0),(-1,0),colors.Color(*FORM_BLUE)),
+            ('VALIGN',(0,0),(-1,-1),'TOP'),
+            ('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5),
+            ('TOPPADDING',(0,0),(-1,-1),4),('BOTTOMPADDING',(0,0),(-1,-1),4)]))
+        story.extend([metrics,Spacer(1,10)])
     if rows:
         size,widths=layout
         normal=ParagraphStyle('cell',fontName='Helvetica',fontSize=size,leading=size+2,splitLongWords=not production)

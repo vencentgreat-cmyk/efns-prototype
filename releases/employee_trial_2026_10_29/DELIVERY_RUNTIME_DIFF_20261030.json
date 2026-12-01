@@ -68,9 +68,9 @@
     {
       "path": "app/pages/4_Reports.py",
       "status": "MODIFIED",
-      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Flock Status PDFs receive the same formatted five summary metrics as the page in a compact block before the table; calculations and CSV/XLSX unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "b437e30cfe1664da2d167fffb2ebeb797b24a20a4bd6aa324469f774f9ac899f"
+      "candidate_lf_sha256": "f2b105f556f9acfedad77ef644719469619e8de64aa6b0e87c47f82994aa1d2b"
     },
     {
       "path": "app/pages/5_Flocks.py",
@@ -336,14 +336,14 @@
     {
       "path": "app/services/report_pdf.py",
       "status": "NEW",
-      "reason": "Shared presentation-only SSRS-style PDF renderer using exact CSV cell text, bounded row count, fitting, pagination and Halifax footer.",
-      "candidate_lf_sha256": "e1fe9eac478375c4bc3af942be4c85d53c0acc058e66c7d2aaccb54e9581fd1e"
+      "reason": "Shared presentation-only SSRS-style PDF renderer using exact CSV cell text, bounded row count, fitting, pagination and Halifax footer. Flock Status PDFs receive the same formatted five summary metrics as the page in a compact block before the table; calculations and CSV/XLSX unchanged.",
+      "candidate_lf_sha256": "b0ef8425aef6e476139ac1256335002cc667fa834b023a4eff1454a18f7e4c77"
     },
     {
       "path": "app/services/report_pdf_ui.py",
       "status": "NEW",
-      "reason": "Permission-checked PDF buttons and existing REPORT export audit pattern; no database or report calculation changes.",
-      "candidate_lf_sha256": "a0a4f6e1b89f872f2688e5bb2d31f9bdf7c5d0efc51a3d97ccff8cf81aca1d09"
+      "reason": "Permission-checked PDF buttons and existing REPORT export audit pattern; no database or report calculation changes. Flock Status PDFs receive the same formatted five summary metrics as the page in a compact block before the table; calculations and CSV/XLSX unchanged.",
+      "candidate_lf_sha256": "4d2bc497948235606c996805cac836e57c651a14298f98ab37ff0c26358cc967"
     }
   ],
   "deployment_metadata_changes": {

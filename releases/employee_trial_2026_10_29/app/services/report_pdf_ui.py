@@ -9,7 +9,7 @@ def audit_pdf_export(user,report_id,row_count):
     get_auth_store().record_action(user,'EXPORT','REPORT',report_id,{'format':'PDF','row_count':row_count})
 
 
-def pdf_download_button(user,frame,title,subtitle_lines,filename,report_id,*,notes=None,key=None,target=None):
+def pdf_download_button(user,frame,title,subtitle_lines,filename,report_id,*,notes=None,key=None,target=None,summary_metrics=None):
     if not has_permission(user,Permission.EXPORT_REPORT):
         return
     import streamlit as st
@@ -20,7 +20,7 @@ def pdf_download_button(user,frame,title,subtitle_lines,filename,report_id,*,not
         return
     try:
         ensure_pdf_row_limit(len(frame))
-        pdf=render_report_pdf(title,list(dict.fromkeys([*subtitle_lines,*frame.attrs.get('producer_parameters',[])])),frame,notes,report_id=report_id)
+        pdf=render_report_pdf(title,list(dict.fromkeys([*subtitle_lines,*frame.attrs.get('producer_parameters',[])])),frame,notes,report_id=report_id,**({'summary_metrics': summary_metrics} if summary_metrics else {}))
     except PDFExportError as exc:
         target.info(str(exc))
         target.button('Export PDF',disabled=True,key=key)
