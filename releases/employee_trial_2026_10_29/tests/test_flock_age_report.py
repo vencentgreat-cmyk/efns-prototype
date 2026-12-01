@@ -164,7 +164,7 @@ def test_new_reports_render_results_without_audit_writes(report_id,tmp_path,monk
     assert app.dataframe[0].value.iloc[0]['Inventory']==45676
     assert 'FLOCK_ID' not in app.dataframe[0].value
     if report_id=='flock-age':
-        assert app.dataframe[0].value.iloc[0]['Quota']=='—'
+        assert pd.isna(app.dataframe[0].value.iloc[0]['Quota'])
         assert app.dataframe[0].value.iloc[0]['Util.']=='—'
 
 

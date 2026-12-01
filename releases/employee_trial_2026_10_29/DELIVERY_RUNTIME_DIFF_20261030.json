@@ -1434,7 +1434,7 @@
       "path": "tests/test_flock_age_report.py",
       "status": "MODIFIED",
       "reason": "Producer multiselect, early report source scoping and provincial metric preservation.",
-      "candidate_lf_sha256": "b8a300531615099ed70b405ccbc7be38c34f32d0a047620eff4b7c87e1d60037"
+      "candidate_lf_sha256": "0c98cb2fd72b7f2a99f63787cbedeb54a14e39345cb9ee6830e2915acedabef4"
     }
   ],
   "current_producer_quota_20261129": [
