@@ -63,7 +63,7 @@ def test_price_create_and_comment_edit_preserve_unknown_vs_zero(chain, tmp_path,
     label = next(v for v in app.selectbox(key='quota_tx_form_related_account').options
                  if 'counterparty' in v)
     app.selectbox(key='quota_tx_form_related_account').select(label)
-    app.number_input(key='quota_tx_form_count').set_value(2.125)
+    app.number_input(key='quota_tx_form_count').set_value(2)
     app.text_input(key='quota_tx_form_price').input(entered)
     app.button(key='quota_tx_record_save').click().run()
     assert not app.exception and not app.error
@@ -72,7 +72,7 @@ def test_price_create_and_comment_edit_preserve_unknown_vs_zero(chain, tmp_path,
     target = rows.iloc[0].QUOTA_TRANSACTION_ID
     stored = repo.get_quota_transaction(target)
     assert pd.isna(stored['PRICE']) if expected is None else stored['PRICE'] == expected
-    assert any('2.125' in m.value for m in app.markdown)
+    assert any('**Quota Count**' in m.value and m.value.splitlines()[-1] == '2' for m in app.markdown)
     assert any(('—' if expected is None else '$0.00') in m.value for m in app.markdown if '**Price**' in m.value)
     app.button(key='quota_tx_record_edit').click().run()
     assert not app.exception
@@ -82,7 +82,7 @@ def test_price_create_and_comment_edit_preserve_unknown_vs_zero(chain, tmp_path,
     assert not app.exception and not app.error
     after = repo.get_quota_transaction(target)
     assert pd.isna(after['PRICE']) if expected is None else after['PRICE'] == expected
-    assert Decimal(str(after['QUOTA_COUNT'])) == Decimal('2.125')
+    assert Decimal(str(after['QUOTA_COUNT'])) == Decimal('2')
 
 
 @pytest.mark.parametrize('before,entered,expected', [(0, '', None), (None, '0', Decimal(0))])

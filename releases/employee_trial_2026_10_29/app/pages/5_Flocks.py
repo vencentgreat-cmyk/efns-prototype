@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.services.quota_display import quota_count_text, quota_display_frame
+
 from app.services.selector_options import unique_identity_options
 
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
@@ -110,7 +112,7 @@ if view.name == "list":
         list_columns = column_labels(FLOCK_COLUMNS, flock=True)
         list_columns["CREATED_AT"] = timestamp_column("Created On")
         list_columns["FLOCK_NUMBER"] = None
-        st.dataframe(display.reindex(columns=FLOCK_COLUMNS), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_list_grid", column_config=list_columns, placeholder="—")
+        st.dataframe(quota_display_frame(display.reindex(columns=FLOCK_COLUMNS)), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_list_grid", column_config=list_columns, placeholder="—")
 else:
     current = repo.get_flock(view.record_id, include_archived=True) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None:
@@ -143,7 +145,7 @@ else:
                 middle.markdown(f"**Hatch Date**  \n{current.get('HATCH_DATE')}")
                 middle.markdown(f"**Placement Date**  \n{current.get('PLACEMENT_DATE') or '—'}")
                 known_count=current.get('BIRD_COUNT')
-                right.markdown(f"**Bird Count**  \n{int(known_count) if pd.notna(known_count) else 'Unknown'}")
+                right.markdown(f"**Bird Count**  \n{quota_count_text(known_count, missing='Unknown')}")
                 try:
                     observed = flock_stock(current, repo.get_flock_transactions(view.record_id), halifax_today(), load_rules())
                     if observed['latest_count_date'] and observed['latest_count_quantity'] is None:
@@ -165,7 +167,7 @@ else:
             render_quota_usage(repo, current)
         with details:
             detail_fields = [key for key in current if key not in {"FLOCK_NUMBER", "CREATED_AT", "UPDATED_AT", "DISPOSAL_METHOD"}]
-            st.dataframe(pd.DataFrame({"Field": [field_label(key, flock=True) for key in detail_fields], "Value": [str(current[key]) if current[key] is not None else "—" for key in detail_fields]}), width="stretch", hide_index=True)
+            st.dataframe(pd.DataFrame({"Field": [field_label(key, flock=True) for key in detail_fields], "Value": [quota_count_text(current[key]) if key in {"BIRD_COUNT", "BIRDS_DISPOSED"} else str(current[key]) if current[key] is not None else "—" for key in detail_fields]}), width="stretch", hide_index=True)
         with related:
             with st.container(border=True):
                 render_linked_quota(st, linked_quota, key="flock_related_quota")
@@ -230,7 +232,7 @@ else:
                 left, right = st.columns(2)
                 if view.record_id:
                     bird_count = current.get('BIRD_COUNT')
-                    left.markdown(f"**Bird Count**  \n{text(bird_count) or '—'}")
+                    left.markdown(f"**Bird Count**  \n{quota_count_text(bird_count)}")
                     left.caption('Change Bird Count on Flock Transactions (Count, Removal, Delivery or Sale).')
                 else:
                     bird_count = left.number_input("Bird Count *", min_value=0, value=0,key="flock_form_birds")
@@ -250,7 +252,7 @@ else:
                 disposal_date = right.date_input("Disposal Date", value=optional_form_date(current.get("DISPOSAL_DATE")), key="flock_form_disposal")
                 if view.record_id:
                     right.caption("A changed Disposal Date is recorded as an actual disposal event. Clearing it requires Record Review & History.")
-                birds_disposed_input = right.text_input("Birds Disposed",value=text(current.get("BIRDS_DISPOSED")) or "",key="flock_form_disposed_text")
+                birds_disposed_input = right.text_input("Birds Disposed",value=quota_count_text(current.get("BIRDS_DISPOSED"), missing=""),key="flock_form_disposed_text")
                 plant_options = stored_options([None, *legacy_disposal_choices(repo), OTHER_DISPOSAL], current.get('DISPOSAL_PLANT'), bool(view.record_id))
                 plant_label = right.selectbox('Disposal Plant', plant_options, index=option_index(plant_options, current.get('DISPOSAL_PLANT')),
                                               format_func=lambda value: '—' if value is None or value == '' else value, key='flock_form_disposal_plant')

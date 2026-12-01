@@ -231,13 +231,15 @@ def related_records_table(
     if frame.empty or id_column not in frame:
         st.info(f"No related {title}.")
         return
+    from app.services.quota_display import quota_display_frame
+
     display = frame.drop_duplicates(id_column).copy().reset_index(drop=True)
     display["RECORD"] = display.apply(
         lambda row: row.get(label_column) or str(row[id_column]), axis=1
     )
     visible = [column for column in display.columns if column not in {id_column, "RECORD", "CREATED_AT", "UPDATED_AT"}][:5]
     st.dataframe(
-        display[["RECORD", *visible]], width="stretch", hide_index=True,
+        quota_display_frame(display[["RECORD", *visible]]), width="stretch", hide_index=True,
         on_select="rerun", selection_mode="single-row", key=key,
         column_config=column_config,
     )

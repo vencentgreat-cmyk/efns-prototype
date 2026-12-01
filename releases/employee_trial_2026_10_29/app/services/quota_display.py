@@ -3,6 +3,10 @@ from decimal import Decimal, InvalidOperation
 import pandas as pd
 
 QUOTA_COUNT_COLUMNS = frozenset({
+    'BIRD_COUNT', 'BIRDS_DISPOSED', 'QUANTITY', 'FACILITY_QUOTA', 'NUMBER_OF_SAMPLES',
+    'NUMBER_OF_CAGES', 'BIRDS_HOUSED', 'Quantity', 'Birds Disposed', 'Facility Quota',
+    'Number of Samples', 'Number of Cages', 'Birds Housed', 'Counted', 'Inventory',
+    'Up. Flocks', 'Placed', 'Disposed',
     'QUOTA_COUNT', 'Quota Count', 'Quota', 'Issuance', 'Account Total', 'Quota Bird Count',
     'Bird Count', 'Quota Count Adjust', 'Running Balance', 'Current Quota',
     'NFPMC Allocation', 'Issuance for Province', 'Current Quantity',
