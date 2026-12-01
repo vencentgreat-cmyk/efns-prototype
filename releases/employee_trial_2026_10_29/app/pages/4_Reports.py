@@ -311,7 +311,7 @@ if section == "Report Library":
                     formats = {column:lambda value: quota_count_text(value, grouped=True, missing='') for column in ('Bird Count','Quota Count Adjust','Running Balance','Current Quota') if column in result}
                     if 'Price' in result:
                         formats['Price'] = lambda value: '' if quota_number(value) is None else f'{quota_number(value):,}'
-                    st.dataframe(quota_display_frame(result, grouped=True).style.format({'Price': formats['Price']} if 'Price' in formats else {}), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
+                    st.dataframe(quota_display_frame(result, grouped=True).style.format({'Price': formats['Price']} if 'Price' in formats else {}), hide_index=True, width='stretch', column_config=quota_column_config(result, grouped=True), placeholder='—')
                 if can_current(Permission.EXPORT_REPORT):
                     csv_col,xlsx_col,pdf_col=st.columns(3)
                     csv_col.download_button('Export CSV',report_csv(user,result),prefix+'.csv','text/csv',key=prefix+'_csv')
@@ -351,7 +351,7 @@ if section == "Report Library":
                 if result.empty:
                     st.info('No producers with Active Quota Registrations match these filters.')
                 else:
-                    st.dataframe(quota_display_frame(result, extra_columns=CURRENT_QUOTA_MEASURES), hide_index=True, width='stretch', column_config=quota_column_config(result, extra_columns=CURRENT_QUOTA_MEASURES), placeholder='—')
+                    st.dataframe(quota_display_frame(result, extra_columns=CURRENT_QUOTA_MEASURES, grouped=True), hide_index=True, width='stretch', column_config=quota_column_config(result, extra_columns=CURRENT_QUOTA_MEASURES, grouped=True), placeholder='—')
                 notes = result.attrs.get('notes', [])
                 if notes:
                     with st.expander(f'Calculation notes ({len(notes)})', expanded=False):

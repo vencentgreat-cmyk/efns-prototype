@@ -240,9 +240,11 @@ def test_catalog_exports_and_page_wiring(report_id,tmp_path,monkeypatch):
     assert not app.exception and not app.error and len(app.dataframe) == 1
     assert len(app.get('download_button')) == 3
     assert 'QUOTA_TRANSACTION_ID' not in app.dataframe[0].value
-    import pyarrow.ipc as ipc
-    display = ipc.open_stream(app.dataframe[0].proto.styler.display_values).read_all().to_pandas()
-    assert display['Bird Count'].str.contains(',',regex=False).any()
+    import json
+    display = app.dataframe[0].value
+    assert pd.api.types.is_numeric_dtype(display['Bird Count'])
+    config = json.loads(app.dataframe[0].proto.columns)
+    assert config['Bird Count']['type_config']['format'] == 'localized'
 
 
 def test_invalid_range_and_parent_identity_rejected():

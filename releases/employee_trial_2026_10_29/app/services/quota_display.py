@@ -64,7 +64,7 @@ def quota_display_frame(frame, *, grouped=False, extra_columns=()):
     return result
 
 
-def quota_column_config(frame, column_config=None, *, extra_columns=()):
+def quota_column_config(frame, column_config=None, *, extra_columns=(), grouped=False):
     """Whole-number formatting without converting sortable numbers into strings."""
     import streamlit as st
     result = dict(column_config or {})
@@ -73,7 +73,7 @@ def quota_column_config(frame, column_config=None, *, extra_columns=()):
         if column in result and existing is None:
             continue  # Preserve explicitly hidden columns.
         label = existing if isinstance(existing, str) else (existing or {}).get('label', column)
-        result[column] = (st.column_config.NumberColumn(label, format='%d')
+        result[column] = (st.column_config.NumberColumn(label, format='localized' if grouped else '%d')
                           if _whole_count_values(frame[column]) is not None
                           else st.column_config.TextColumn(label))
     return result
