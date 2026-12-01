@@ -37,6 +37,7 @@ def test_new_registration_has_exactly_three_types(chain,tmp_path,monkeypatch):
 def test_purchase_blank_price_persists_and_reloads_blank(chain,tmp_path,monkeypatch):
     repo,*_=chain
     app=quota_app(repo,tmp_path,monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select('DEV_TEST register · DEV_TEST staff producer').run()
     app.selectbox(key='quota_tx_form_type').select('Purchase').run()
     label=next(s for s in app.selectbox(key='quota_tx_form_related_account').options if 'counterparty' in s)
     app.selectbox(key='quota_tx_form_related_account').select(label)
@@ -54,6 +55,7 @@ def test_purchase_blank_price_persists_and_reloads_blank(chain,tmp_path,monkeypa
 def test_missing_purchase_counterparty_blocks_all_writes(chain,tmp_path,monkeypatch):
     repo,*_=chain
     app=quota_app(repo,tmp_path,monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select('DEV_TEST register · DEV_TEST staff producer').run()
     app.selectbox(key='quota_tx_form_type').select('Purchase').run()
     app.number_input(key='quota_tx_form_count').set_value(2)
     app.button(key='quota_tx_record_save').click().run()
@@ -65,6 +67,7 @@ def test_missing_purchase_counterparty_blocks_all_writes(chain,tmp_path,monkeypa
 def test_adjustment_signed_input_and_switch_safety(chain,tmp_path,monkeypatch,scenario):
     repo,*_=chain
     app=quota_app(repo,tmp_path,monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select('DEV_TEST register · DEV_TEST staff producer').run()
     app.number_input(key='quota_tx_form_count').set_value(0 if scenario=='zero' else -5)
     if scenario=='switch':
         app.run()

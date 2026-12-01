@@ -6,7 +6,7 @@ from app.services.quota_display import quota_count_text, quota_display_frame, qu
 
 from app.services.selector_options import unique_identity_options
 
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, reset_lookup_fields, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 
@@ -205,18 +205,19 @@ else:
             with general:
                 left, right = st.columns(2)
                 account_labels = list(account_options)
-                account_label = left.selectbox("Account *", account_labels, index=option_index(account_labels, label_for_id(account_options, current_account)), key="flock_form_account")
-                account_id = account_options[account_label]
-                related_facilities = repo.get_facilities(account_id=account_id)
+                account_label = record_lookup(left, "Account *", account_labels, index=option_index(account_labels, label_for_id(account_options, current_account)), key="flock_form_account", editing=bool(view.record_id), placeholder='Select an Account…', on_change=reset_lookup_fields, args=(('flock_form_facility','flock_form_detail','flock_form_quota'),))
+                account_id = account_options.get(account_label)
+                related_facilities = repo.get_facilities(account_id=account_id) if view.record_id or account_id is not None else facilities.iloc[0:0]
                 facility_options = {**{row.FACILITY_NAME: row.FACILITY_ID for row in related_facilities.itertuples()}, UNASSIGNED_LABEL: None}
-                facility_labels = list(facility_options)
-                facility_label = left.selectbox("Facility Name *", facility_labels, index=0 if not view.record_id else option_index(facility_labels, label_for_id(facility_options, current.get("FACILITY_ID"),UNASSIGNED_LABEL)), key="flock_form_facility")
+                facility_labels = list(facility_options) if view.record_id else [label for label, identity in facility_options.items() if identity is not None]
+                facility_label = record_lookup(left, "Facility Name *", facility_labels, index=0 if not view.record_id else option_index(facility_labels, label_for_id(facility_options, current.get("FACILITY_ID"),UNASSIGNED_LABEL)), key="flock_form_facility", editing=bool(view.record_id), placeholder='Select a Facility…', disabled=not bool(view.record_id) and account_id is None, hint='Select an Account first.', on_change=reset_lookup_fields, args=(('flock_form_detail',),))
                 facility_id = facility_options.get(facility_label)
-                detail_options = {UNASSIGNED_LABEL: None, **{row.DETAIL_NAME: row.FACILITY_DETAIL_ID for row in repo.get_facility_details(facility_id).itertuples()}}
-                detail_label = left.selectbox("Facility Detail", list(detail_options), index=option_index(list(detail_options), label_for_id(detail_options, current.get("FACILITY_DETAIL_ID"), UNASSIGNED_LABEL)), key="flock_form_detail")
-                quotas = repo.get_quota_registrations(account_id=account_id, active_only=not bool(view.record_id))
+                related_details = repo.get_facility_details(facility_id) if view.record_id or facility_id is not None else pd.DataFrame()
+                detail_options = {UNASSIGNED_LABEL: None, **{row.DETAIL_NAME: row.FACILITY_DETAIL_ID for row in related_details.itertuples()}}
+                detail_label = record_lookup(left, "Facility Detail", list(detail_options), index=option_index(list(detail_options), label_for_id(detail_options, current.get("FACILITY_DETAIL_ID"), UNASSIGNED_LABEL)), key="flock_form_detail", editing=bool(view.record_id), required=False, disabled=not bool(view.record_id) and facility_id is None, hint='Select a Facility first.')
+                quotas = repo.get_quota_registrations(account_id=account_id, active_only=not bool(view.record_id)) if view.record_id or account_id is not None else pd.DataFrame()
                 quota_options = {UNASSIGNED_LABEL: None, **{f"{row.QUOTA_NAME} · {row.REGISTRATION_NUMBER}": row.QUOTA_ID for row in quotas.itertuples()}}
-                quota_label = left.selectbox("Quota Registration", list(quota_options), index=option_index(list(quota_options), label_for_id(quota_options, current.get("QUOTA_ID"), UNASSIGNED_LABEL)), key="flock_form_quota")
+                quota_label = record_lookup(left, "Quota Registration", list(quota_options), index=option_index(list(quota_options), label_for_id(quota_options, current.get("QUOTA_ID"), UNASSIGNED_LABEL)), key="flock_form_quota", editing=bool(view.record_id), required=False, disabled=not bool(view.record_id) and account_id is None, hint='Select an Account first.')
                 quota_type = left.selectbox("Flock Quota Type", stored_options(FLOCK_QUOTA_TYPES,current.get("FLOCK_QUOTA_TYPE"),bool(view.record_id)), index=(stored_index(FLOCK_QUOTA_TYPES,current.get("FLOCK_QUOTA_TYPE")) if view.record_id else option_index(list(FLOCK_QUOTA_TYPES), current.get("FLOCK_QUOTA_TYPE"))), key="flock_form_quota_type")
                 status = right.selectbox("Status", stored_options(FLOCK_STATUSES,current.get("STATUS"),bool(view.record_id)), index=(stored_index(FLOCK_STATUSES,current.get("STATUS")) if view.record_id else option_index(list(FLOCK_STATUSES), current.get("STATUS"))), key="flock_form_status")
                 create_delivery = right.checkbox("Create Delivery Transaction", value=bool(current.get("CREATE_DELIVERY_TRANSACTION")) if view.record_id else True, key="flock_form_delivery")
@@ -273,6 +274,8 @@ else:
             for field in ('BIRD_COUNT', 'DISPOSAL_METHOD'):
                 st.session_state['flock_form___review']['fields'].pop(field, None)
         if action == "save":
+            if not view.record_id and missing_lookups({'Account': account_id, 'Facility Name': facility_id}):
+                st.stop()
             try:
                 birds_disposed = normalize_numeric_bind(birds_disposed_input,"BIRDS_DISPOSED",1,integer=True)
             except RepositoryError as exc:

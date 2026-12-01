@@ -5,7 +5,7 @@ from __future__ import annotations
 from app.services.selector_options import unique_identity_options
 
 from app.services.quota_display import quota_display_frame, quota_count_text, quota_column_config
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 
@@ -248,10 +248,10 @@ else:
         transaction_options = related_transaction_options(view.record_id)
         with st.container(border=True):
             left, right = st.columns(2)
-            quota_label = left.selectbox("Quota Registration *", list(quota_options), index=option_index(list(quota_options), label_for_id(quota_options, selected_quota_id)), key="quota_tx_form_quota")
-            quota_id = quota_options[quota_label]
-            owner_id = quota_accounts[quota_id]
-            left.markdown(f"**Owner Account (from Quota Registration)**  \n{account_names.get(owner_id) or 'Unknown'}")
+            quota_label = record_lookup(left, "Quota Registration *", list(quota_options), index=option_index(list(quota_options), label_for_id(quota_options, selected_quota_id)), key="quota_tx_form_quota", editing=bool(view.record_id), initial=label_for_id(quota_options, selected_quota_id) if selected_quota_id else None, placeholder='Select a Quota Registration…')
+            quota_id = quota_options.get(quota_label)
+            owner_id = quota_accounts.get(quota_id)
+            left.markdown(f"**Owner Account (from Quota Registration)**  \n{account_names.get(owner_id) or ('Unknown' if view.record_id else '—')}")
             type_options = allocation_types(QUOTA_TRANSACTION_TYPES, bool(view.record_id))
             transaction_type = left.selectbox("Transaction Type *", stored_options(type_options,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(type_options,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(type_options, current.get("TRANSACTION_TYPE"))), key="quota_tx_form_type")
             left.caption('Type list confirmed from usage data 2026-10-30; provisional until staff confirm. Base is a snapshot, intended for new registrations. Historical types remain visible on existing records.')
@@ -260,7 +260,7 @@ else:
             count_help = 'Use a negative number for a decrease' if transaction_type == 'Adjustment' else 'Enter a positive quantity. Zero is not allowed.'
             quota_count = left.text_input("Quota Count *",value=quota_count_text(current.get("QUOTA_COUNT"), missing=""),key='quota_tx_form_count',help=count_help) if view.record_id else left.number_input("Quota Count *", min_value=None if transaction_type == 'Adjustment' else 0, value=0, step=1, format='%d', key="quota_tx_form_count",help=count_help)
             related_label = 'Related Account *' if quota_related_account_required(transaction_type) else 'Related Account'
-            related_account_label = right.selectbox(related_label, list(optional_accounts), index=option_index(list(optional_accounts), label_for_id(optional_accounts, current.get("RELATED_ACCOUNT_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_account", help='Required for Purchase, Sale and Lease In/Out (including historical labels); provisional - confirm with business.')
+            related_account_label = record_lookup(right, related_label, list(optional_accounts) if view.record_id or not quota_related_account_required(transaction_type) else list(account_options), index=option_index(list(optional_accounts) if view.record_id or not quota_related_account_required(transaction_type) else list(account_options), label_for_id(optional_accounts, current.get("RELATED_ACCOUNT_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_account", help='Required for Purchase, Sale and Lease In/Out (including historical labels); provisional - confirm with business.', editing=bool(view.record_id), required=quota_related_account_required(transaction_type), placeholder='Select a Related Account…')
             related_quota_label = right.selectbox("Related Quota", list(optional_quotas), index=option_index(list(optional_quotas), label_for_id(optional_quotas, current.get("RELATED_QUOTA_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_quota")
             related_transaction_label = right.selectbox("Related Transaction", list(transaction_options), index=option_index(list(transaction_options), label_for_id(transaction_options, current.get("RELATED_TRANSACTION_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_transaction")
             price = right.text_input('Price', value=stored_text(current.get('PRICE')) or '', key='quota_tx_form_price', help='Leave blank for unknown. Enter 0 only when the price is known to be zero.')
@@ -271,7 +271,13 @@ else:
         capture_form('quota_tx_form_',current,{'QUOTA_ID': ['quota_tx_form_quota'], 'OWNER_ACCOUNT_ID': ['quota_tx_form_quota'], 'TRANSACTION_TYPE': ['quota_tx_form_type'], 'EFFECTIVE_DATE': ['quota_tx_form_effective'], 'END_DATE': ['quota_tx_form_end'], 'QUOTA_COUNT': ['quota_tx_form_count'], 'RELATED_ACCOUNT_ID': ['quota_tx_form_related_account'], 'RELATED_QUOTA_ID': ['quota_tx_form_related_quota'], 'RELATED_TRANSACTION_ID': ['quota_tx_form_related_transaction'], 'PRICE': ['quota_tx_form_price'], 'QUOTA_LEASE_TYPE': ['quota_tx_form_lease'], 'COMMENTS': ['quota_tx_form_comments']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='quota_tx_form_revision_reason')
         if action == "save":
-            record = {"QUOTA_TRANSACTION_ID": view.record_id, "QUOTA_ID": quota_id, "OWNER_ACCOUNT_ID": owner_id, "TRANSACTION_TYPE": transaction_type, "EFFECTIVE_DATE": effective_date, "END_DATE": end_date, "QUOTA_COUNT": quota_count, "RELATED_ACCOUNT_ID": optional_accounts[related_account_label], "RELATED_QUOTA_ID": optional_quotas[related_quota_label], "RELATED_TRANSACTION_ID": transaction_options[related_transaction_label], "PRICE": price, "QUOTA_LEASE_TYPE": None if lease_type == "Not applicable" else lease_type, "COMMENTS": comments.strip() or None}
+            if not view.record_id:
+                required = {'Quota Registration': quota_id}
+                if quota_related_account_required(transaction_type):
+                    required['Related Account'] = optional_accounts.get(related_account_label)
+                if missing_lookups(required):
+                    st.stop()
+            record = {"QUOTA_TRANSACTION_ID": view.record_id, "QUOTA_ID": quota_id, "OWNER_ACCOUNT_ID": owner_id, "TRANSACTION_TYPE": transaction_type, "EFFECTIVE_DATE": effective_date, "END_DATE": end_date, "QUOTA_COUNT": quota_count, "RELATED_ACCOUNT_ID": optional_accounts.get(related_account_label), "RELATED_QUOTA_ID": optional_quotas[related_quota_label], "RELATED_TRANSACTION_ID": transaction_options[related_transaction_label], "PRICE": price, "QUOTA_LEASE_TYPE": None if lease_type == "Not applicable" else lease_type, "COMMENTS": comments.strip() or None}
             if not view.record_id: record.pop("QUOTA_TRANSACTION_ID")
             else: record["EXPECTED_UPDATED_AT"] = st.session_state.get(expected_key)
             errors = validate_quota_transaction(repo, record) if not view.record_id else []

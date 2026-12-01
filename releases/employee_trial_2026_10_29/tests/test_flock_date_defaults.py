@@ -52,6 +52,8 @@ def test_edit_does_not_overwrite_even_empty_dates(placement, estimated):
 def test_create_reruns_overrides_and_clear(chain,tmp_path,monkeypatch):
     repo,*_ = chain
     app = entry_app(repo,tmp_path,monkeypatch,'5_Flocks')
+    app.selectbox(key='flock_form_account').select('DEV_TEST staff producer').run()
+    app.selectbox(key='flock_form_facility').select('DEV_TEST barn').run()
     assert not app.exception
     app.date_input(key='flock_form_hatch').set_value(date(2026,1,1)).run()
     assert app.date_input(key='flock_form_placement').value == date(2026,5,14)
@@ -103,6 +105,8 @@ def test_create_save_uses_defaults_without_initial_position_or_delivery(chain,tm
     repo,*_ = chain
     before_transactions = repo.get_flock_transactions().copy()
     app = entry_app(repo,tmp_path,monkeypatch,'5_Flocks')
+    app.selectbox(key='flock_form_account').select('DEV_TEST staff producer').run()
+    app.selectbox(key='flock_form_facility').select('DEV_TEST barn').run()
     app.text_input(key='flock_form_permit').input('SYNTHETIC date permit')
     app.number_input(key='flock_form_birds').set_value(10)
     app.date_input(key='flock_form_hatch').set_value(date(2026,1,1)).run()
@@ -120,6 +124,8 @@ def test_create_save_uses_defaults_without_initial_position_or_delivery(chain,tm
 def test_create_defaults_keep_explicit_initial_position_and_delivery_selection(chain,tmp_path,monkeypatch):
     repo,*_ = chain
     app = entry_app(repo,tmp_path,monkeypatch,'5_Flocks')
+    app.selectbox(key='flock_form_account').select('DEV_TEST staff producer').run()
+    app.selectbox(key='flock_form_facility').select('DEV_TEST barn').run()
     app.text_input(key='flock_form_permit').input('SYNTHETIC confirmed permit')
     app.number_input(key='flock_form_birds').set_value(10)
     app.date_input(key='flock_form_hatch').set_value(date(2026,1,1)).run()

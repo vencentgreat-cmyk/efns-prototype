@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 
@@ -126,9 +126,9 @@ else:
         facility_id = current.get("FACILITY_ID") or (str(requested_facility) if requested_facility in set(facility_options.values()) else None)
         with st.container(border=True):
             left, right = st.columns(2)
-            facility_label = left.selectbox("Facility *", list(facility_options), index=option_index(list(facility_options), label_for_id(facility_options, facility_id)), key="facility_detail_form_facility")
-            selected_facility_id = facility_options[facility_label]
-            left.text_input("Account", value=account_names.get(facility_accounts.get(selected_facility_id), "Unknown"), disabled=True, key="facility_detail_form_account")
+            facility_label = record_lookup(left, "Facility *", list(facility_options), index=option_index(list(facility_options), label_for_id(facility_options, facility_id)), key="facility_detail_form_facility", editing=bool(view.record_id), initial=label_for_id(facility_options, facility_id) if facility_id else None, placeholder='Select a Facility…')
+            selected_facility_id = facility_options.get(facility_label)
+            left.text_input("Account", value=account_names.get(facility_accounts.get(selected_facility_id), "Unknown" if view.record_id else ""), disabled=True, key="facility_detail_form_account")
             detail_name = left.text_input("Detail Name *", value=str(current.get("DETAIL_NAME") or ""), key="facility_detail_form_name")
             detail_type = right.text_input("Detail Type", value=str(current.get("DETAIL_TYPE") or ""), key="facility_detail_form_type")
             status = right.selectbox("Status", stored_options(FACILITY_DETAIL_STATUSES,current.get("STATUS"),bool(view.record_id)), index=(stored_index(FACILITY_DETAIL_STATUSES,current.get("STATUS")) if view.record_id else option_index(list(FACILITY_DETAIL_STATUSES), current.get("STATUS"))), key="facility_detail_form_status")
@@ -136,6 +136,8 @@ else:
         capture_form('facility_detail_form_',current,{'FACILITY_ID': ['facility_detail_form_facility'], 'DETAIL_NAME': ['facility_detail_form_name'], 'DETAIL_TYPE': ['facility_detail_form_type'], 'STATUS': ['facility_detail_form_status'], 'COMMENTS': ['facility_detail_form_comments']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='facility_detail_form_revision_reason')
         if action == "save":
+            if not view.record_id and missing_lookups({'Facility': selected_facility_id}):
+                st.stop()
             if not detail_name.strip(): st.error("Detail Name is required.")
             else:
                 record = {"FACILITY_DETAIL_ID": view.record_id, "FACILITY_ID": selected_facility_id, "DETAIL_NAME": detail_name.strip(), "DETAIL_TYPE": detail_type.strip() or None, "STATUS": status, "COMMENTS": comments.strip() or None}

@@ -5,7 +5,7 @@ from __future__ import annotations
 from app.services.selector_options import unique_identity_options
 
 from app.services.quota_display import quota_display_frame
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 
@@ -198,7 +198,7 @@ else:
         selected_account_id = current.get("ACCOUNT_ID") or (str(requested_account) if requested_account in set(account_options.values()) else None)
         with st.container():
             left, right = st.columns(2)
-            account_label = left.selectbox("Account *", list(account_options), index=option_index(list(account_options), label_for_id(account_options, selected_account_id)), key="quota_reg_form_account")
+            account_label = record_lookup(left, "Account *", list(account_options), index=option_index(list(account_options), label_for_id(account_options, selected_account_id)), key="quota_reg_form_account", editing=bool(view.record_id), initial=label_for_id(account_options, selected_account_id) if selected_account_id else None, placeholder='Select an Account…')
             registration = left.text_input("Registration Number *", value=str(current.get("REGISTRATION_NUMBER") or ""), key="quota_reg_form_number")
             quota_name = left.text_input("Quota Name", value=str(current.get("QUOTA_NAME") or ""), key="quota_reg_form_name")
             quota_type = right.selectbox("Quota Type *", stored_options(QUOTA_TYPES,current.get("QUOTA_TYPE"),bool(view.record_id)), index=(stored_index(QUOTA_TYPES,current.get("QUOTA_TYPE")) if view.record_id else option_index(list(QUOTA_TYPES), current.get("QUOTA_TYPE"))), key="quota_reg_form_type")
@@ -209,7 +209,9 @@ else:
         capture_form('quota_reg_form_',current,{'ACCOUNT_ID': ['quota_reg_form_account'], 'REGISTRATION_NUMBER': ['quota_reg_form_number'], 'QUOTA_NAME': ['quota_reg_form_name', 'quota_reg_form_number'], 'QUOTA_TYPE': ['quota_reg_form_type'], 'STATUS': ['quota_reg_form_status'], 'EFFECTIVE_DATE': ['quota_reg_form_effective'], 'END_DATE': ['quota_reg_form_end'], 'COMMENTS': ['quota_reg_form_comments']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='quota_reg_form_revision_reason')
         if action == "save":
-            record = {"QUOTA_ID": view.record_id, "ACCOUNT_ID": account_options[account_label], "REGISTRATION_NUMBER": registration.strip(), "QUOTA_NAME": quota_name.strip() or registration.strip(), "QUOTA_TYPE": quota_type, "STATUS": status, "EFFECTIVE_DATE": effective, "END_DATE": end_date, "COMMENTS": comments.strip() or None}
+            if not view.record_id and missing_lookups({'Account': account_options.get(account_label)}):
+                st.stop()
+            record = {"QUOTA_ID": view.record_id, "ACCOUNT_ID": account_options.get(account_label), "REGISTRATION_NUMBER": registration.strip(), "QUOTA_NAME": quota_name.strip() or registration.strip(), "QUOTA_TYPE": quota_type, "STATUS": status, "EFFECTIVE_DATE": effective, "END_DATE": end_date, "COMMENTS": comments.strip() or None}
             if not view.record_id: record.pop("QUOTA_ID")
             else: record["EXPECTED_UPDATED_AT"] = st.session_state.get(expected_key)
             errors = validate_quota_registration(repo, record) if not view.record_id else []

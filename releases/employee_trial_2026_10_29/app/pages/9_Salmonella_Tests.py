@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 from app.services.quota_display import quota_count_text, quota_display_frame, quota_column_config
@@ -137,10 +137,12 @@ else:
             summary, result_details = st.tabs(["Summary", "Details"])
             with summary:
                 left, right = st.columns(2)
-                flock_label = left.selectbox("Flock / Permit Number *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="salmonella_form_flock")
-                flock = repo.get_flock(flock_options[flock_label])
-                left.text_input("Account", value=account_names.get(flock["ACCOUNT_ID"], ""), disabled=True)
+                flock_label = record_lookup(left, "Flock / Permit Number *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="salmonella_form_flock", editing=bool(view.record_id), placeholder='Select a Flock…')
+                flock = (repo.get_flock(flock_options[flock_label]) or {}) if flock_label is not None else {}
+                left.text_input("Account", value=account_names.get(flock.get("ACCOUNT_ID"), ""), disabled=True)
                 left.caption(f"Selected flock permit (read-only): {flock.get('PERMIT_NUMBER') or '—'}")
+                if flock_label is None:
+                    left.caption('Select a Flock first.')
                 testing_date = right.date_input("Testing Date *", value=(optional_form_date(current.get("TESTING_DATE")) if view.record_id else halifax_today()), key="salmonella_form_testing")
                 samples = right.text_input("Number of Samples *",value=quota_count_text(current.get("NUMBER_OF_SAMPLES"), missing=""),key='salmonella_form_samples') if view.record_id else right.number_input("Number of Samples *", min_value=0, value=int(current.get("NUMBER_OF_SAMPLES") or 0), key="salmonella_form_samples")
                 inspector = right.text_input("Inspector", value=str(current.get("INSPECTOR") or ""), key="salmonella_form_inspector")
@@ -156,6 +158,8 @@ else:
         capture_form('salmonella_form_',current,{'FLOCK_ID': ['salmonella_form_flock'], 'ACCOUNT_ID': ['salmonella_form_flock'], 'PERMIT_NUMBER': ['salmonella_form_flock'], 'TESTING_DATE': ['salmonella_form_testing'], 'INSPECTOR': ['salmonella_form_inspector'], 'NUMBER_OF_SAMPLES': ['salmonella_form_samples'], 'TEST_RESULT': ['salmonella_form_result'], 'DATE_RECEIVED': ['salmonella_form_received'], 'DATE_RESULT_SENT': ['salmonella_form_sent'], 'CASE_FILE_NUMBER': ['salmonella_form_case'], 'INVOICE_NUMBER': ['salmonella_form_invoice'], 'INVOICE_DATE': ['salmonella_form_invoice_date'], 'COMMENTS': ['salmonella_form_comments']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='salmonella_form_revision_reason')
         if action == "save":
+            if not view.record_id and missing_lookups({'Flock / Permit Number': flock_options.get(flock_label)}):
+                st.stop()
             record = {"SALMONELLA_TEST_ID": view.record_id, "FLOCK_ID": flock["FLOCK_ID"], "ACCOUNT_ID": flock["ACCOUNT_ID"], "PERMIT_NUMBER": flock["PERMIT_NUMBER"], "TESTING_DATE": testing_date, "INSPECTOR": inspector or None, "NUMBER_OF_SAMPLES": samples, "TEST_RESULT": result, "DATE_RECEIVED": received, "DATE_RESULT_SENT": result_sent, "CASE_FILE_NUMBER": case_number or None, "INVOICE_NUMBER": invoice_number or None, "INVOICE_DATE": invoice_date, "COMMENTS": comments or None}
             if not view.record_id: record.pop("SALMONELLA_TEST_ID")
             else: record["EXPECTED_UPDATED_AT"] = st.session_state.get(expected_key)

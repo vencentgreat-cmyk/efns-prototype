@@ -103,10 +103,27 @@ def read_record_view() -> RecordView:
     return RecordView(name, str(record_id) if record_id else None)
 
 
+def _reset_new_record_form(scope):
+    from app.services.form_safety import start_new_form
+    prefixes = {
+        '3_Accounts_Facilities_Flocks': ('account_form_',),
+        '5_Flocks': ('flock_form_',), '6_Flock_Transactions': ('flock_tx_form_',),
+        '7_Quota_Registrations': ('quota_reg_form_',),
+        '8_Quota_Transactions': ('quota_tx_form_', 'quota_lease_form_'),
+        '9_Salmonella_Tests': ('salmonella_form_',),
+        '11_Facilities': ('facility_form_',), '13_Facility_Details': ('facility_detail_form_',),
+        '18_Farm_Locations': ('farm_location_form_',),
+    }
+    for prefix in prefixes.get(scope, ()):
+        start_new_form(prefix)
+
+
 def open_view(name: str, record_id: str | None = None, **parameters) -> None:
     """Navigate inside the registered page using session state only."""
     scope = st.session_state.get(_ACTIVE_SCOPE_KEY) or _caller_scope()
     selected_view = name if name in VALID_VIEWS else "list"
+    if selected_view == "new":
+        _reset_new_record_form(scope)
     st.session_state[_view_key(scope, "view")] = selected_view
     if record_id:
         st.session_state[_view_key(scope, "id")] = str(record_id)
@@ -142,6 +159,8 @@ def open_module(
     if not filename:
         raise ValueError("Unknown application page.")
     scope = Path(filename).stem
+    if view == "new":
+        _reset_new_record_form(scope)
     st.session_state[_view_key(scope, "view")] = view if view in VALID_VIEWS else "list"
     if record_id:
         st.session_state[_view_key(scope, "id")] = str(record_id)

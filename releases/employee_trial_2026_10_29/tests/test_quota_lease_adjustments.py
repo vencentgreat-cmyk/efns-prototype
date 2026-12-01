@@ -146,6 +146,9 @@ def test_developer_new_lease_ui_and_unchanged_allocation_denial(tmp_path,monkeyp
     app.session_state['_base_repo']=r
     app.switch_page(('app/pages/' if entrypoint=='streamlit_app.py' else 'pages/')+'8_Quota_Transactions.py').run()
     app.button(key='quota_tx_new_lease').click().run()
+    app.selectbox(key='quota_lease_form_lessor').select('a').run()
+    app.selectbox(key='quota_lease_form_lessee').select('b').run()
+    app.selectbox(key='quota_lease_form_quota').select('qa').run()
     assert not app.exception and app.selectbox(key='quota_tx_form_method').value=='Lease'
     assert app.selectbox(key='quota_tx_form_method').disabled
     assert any(button.label=='Save lease' for button in app.button)
