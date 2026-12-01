@@ -127,8 +127,8 @@ def render_account_usage(repo, account_id, *, quota_type=None):
             st.write('Quota type:',row['quota_type'])
             columns=st.columns(4)
             columns[0].metric('Current usable quota',quota_count_text(row['applicable_quota']) if row['applicable_quota'] is not None else 'Not established')
-            columns[1].metric('Recorded Bird Count total',str(row['known_bird_count']) if row['known_bird_count'] is not None else 'Unknown')
-            columns[2].metric('Current occupancy',str(row['current_occupancy']) if row['current_occupancy'] is not None else 'Not established')
+            columns[1].metric('Recorded Bird Count total',quota_count_text(row['known_bird_count']) if row['known_bird_count'] is not None else 'Unknown')
+            columns[2].metric('Current occupancy',quota_count_text(row['current_occupancy']) if row['current_occupancy'] is not None else 'Not established')
             columns[3].metric('Usage percentage',str(row['usage_percent'])+'%' if row['usage_percent'] is not None else 'Not established')
             components = row['position']['components']
             if components:

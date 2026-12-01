@@ -44,7 +44,7 @@ def test_create_then_edit_all_new_fields_and_history(form_facility,tmp_path,monk
     app=new_form(form_facility,tmp_path,monkeypatch,entry,prefix)
     assert not app.exception and not app.error
     assert app.selectbox(key='facility_form_type').options==['—','Breeder','Hatchery','Layers','Pullets']
-    assert app.selectbox(key='facility_form_layout').options==['—','Organic','Conventional','Free Range','Enriched','Free Run']
+    assert app.selectbox(key='facility_form_layout').options==['—','Organic','Conventional','Free Range','Enriched','Free Run','Aviary']
     assert app.selectbox(key='facility_form_manure').options==['—','Belt','Shallow Pit','Deep Pit','Belts and Gutter']
     assert app.selectbox(key='facility_form_location').label=='Farm Location'
     app.text_input(key='facility_form_name').input('Synthetic created legacy barn')

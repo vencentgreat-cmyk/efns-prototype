@@ -5,6 +5,7 @@ from __future__ import annotations
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
+from app.services.quota_display import quota_count_text
 
 import datetime as dt
 
@@ -41,7 +42,7 @@ if view.name in {"list", "detail"}:
     farm_location_names = {row.FARM_LOCATION_ID: row.LOCATION_NAME for row in repo.get_farm_locations().itertuples()}
 FACILITY_TYPES = ("Pullet", "Layer", "Other")
 FACILITY_ENTRY_TYPES = (None, "Breeder", "Hatchery", "Layers", "Pullets")
-FACILITY_LAYOUTS = (None, "Organic", "Conventional", "Free Range", "Enriched", "Free Run")
+FACILITY_LAYOUTS = (None, "Organic", "Conventional", "Free Range", "Enriched", "Free Run", "Aviary")
 MANURE_DISPOSAL_TYPES = (None, "Belt", "Shallow Pit", "Deep Pit", "Belts and Gutter")
 
 
@@ -154,7 +155,7 @@ else:
             facility_type = left.selectbox("Facility Type", stored_options(FACILITY_ENTRY_TYPES,current.get("FACILITY_TYPE"),bool(view.record_id)), index=(stored_index(FACILITY_ENTRY_TYPES,current.get("FACILITY_TYPE")) if view.record_id else 0), format_func=lambda value: "—" if value is None else value, key="facility_form_type")
             layout = left.selectbox("Facility Layout", stored_options(FACILITY_LAYOUTS,current.get("HOUSING_SYSTEM"),bool(view.record_id)), index=(stored_index(FACILITY_LAYOUTS,current.get("HOUSING_SYSTEM")) if view.record_id else 0), format_func=lambda value: "—" if value is None else value, key="facility_form_layout")
             manure = left.selectbox("Manure Disposal", stored_options(MANURE_DISPOSAL_TYPES,current.get("MANURE_DISPOSAL"),bool(view.record_id)), index=(stored_index(MANURE_DISPOSAL_TYPES,current.get("MANURE_DISPOSAL")) if view.record_id else 0), format_func=lambda value: "—" if value is None else value, key="facility_form_manure")
-            quota_text = left.text_input("Facility Quota", value=stored_text(current.get("FACILITY_QUOTA")) or "", key="facility_form_quota")
+            quota_text = left.text_input("Facility Quota", value=quota_count_text(current.get("FACILITY_QUOTA"), missing=""), key="facility_form_quota")
             status = left.selectbox("Status", stored_options(FACILITY_STATUSES,current.get("STATUS"),bool(view.record_id)), index=(stored_index(FACILITY_STATUSES,current.get("STATUS")) if view.record_id else option_index(list(FACILITY_STATUSES), current.get("STATUS"))), key="facility_form_status")
             activation = right.date_input("Activation Date", value=optional_form_date(current.get("ACTIVATION_DATE")), key="facility_form_activation")
             construction = right.date_input("Construction Date", value=optional_form_date(current.get("CONSTRUCTION_DATE")), key="facility_form_construction")

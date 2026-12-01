@@ -1,5 +1,6 @@
 """Read-only Facility Detail field labels and null-safe presentation."""
 import pandas as pd
+from app.services.quota_display import quota_count_text
 
 
 FACILITY_DETAIL_FIELDS = (
@@ -37,7 +38,7 @@ def facility_detail_value(field, value, *, timestamp_formatter=None):
             return parsed.date().isoformat()
     if field == 'CREATED_AT' and timestamp_formatter is not None:
         return timestamp_formatter(value)
-    return text
+    return quota_count_text(value) if field in {'NUMBER_OF_CAGES', 'BIRDS_HOUSED', 'HIGHEST_BIRDS_PER_CAGE', 'FACILITY_QUOTA'} else text
 
 
 def facility_detail_values(record, *, timestamp_formatter=None):

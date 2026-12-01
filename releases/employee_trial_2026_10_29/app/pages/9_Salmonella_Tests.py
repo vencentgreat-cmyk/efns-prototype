@@ -5,6 +5,7 @@ from __future__ import annotations
 from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
+from app.services.quota_display import quota_count_text, quota_display_frame
 
 import datetime as dt
 import pandas as pd
@@ -81,7 +82,7 @@ if view.name == "list":
         display = display.reset_index(drop=True)
         display["TEST"] = display.apply(lambda row: test_label(row), axis=1)
         st.session_state.salmonella_list_row_ids = display["SALMONELLA_TEST_ID"].tolist()
-        st.dataframe(display[["TEST", "ACCOUNT_NAME", "FLOCK_NUMBER", "FACILITY_NAME", "TEST_RESULT", "INSPECTOR", "NUMBER_OF_SAMPLES", "DATE_RECEIVED", "CREATED_AT"]], width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="salmonella_list_grid", column_config={"TEST": "Test", "ACCOUNT_NAME": "Account", "FLOCK_NUMBER": "Flock", "FACILITY_NAME": "Facility", "CREATED_AT": timestamp_column("Created On")})
+        st.dataframe(quota_display_frame(display[["TEST", "ACCOUNT_NAME", "FLOCK_NUMBER", "FACILITY_NAME", "TEST_RESULT", "INSPECTOR", "NUMBER_OF_SAMPLES", "DATE_RECEIVED", "CREATED_AT"]]), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="salmonella_list_grid", column_config={"TEST": "Test", "ACCOUNT_NAME": "Account", "FLOCK_NUMBER": "Flock", "FACILITY_NAME": "Facility", "CREATED_AT": timestamp_column("Created On")})
 else:
     current = repo.get_salmonella_test(view.record_id) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None:
@@ -112,7 +113,7 @@ else:
                 right.markdown(f"**Invoice Number**  \n{current.get('INVOICE_NUMBER') or '—'}")
         with details:
             detail_fields = [key for key in current if key not in {"CREATED_AT", "UPDATED_AT"}]
-            st.dataframe(pd.DataFrame({"Field": [key.replace("_", " ").title() for key in detail_fields], "Value": [str(current[key]) if current[key] is not None else "—" for key in detail_fields]}), width="stretch", hide_index=True)
+            st.dataframe(pd.DataFrame({"Field": [key.replace("_", " ").title() for key in detail_fields], "Value": [quota_count_text(current[key]) if key == "NUMBER_OF_SAMPLES" else str(current[key]) if current[key] is not None else "—" for key in detail_fields]}), width="stretch", hide_index=True)
         with related:
             section_intro("Flock")
             if flock:
@@ -141,7 +142,7 @@ else:
                 left.text_input("Account", value=account_names.get(flock["ACCOUNT_ID"], ""), disabled=True)
                 left.caption(f"Selected flock permit (read-only): {flock.get('PERMIT_NUMBER') or '—'}")
                 testing_date = right.date_input("Testing Date *", value=(optional_form_date(current.get("TESTING_DATE")) if view.record_id else halifax_today()), key="salmonella_form_testing")
-                samples = right.text_input("Number of Samples *",value=stored_text(current.get("NUMBER_OF_SAMPLES")),key='salmonella_form_samples') if view.record_id else right.number_input("Number of Samples *", min_value=0, value=int(current.get("NUMBER_OF_SAMPLES") or 0), key="salmonella_form_samples")
+                samples = right.text_input("Number of Samples *",value=quota_count_text(current.get("NUMBER_OF_SAMPLES"), missing=""),key='salmonella_form_samples') if view.record_id else right.number_input("Number of Samples *", min_value=0, value=int(current.get("NUMBER_OF_SAMPLES") or 0), key="salmonella_form_samples")
                 inspector = right.text_input("Inspector", value=str(current.get("INSPECTOR") or ""), key="salmonella_form_inspector")
             with result_details:
                 left, right = st.columns(2)

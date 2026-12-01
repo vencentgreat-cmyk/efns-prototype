@@ -6,6 +6,7 @@ import datetime as dt
 import uuid
 import pandas as pd
 import streamlit as st
+from app.services.quota_display import quota_count_text, quota_display_frame
 
 from app.auth import require_operational_page, can_current
 from app.security import Permission
@@ -68,7 +69,7 @@ if view.name == "list":
     else:
         display = display.reset_index(drop=True); st.session_state.flock_tx_row_ids = display["FLOCK_TRANSACTION_ID"].tolist()
         display["TRANSACTION"] = display.apply(lambda row: f"{row['TRANSACTION_TYPE']} · {str(row['FLOCK_TRANSACTION_ID'])[:8]}", axis=1)
-        st.dataframe(display[["TRANSACTION", "FLOCK_NUMBER", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]], width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_tx_grid", column_config={"TRANSACTION": "Transaction", "FLOCK_NUMBER": "Flock", "CREATED_AT": timestamp_column("Created On")})
+        st.dataframe(quota_display_frame(display[["TRANSACTION", "FLOCK_NUMBER", "QUANTITY", "TRANSACTION_DATE", "NOTES", "CREATED_AT"]]), width="stretch", height=540, hide_index=True, on_select="rerun", selection_mode="single-row", key="flock_tx_grid", column_config={"TRANSACTION": "Transaction", "FLOCK_NUMBER": "Flock", "CREATED_AT": timestamp_column("Created On")})
 else:
     current = get_record(view.record_id) if view.record_id else None
     if view.name in {"detail", "edit"} and current is None: st.error("The requested Transaction could not be found."); st.stop()
@@ -87,7 +88,7 @@ else:
                 st.markdown(f"**Transaction Type**  \n{current['TRANSACTION_TYPE']}")
                 count_source = current.get("COUNT_SOURCE_LABEL")
                 st.markdown(f"**Count Source**  \n{count_source if pd.notna(count_source) else 'Not supplied'}")
-                st.markdown(f"**Quantity**  \n{current['QUANTITY']}")
+                st.markdown(f"**Quantity**  \n{quota_count_text(current['QUANTITY'])}")
                 st.markdown(f"**Transaction Date**  \n{current['TRANSACTION_DATE']}")
                 st.markdown(f"**Notes**  \n{current.get('NOTES') or '—'}")
         with related:
@@ -114,7 +115,7 @@ else:
             quantity_minimum=0 if transaction_type == 'Count' else 1
             stored_quantity=current.get('QUANTITY')
             quantity_default=1 if stored_quantity is None or pd.isna(stored_quantity) else int(stored_quantity)
-            quantity = st.text_input("Quantity *",value=stored_text(stored_quantity),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=1, key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale and unconfirmed activity require a positive whole number.')
+            quantity = st.text_input("Quantity *",value=quota_count_text(stored_quantity, missing=""),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=1, key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale and unconfirmed activity require a positive whole number.')
             transaction_date = st.date_input("Transaction Date *", value=(optional_form_date(current.get("TRANSACTION_DATE")) if view.record_id else halifax_today()), key="flock_tx_form_date", on_change=reset_quantity_confirmation)
             notes = st.text_area("Notes", value=str(current.get("NOTES") or ""), key="flock_tx_form_notes")
             apply_current=False
@@ -135,7 +136,7 @@ else:
                     st.session_state['flock_tx_form_apply_'+reviewed['FLOCK_ID']]=False
                 observed=st.session_state[review_key]
                 st.session_state.setdefault(version_key,observed['UPDATED_AT'])
-                st.caption(f"Reviewed Bird Count: {observed.get('BIRD_COUNT')}. Confirmed Count replaces it, including a genuine zero observation; Removal deducts a positive quantity once. Partial removal does not clear the Flock; Status and Birds Disposed are not changed. Past or future entries can apply when dated on or after the latest Count; earlier entries are kept as history.")
+                st.caption(f"Reviewed Bird Count: {quota_count_text(observed.get('BIRD_COUNT'))}. Confirmed Count replaces it, including a genuine zero observation; Removal deducts a positive quantity once. Partial removal does not clear the Flock; Status and Birds Disposed are not changed. Past or future entries can apply when dated on or after the latest Count; earlier entries are kept as history.")
                 if st.button('Reload reviewed Bird Count',key='flock_tx_form_reload_quantity'):
                     st.session_state['flock_tx_form_quantity_reason_draft']=st.session_state.get('flock_tx_form_quantity_reason','')
                     st.session_state[review_key]={'UPDATED_AT':reviewed.get('UPDATED_AT'),'BIRD_COUNT':reviewed.get('BIRD_COUNT')}
