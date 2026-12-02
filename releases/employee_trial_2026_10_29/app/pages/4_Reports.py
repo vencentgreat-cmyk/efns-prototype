@@ -518,7 +518,6 @@ if section == "Report Library":
                 with st.expander('Calculation details', expanded=False):
                     st.write('Uses placed Flock Age inclusion; Delivery is not a Count. EFC/CEMA means labels other than Producer or Board, including blank labels.')
             elif handler == 'flock_disposals':
-                st.warning('Disposal Age includes a 19-week offset.')
                 with st.expander('Calculation details', expanded=False):
                     st.caption('Disposal Age = whole weeks from Hatch Date to actual Disposal Date +19. Placed uses earliest Delivery quantity, otherwise Bird Count.')
             if st.button('Run Report', type='primary', key='run_'+handler):

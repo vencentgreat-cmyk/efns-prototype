@@ -80,10 +80,6 @@ def dashboard() -> None:
     ):
         column.metric(label, f"{operations.get(key, 0):,}")
 
-    st.info(
-        "Some record types and relationships remain provisional pending confirmation of the legacy data definitions."
-    )
-
     section_intro("Next actions", "Continue with the most common operational tasks.")
     next_actions = []
     if has_permission(user, Permission.IMPORT_DATA):
@@ -256,6 +252,5 @@ with st.sidebar:
     else:
         runtime_name = getattr(st.session_state.repo, "runtime_name", "Auto-detect")
         st.caption(f"Runtime: {runtime_name}")
-    st.markdown('<span class="efns-status">PROVISIONAL MODEL</span>', unsafe_allow_html=True)
 
 navigation.run()
