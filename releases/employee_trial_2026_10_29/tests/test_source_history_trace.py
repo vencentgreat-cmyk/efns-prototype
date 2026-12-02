@@ -147,4 +147,4 @@ def test_original_files_page_shows_rejected_and_unmapped_rows(repo, tmp_path, mo
     assert summaries[0].iloc[0]['Rejected rows'] == 1
     detail = next(d.value for d in app.dataframe if 'MAPPING_STATUS' in d.value and 'RAW_DATA' not in d.value)
     assert len(detail) == 2 and 'Missing mapping' in detail.MAPPING_STATUS.tolist()
-    assert any('2 retained source rows' in c.value for c in app.caption)
+    assert any('2 source rows' in c.value for c in app.caption)

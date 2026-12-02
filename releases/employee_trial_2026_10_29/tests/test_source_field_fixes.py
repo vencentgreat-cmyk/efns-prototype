@@ -104,7 +104,7 @@ def test_facility_source_block_actually_renders_and_is_not_an_editable_current_v
     app.session_state.test_repo=facility_repo();app.run()
     assert not app.exception
     assert app.text[0].value=='Historical source text'
-    assert any('not the current maintained description' in x.value for x in app.caption)
+    assert not any('not the current maintained description' in x.value for x in app.caption)
     assert len(app.text_area)==0 and len(app.button)==0
     page=(Path(__file__).resolve().parents[1]/'app/pages/11_Facilities.py').read_text()
     assert 'render_source_description(st,repo,view.record_id)' in page

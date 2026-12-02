@@ -42,7 +42,7 @@ def import_completion_text(result):
 
 
 def render_completed_production_import(result):
-    section_intro('Import complete', 'This file was successfully imported; repeat submission remains blocked.')
+    section_intro('Import complete')
     st.success(import_completion_text(result))
     summary = result.get('summary') or {}
     rows = [('Rows imported', result['imported_count']), ('Producers', result['producer_count']),
@@ -74,15 +74,10 @@ page_header(
 )
 
 section_intro("Choose workbook", "Use the standard saved EIMS production workbook.")
-col_a, col_b, col_c = st.columns(3)
+col_a, col_b = st.columns(2)
 col_a.markdown("**File type**  \nExcel `.xlsx` or `.xlsm`")
 col_b.markdown(f"**Worksheet**  \n`{EIMS_WORKSHEET_NAME}`")
-col_c.markdown("**Source area**  \nStandard columns A through AI; additional saved columns remain in RAW")
-st.info(
-    "The importer reads values already saved in Excel. It does not execute macros or recalculate formulas."
-)
 
-st.caption("The original file is archived unchanged before parsing.")
 uploaded = st.file_uploader(
     "EIMS production workbook",
     type=["xlsm", "xlsx"],
@@ -137,13 +132,13 @@ with st.container(border=True):
                 'FILE_HASH':file_hash,'SOURCE_FILE_ID':archive['SOURCE_FILE_ID'],
                 'SOURCE_RECORD_COUNT':len(raw_df),
             },source_rows,review_again=True)
-            st.success('Reviewed producer matching refreshed. Retained RAW was not changed.')
+            st.success('Reviewed producer matching refreshed.')
         except Exception as exc:show_data_error(exc)
 
 
     section_intro(
         "Producer matching",
-        "Exact producer IDs or unique Account registration numbers can be matched automatically. Other relationships are not guessed.",
+        "Match producer IDs or unique Account registration numbers.",
         level=3,
     )
     source_col, match_col = st.columns(2)
@@ -174,7 +169,6 @@ with st.container(border=True):
                 st.caption('Completion confirmed: '+format_timestamp(previous_result['confirmed_at']))
         with st.expander("Imported batch reference", expanded=False):
             st.code(str(existing_import["IMPORT_ID"]), language=None)
-        st.caption("Repeat uploads reuse the archived original and cannot duplicate this committed batch.")
     if errors:
         st.error(f"{len(errors)} blocking validation error(s) found.")
         if len(errors) > 30:
@@ -190,13 +184,13 @@ with st.container(border=True):
         for warning in warnings[:30]:
             st.write(f"• {warning}")
 
-with st.expander("Source-preserving preview · first 50 rows", expanded=False):
+with st.expander("Source preview · first 50 rows", expanded=False):
     st.dataframe(raw_df.head(50), width="stretch", height=380, hide_index=True)
 
 with st.expander("Normalized preview · first 50 rows", expanded=False):
     section_intro(
         "Import preview",
-        "Automatic matching is not staff confirmation. Invalid rows remain in RAW with their reasons.",
+        "Review producer matches before importing.",
         level=3,
     )
     priority_columns = [
@@ -222,7 +216,7 @@ with st.expander("Normalized preview · first 50 rows", expanded=False):
         hide_index=True,
     )
 
-section_intro("Import records", "The original rows and import records are saved together for traceability.")
+section_intro("Import records")
 filename = st.text_input("Source filename", value=uploaded.name)
 years = normalized_df["REPORTING_YEAR"].dropna().astype(int).unique()
 weeks = normalized_df["REPORTING_WEEK"].dropna().astype(int).unique()
@@ -230,7 +224,7 @@ batch_year = int(years[0]) if len(years) == 1 else None
 batch_week = int(weeks[0]) if len(weeks) == 1 else None
 
 if errors:
-    st.warning("Import is blocked until all validation errors and unresolved producers are corrected. Original source rows remain in RAW.")
+    st.warning("Import is blocked until all validation errors and unresolved producers are corrected.")
 st.write('The uploaded rows replace the complete existing set for each matched producer and production week. Other producer-weeks are unchanged.')
 if st.button(
     "Import validated records",
@@ -252,7 +246,7 @@ if st.button(
     except RepositoryError as exc:
         show_data_error(exc)
     except Exception:
-        st.error("Import failed while processing the validated data; RAW and the original file remain saved.")
+        st.error("Import failed while processing the validated data. The original file remains saved.")
 
 result = st.session_state.get('production_import_results', {}).get(file_hash)
 if result and (not existing_import or result['import_id'] == existing_import.get('IMPORT_ID')):

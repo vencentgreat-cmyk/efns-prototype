@@ -204,14 +204,14 @@ def format_timestamp(value, *, naive_timezone=None) -> str:
     if pd.isna(converted):
         return "Not available"
     if converted.tzinfo is None:
-        return f"{converted.strftime('%Y-%m-%d %H:%M')} (stored time; timezone unverified)"
+        return converted.strftime('%Y-%m-%d %H:%M')
     return f"{converted.strftime('%Y-%m-%d %H:%M %Z')} ({DISPLAY_TIMEZONE_LABEL})"
 
 
 def timestamp_column(label: str):
     """Mixed-age NTZ columns cannot be assigned a timezone without provenance."""
     return st.column_config.DatetimeColumn(
-        f"{label} (stored time; timezone unverified)",
+        label,
         format="YYYY-MM-DD HH:mm",
     )
 

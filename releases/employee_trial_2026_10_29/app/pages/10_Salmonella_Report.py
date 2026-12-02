@@ -32,7 +32,7 @@ accounts, facilities, flocks, tests = repo.get_accounts(), repo.get_facilities()
 account_labels = unique_identity_options(((row.ORGANIZATION_NAME, row.ACCOUNT_ID) for row in accounts.itertuples()), reserved_labels=('All',))
 facility_labels = unique_identity_options(((row.FACILITY_NAME, row.FACILITY_ID) for row in facilities.itertuples()), reserved_labels=('All',))
 flock_labels = unique_identity_options(((row.FLOCK_NUMBER, row.FLOCK_ID) for row in flocks.itertuples()), reserved_labels=('All',))
-section_intro("Report filters", "Use one or more fields; all filters are combined.")
+section_intro("Report filters")
 st.button("Reset Filters", on_click=reset_filters, key="sal_rpt_reset")
 st.session_state.pop("sal_rpt_permit", None)  # Ignore obsolete saved widget state.
 row1 = st.columns(3)
@@ -56,7 +56,7 @@ report = build_salmonella_report(
     case_number=case_number or None,
     date_from=date_from, date_to=date_to,
 )
-section_intro(f"Results · {len(report):,} records", "Dates, numbers, and unassigned relationships use a consistent display.")
+section_intro(f"Results · {len(report):,} records")
 if report.empty:
     st.info("No Salmonella tests match the current filters.")
 else:

@@ -38,6 +38,5 @@ def render_past_replacements(repo):
                         'PRODUCER_ACCOUNT_ID':'Producer Account ID','SOURCE_WEEK_CODE':'Week',
                         'REPLACED_BY':'Replaced By','REPLACED_AT':'Replaced On','OLD_VALUES':'Previous Values',
                         'SIZE_BREAKDOWN_ROWS':'Previous Size Breakdown'}),hide_index=True,width='stretch')
-                    st.caption('Read-only evidence. Restoring a batch requires a reviewed correction; there is no restore action here.')
             except Exception as exc:
                 show_data_error(exc)

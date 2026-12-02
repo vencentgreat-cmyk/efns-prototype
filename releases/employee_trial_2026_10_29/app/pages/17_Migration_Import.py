@@ -26,11 +26,6 @@ page_header(
     "MIGRATION",
 )
 
-st.info(
-    "This workflow uses the field names and relationships recovered from Jensen's "
-    "named-column Dataverse exports. Unconfirmed business meanings remain documented "
-    "as migration assumptions. Daily Production Import remains a separate workflow."
-)
 
 from app.services.flock_supplement_workspace import render_flock_supplement
 render_flock_supplement(repo,user)

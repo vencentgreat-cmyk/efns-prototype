@@ -95,7 +95,6 @@ def render_login() -> None:
                 st.rerun()
             except AuthenticationError:
                 st.error("Invalid email or password, or the account is inactive.")
-    st.caption("Prototype authentication is local to this deployment and will be replaced by an organizational identity provider.")
 
 
 def render_snowflake_access_denied() -> None:
@@ -114,7 +113,6 @@ def render_snowflake_access_denied() -> None:
         st.error("Only authenticated @nsegg.ca viewers may use EFNS.")
     else:
         st.error("Your EFNS application account is missing or inactive. Ask an EFNS Admin to provision access.")
-    st.caption("Password sign-in is disabled inside Streamlit in Snowflake.")
 
 
 def _render_required_password_change(user: User) -> None:
@@ -235,5 +233,3 @@ def render_user_sidebar(user: User) -> None:
     if get_auth_store().supports_passwords:
         if st.button("Sign out", icon=":material/logout:", key="efns_logout", width="stretch"):
             _logout()
-    else:
-        st.caption("Identity supplied by Snowflake")

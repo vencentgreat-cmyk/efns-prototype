@@ -42,7 +42,7 @@ class ArchiveReadView:
 def clear_report_results(state):
     from app.services.report_center import REPORT_CATALOG
     keys = {definition.handler+'_result' for definition in REPORT_CATALOG if definition.handler}
-    keys.update({'custom_report_result','saved_report_result'})
+    keys.update({'custom_report_result'})
     for key in keys: state.pop(key,None)
 
 
@@ -116,7 +116,7 @@ def render_archive_control(repo, entity, current, *, key):
         st.warning(f'{affected} Active flock(s) have a non-zero current Bird Count. Archiving hides them from everyday use; it does not change stored Bird Count, disposal fields or quota transactions.')
         flocks_confirmed = st.checkbox(f'I understand that {affected} Active flock(s) with non-zero Bird Count will be hidden.',key=key+'_flocks')
     else: flocks_confirmed = True
-    if archived: st.caption('Restore status: '+restore_status(repo,entity,identity)+'. Uses the previous status when recorded in recent history; otherwise Active.')
+    if archived: st.caption('Restore status: '+restore_status(repo,entity,identity)+'.')
     comment = st.text_input('Comment (optional)',key=key+'_comment',max_chars=2000)
     confirmed = st.checkbox('Confirm '+label.lower(),key=key+'_confirm')
     save, cancel = st.columns(2)

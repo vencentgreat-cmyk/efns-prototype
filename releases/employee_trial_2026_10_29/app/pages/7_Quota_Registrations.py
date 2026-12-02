@@ -72,7 +72,6 @@ def get_quota(record_id):
 
 if view.name == "list":
     page_header("Quota Registrations", "Find and maintain each Account's Quota Registrations.", "QUOTA MANAGEMENT")
-    st.info("This page manages registrations, not available quota. Use Quota Summary in Report Center for the confirmed quota position.")
     statuses, _ = saved_view_selector("QUOTA_REGISTRATION", "Quota Registrations", key="quota_reg_saved_view", selection_keys=("quota_reg_list_grid", "quota_reg_list_row_ids", "quota_reg_delete_pending"))
     selected_index = selected_row_index("quota_reg_list_grid")
     row_ids = st.session_state.get("quota_reg_list_row_ids", [])
@@ -129,7 +128,7 @@ else:
         if st.button("Back to Quota Registrations", icon=":material/arrow_back:"): open_view("list")
         st.stop()
     is_form = view.name in {"new", "edit"}
-    page_header("New Quota Registration" if view.name == "new" else quota_title(current), "Review the Account, quota type and registration dates. Available balance is not calculated here.", "QUOTA REGISTRATION")
+    page_header("New Quota Registration" if view.name == "new" else quota_title(current), "Review the Account, quota type and registration dates.", "QUOTA REGISTRATION")
     action = record_command_bar("quota_reg_record", view.name)
     if action in {"back", "cancel"}: start_new_form("quota_reg_form_"); open_view("detail", view.record_id) if action == "cancel" and view.record_id else open_view("list")
     if action == "refresh": st.rerun()

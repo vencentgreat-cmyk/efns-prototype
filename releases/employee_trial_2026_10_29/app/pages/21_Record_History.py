@@ -30,7 +30,7 @@ def display_revision_changes(revisions):
     return revision_changes(revisions, labels)
 
 
-page_header("Record Review & History", "Original evidence, producer decisions and recorded Flock movements.", "REVIEW")
+page_header("Record Review & History", "Review source records and Flock changes.", "REVIEW")
 producer, flock, correction, originals, change_history = st.tabs(["Producer matching", "Flock history", "Attribute corrections", "Original files", "Change history"])
 accounts = repo.get_accounts()
 account_options = {f"{row.ORGANIZATION_NAME} | {row.ACCOUNT_ID}": row.ACCOUNT_ID for row in accounts.itertuples()}
@@ -43,7 +43,7 @@ with producer:
         if st.button("Check exact producer number", disabled=not can_current(Permission.UPDATE_DATA)):
             try:
                 result = repo.match_production_producer(chosen)
-                st.success(f"Matching result: {result['status']}. Automatic matching is not staff confirmation.")
+                st.success(f"Matching result: {result['status']}.")
             except Exception as exc: show_data_error(exc)
         decision_prefix = 'producer_decision_' + str(chosen) + '_'
         if st.session_state.get('_producer_decision_record') != chosen:
@@ -116,7 +116,7 @@ with flock:
         if st.button("Record business event", disabled=not can_current(Permission.UPDATE_DATA) or not position_confirmed or (event_type.startswith("Move") and destination not in destinations)):
             try:
                 saved = repo.record_flock_event(flock_id,"MOVE" if event_type.startswith("Move") else "END",dt.datetime.combine(day,clock,ZoneInfo("America/Halifax")),reason,st.session_state[token_key],to_facility_id=destinations.get(destination),supersedes_event_id=None if supersedes == "No correction" else supersedes,position_confirmed=position_confirmed)
-                st.success(f"Event {saved} recorded. Repeat submission reuses this request.")
+                st.success(f"Event {saved} recorded.")
             except Exception as exc: show_data_error(exc)
         if st.button("Start another event"):
             st.session_state[token_key] = uuid.uuid4().hex
@@ -169,7 +169,7 @@ with correction:
                 repo.revise_record(entity,record_id,{field:value or None},reason,request,expected_updated_at=reviewed.get('UPDATED_AT'))
                 finish_request('attribute_revision',record_id)
                 st.session_state[review_key]=(repo.get_flock(record_id) if entity=='FLOCK' else repo.get_facility(record_id))
-                st.success("Correction recorded with previous and new values. It is not a movement or quantity transaction.")
+                st.success("Correction recorded with previous and new values.")
             except Exception as exc: show_data_error(exc)
         if st.button("Start another correction"):
             st.session_state.revision_request = uuid.uuid4().hex
@@ -191,7 +191,7 @@ with originals:
         if can_current(Permission.IMPORT_DATA):
             try:
                 review_rows = repo.get_source_review_rows(file_id)
-                st.caption(f"{len(review_rows)} retained source rows for this archived file.")
+                st.caption(f"{len(review_rows)} source rows for this archived file.")
                 st.dataframe(trace_summary(review_rows), hide_index=True, width="stretch")
                 front = ['SOURCE_TYPE','TRACE_BATCH_ID','SOURCE_FILENAME','SOURCE_ENTITY',
                     'SOURCE_ROW_NUMBER','VALIDATION_STATUS','BATCH_STATUS','MAPPING_STATUS',
@@ -200,7 +200,7 @@ with originals:
                 columns = [c for c in front if c in review_rows]
                 st.dataframe(review_rows.reindex(columns=columns), hide_index=True, width="stretch")
                 if not review_rows.empty:
-                    with st.expander("Retained row details (original values and tracking)"):
+                    with st.expander("Source row details"):
                         st.dataframe(review_rows, hide_index=True, width="stretch")
             except Exception as exc:
                 show_data_error(exc)

@@ -113,10 +113,17 @@ else:
             flock_label = record_lookup(st, "Flock *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="flock_tx_form_flock", editing=bool(view.record_id), placeholder='Select a Flock…', on_change=reset_quantity_confirmation)
             transaction_type = st.selectbox("Transaction Type *", stored_options(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(list(FLOCK_TRANSACTION_TYPES), current.get("TRANSACTION_TYPE"))), key="flock_tx_form_type")
             count_type = None
+            count_type_required = False
             if transaction_type == 'Count':
-                count_type_options = [None, *FLOCK_COUNT_TYPES]
-                count_type = st.selectbox('Count Type', stored_options(count_type_options,current.get('COUNT_SOURCE_LABEL'),bool(view.record_id)),
-                    index=stored_index(count_type_options,current.get('COUNT_SOURCE_LABEL')) if view.record_id else 0,
+                stored_count_type = current.get('COUNT_SOURCE_LABEL')
+                stored_count_type = None if stored_count_type is None or pd.isna(stored_count_type) or not str(stored_count_type).strip() else stored_count_type
+                count_type_required = not view.record_id or stored_count_type is not None or current.get('TRANSACTION_TYPE') != 'Count'
+                count_type_options = list(FLOCK_COUNT_TYPES) if count_type_required else [None, *FLOCK_COUNT_TYPES]
+                if view.record_id and stored_count_type is not None:
+                    count_type_options = stored_options(count_type_options, stored_count_type, True)
+                count_type = record_lookup(st, 'Count Type *' if count_type_required else 'Count Type', count_type_options,
+                    index=count_type_options.index(stored_count_type) if stored_count_type in count_type_options else None,
+                    editing=bool(view.record_id), required=count_type_required, placeholder='Select a Count Type…',
                     format_func=lambda value: '—' if value is None else value, key='flock_tx_form_count_type')
             quantity_minimum=0 if transaction_type == 'Count' else 1
             stored_quantity=current.get('QUANTITY')
@@ -165,7 +172,10 @@ else:
         capture_form('flock_tx_form_',current,{'FLOCK_ID': ['flock_tx_form_flock'], 'TRANSACTION_TYPE': ['flock_tx_form_type'], 'COUNT_SOURCE_LABEL': ['flock_tx_form_count_type','flock_tx_form_type'], 'QUANTITY': ['flock_tx_form_quantity'], 'TRANSACTION_DATE': ['flock_tx_form_date'], 'NOTES': ['flock_tx_form_notes']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='flock_tx_form_revision_reason')
         if action == "save":
-            if not view.record_id and missing_lookups({'Flock': flock_options.get(flock_label), 'Quantity': quantity}):
+            required_fields = {'Flock': flock_options.get(flock_label), 'Quantity': quantity} if not view.record_id else {}
+            if transaction_type == 'Count' and count_type_required:
+                required_fields['Count Type'] = count_type
+            if missing_lookups(required_fields):
                 st.stop()
             record = {"FLOCK_TRANSACTION_ID": view.record_id, "FLOCK_ID": flock_options[flock_label], "TRANSACTION_TYPE": transaction_type, "QUANTITY": quantity, "TRANSACTION_DATE": transaction_date, "NOTES": notes or None}
             if transaction_type == 'Count':
