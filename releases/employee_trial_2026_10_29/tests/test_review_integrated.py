@@ -26,6 +26,7 @@ def new_transaction_page(r,tmp_path,monkeypatch):
     app.session_state['_base_repo']=r
     app.session_state['_efns_record_6_Flock_Transactions_view']='new'
     app.switch_page('app/pages/6_Flock_Transactions.py').run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     assert not app.exception
     return app
 

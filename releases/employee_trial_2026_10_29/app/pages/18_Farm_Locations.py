@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.services.selector_options import unique_identity_options
 
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 
@@ -130,7 +130,7 @@ else:
         account_id = current.get("ACCOUNT_ID") or (requested_account if requested_account in set(account_options.values()) else None)
         with st.container(border=True):
             left, right = st.columns(2)
-            account_label = left.selectbox("Account *", list(account_options), index=option_index(list(account_options), label_for_id(account_options, account_id)), key="farm_location_form_account")
+            account_label = record_lookup(left, "Account *", list(account_options), index=option_index(list(account_options), label_for_id(account_options, account_id)), key="farm_location_form_account", editing=bool(view.record_id), initial=label_for_id(account_options, account_id) if account_id else None, placeholder='Select an Account…')
             name = left.text_input("Location Name *", value=str(current.get("LOCATION_NAME") or ""), key="farm_location_form_name")
             address_1 = left.text_input("Address 1", value=str(current.get("ADDRESS_1") or ""), key="farm_location_form_address1")
             address_2 = left.text_input("Address 2", value=str(current.get("ADDRESS_2") or ""), key="farm_location_form_address2")
@@ -142,8 +142,10 @@ else:
         capture_form('farm_location_form_',current,{'ACCOUNT_ID': ['farm_location_form_account'], 'LOCATION_NAME': ['farm_location_form_name'], 'ADDRESS_1': ['farm_location_form_address1'], 'ADDRESS_2': ['farm_location_form_address2'], 'CITY': ['farm_location_form_city'], 'PROVINCE': ['farm_location_form_province'], 'POSTAL_CODE': ['farm_location_form_postal'], 'PHONE': ['farm_location_form_phone'], 'STATUS': ['farm_location_form_status']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='farm_location_form_revision_reason')
         if action == "save":
+            if not view.record_id and missing_lookups({'Account': account_options.get(account_label)}):
+                st.stop()
             record = {
-                "FARM_LOCATION_ID": view.record_id, "ACCOUNT_ID": account_options[account_label],
+                "FARM_LOCATION_ID": view.record_id, "ACCOUNT_ID": account_options.get(account_label),
                 "LOCATION_NAME": name.strip(), "ADDRESS_1": address_1.strip() or None,
                 "ADDRESS_2": address_2.strip() or None, "CITY": city.strip() or None,
                 "PROVINCE": province.strip() or None, "POSTAL_CODE": postal.strip() or None,

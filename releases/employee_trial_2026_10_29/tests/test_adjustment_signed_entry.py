@@ -82,6 +82,7 @@ def test_type_only_correction_cannot_turn_negative_adjustment_into_sale(chain):
 def test_actual_page_negative_adjustment_create_edit_and_notes_preserve_price(chain,tmp_path,monkeypatch):
     repo,account,other,facility,quota,*_=chain
     app=quota_app(repo,tmp_path,monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select('DEV_TEST register · DEV_TEST staff producer').run()
     assert app.selectbox(key='quota_tx_form_type').value=='Adjustment'
     assert app.selectbox(key='quota_tx_form_related_account').label=='Related Account'
     assert app.number_input(key='quota_tx_form_count').proto.help=='Use a negative number for a decrease'
@@ -109,6 +110,7 @@ def test_actual_page_negative_adjustment_create_edit_and_notes_preserve_price(ch
 def test_actual_page_zero_adjustment_blocks_and_other_types_have_nonnegative_input(chain,tmp_path,monkeypatch):
     repo,*_=chain
     app=quota_app(repo,tmp_path,monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select('DEV_TEST register · DEV_TEST staff producer').run()
     app.number_input(key='quota_tx_form_count').set_value(0)
     app.button(key='quota_tx_record_save').click().run()
     assert not app.exception and any('non-zero' in e.value for e in app.error)

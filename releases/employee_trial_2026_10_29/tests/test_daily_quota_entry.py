@@ -56,6 +56,7 @@ def quota_app(repo, tmp_path, monkeypatch, view='new', identity=None):
 def test_price_create_and_comment_edit_preserve_unknown_vs_zero(chain, tmp_path, monkeypatch, entered, expected):
     repo, account, other, facility, quota, flock, _ = chain
     app = quota_app(repo, tmp_path, monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select('DEV_TEST register · DEV_TEST staff producer').run()
     assert not app.exception
     assert app.text_input(key='quota_tx_form_price').value == ''
     app.selectbox(key='quota_tx_form_type').select('Purchase').run()

@@ -31,6 +31,8 @@ def form_chain(chain):
 def new_form(data,tmp_path,monkeypatch,entry,prefix):
     app=open_page(data,tmp_path,monkeypatch,entry,prefix,'flock')
     app.button(key='flock_list_new').click().run()
+    app.selectbox(key='flock_form_account').select('DEV_TEST staff producer').run()
+    app.selectbox(key='flock_form_facility').select('DEV_TEST barn').run()
     assert not app.error and not app.exception
     return app
 

@@ -199,6 +199,7 @@ def test_A_D8_secondary_audit_failure_does_not_raise_or_duplicate(chain):
 def test_A_D9_after_concurrent_count_reload_then_reconfirm_applies(chain, tmp_path, monkeypatch):
     r, a, o, f, q, flock, record = chain
     app = _open(_app(r, tmp_path, monkeypatch), 'app/pages/6_Flock_Transactions.py', None, view='new')
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.selectbox(key='flock_tx_form_type').select('Count').run()
     r.record_current_flock_quantity(dict(FLOCK_ID=flock, TRANSACTION_TYPE='Count', QUANTITY=8, TRANSACTION_DATE=halifax_today()),
                                     'other-user', r.get_flock(flock)['UPDATED_AT'], 'other count', confirmed=True, actor=ACTOR,
@@ -259,6 +260,7 @@ def test_B2_two_identical_legitimate_transactions_via_new(chain, tmp_path, monke
     for _ in range(2):
         app = _open(app, 'app/pages/6_Flock_Transactions.py', None, view='list')
         app.button(key='flock_tx_list_new').click().run()
+        app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
         app.selectbox(key='flock_tx_form_type').select('Delivery').run()
         app.number_input(key='flock_tx_form_quantity').set_value(500)
         app.date_input(key='flock_tx_form_date').set_value(dt.date(2026, 10, 1))
@@ -315,6 +317,7 @@ def test_B6_reload_without_reconfirm_saves_explicitly_notified_activity(chain, t
     """Urgent C: Reload clears intent and allows activity, with an explicit Bird Count notice."""
     r, a, o, f, q, flock, record = chain
     app = _open(_app(r, tmp_path, monkeypatch), 'app/pages/6_Flock_Transactions.py', None, view='new')
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.selectbox(key='flock_tx_form_type').select('Count').run()
     r.record_current_flock_quantity(dict(FLOCK_ID=flock, TRANSACTION_TYPE='Count', QUANTITY=8, TRANSACTION_DATE=halifax_today()),
                                     'other', r.get_flock(flock)['UPDATED_AT'], 'other', confirmed=True, actor=ACTOR, expected_bird_count=10)

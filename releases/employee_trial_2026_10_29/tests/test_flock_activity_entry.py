@@ -38,9 +38,11 @@ def test_current_quantity_applies_once_and_new_form_resets_date(chain, tmp_path,
     assert r.get_flock(fid)['BIRD_COUNT'] == 7 and len(r.get_flock_transactions(fid)) == 1
     app.button(key='flock_tx_record_back').click().run()
     app.button(key='flock_tx_list_new').click().run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.date_input(key='flock_tx_form_date').set_value(halifax_today()-dt.timedelta(days=3)).run()
     app.button(key='flock_tx_record_cancel').click().run()
     app.button(key='flock_tx_list_new').click().run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     assert app.date_input(key='flock_tx_form_date').value == halifax_today()
     assert not app.checkbox(key='flock_tx_form_apply_'+fid).value
 
@@ -91,4 +93,5 @@ def test_delivery_sale_remain_activity_only(chain, tmp_path, monkeypatch, kind):
     assert any('Disposal' in block.value for block in app.markdown)
     app.button(key='flock_tx_record_back').click().run()
     app.button(key='flock_tx_list_new').click().run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     assert app.selectbox(key='flock_tx_form_type').options == ['Count','Delivery','Removal','Sale']

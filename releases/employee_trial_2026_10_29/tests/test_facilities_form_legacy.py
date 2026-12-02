@@ -42,6 +42,7 @@ def facility_audits(repo,fid):
 def test_create_then_edit_all_new_fields_and_history(form_facility,tmp_path,monkeypatch,entry,prefix):
     repo,_=form_facility
     app=new_form(form_facility,tmp_path,monkeypatch,entry,prefix)
+    app.selectbox(key='facility_form_account').select(repo.get_accounts().iloc[0]['ORGANIZATION_NAME']).run()
     assert not app.exception and not app.error
     assert app.selectbox(key='facility_form_type').options==['—','Breeder','Hatchery','Layers','Pullets']
     assert app.selectbox(key='facility_form_layout').options==['—','Organic','Conventional','Free Range','Enriched','Free Run','Aviary']
@@ -133,6 +134,7 @@ def test_historical_values_and_unshown_fields_survive_name_edit(form_facility,tm
 def test_optional_fields_and_location_do_not_block_create(form_facility,tmp_path,monkeypatch,entry,prefix):
     repo,_=form_facility
     app=new_form(form_facility,tmp_path,monkeypatch,entry,prefix)
+    app.selectbox(key='facility_form_account').select(repo.get_accounts().iloc[0]['ORGANIZATION_NAME']).run()
     app.button(key='facility_record_save').click().run()
     assert any('Facility Name is required' in error.value for error in app.error)
     assert repo.get_record_revisions().empty

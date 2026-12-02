@@ -168,10 +168,12 @@ def test_production_exact_retry_has_explicit_message(chain,tmp_path,monkeypatch)
 def test_quantity_intent_is_cleared_by_explicit_new_scope(chain,tmp_path,monkeypatch):
     r,a,o,f,q,fid,_=chain
     app=_open(_app(r,tmp_path,monkeypatch),'app/pages/6_Flock_Transactions.py',None,view='new')
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.checkbox(key='flock_tx_form_apply_'+fid).check().run()
     assert app.session_state['flock_tx_form_quantity_intent']
     app.button(key='flock_tx_record_cancel').click().run()
     app.button(key='flock_tx_list_new').click().run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     assert not app.checkbox(key='flock_tx_form_apply_'+fid).value
 
     assert not app.session_state['flock_tx_form_quantity_intent']
@@ -181,6 +183,7 @@ def test_switching_flock_requires_fresh_confirmation(chain,tmp_path,monkeypatch)
     second=dict(r.get_flock(fid),FLOCK_ID='second',FLOCK_NUMBER='SECOND')
     r._flocks=pd.concat([r._flocks,pd.DataFrame([second])],ignore_index=True)
     app=_open(_app(r,tmp_path,monkeypatch),'app/pages/6_Flock_Transactions.py',None,view='new')
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     original=app.selectbox(key='flock_tx_form_flock').value
     app.checkbox(key='flock_tx_form_apply_'+fid).check().run()
     app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('SECOND'))).run()

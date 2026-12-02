@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, reset_lookup_fields, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 from app.services.quota_display import quota_count_text
@@ -140,18 +140,20 @@ else:
         if view.name == "edit" and view.record_id:
             st.session_state.setdefault(expected_key, current.get("UPDATED_AT"))
         locations = repo.get_farm_locations()
-        location_options = {"Not selected": None, **unique_identity_options(
-            ((f"{row.LOCATION_NAME} · {account_names.get(row.ACCOUNT_ID, 'Unknown')}", row.FARM_LOCATION_ID)
-             for row in locations.itertuples()), reserved_labels=("Not selected",))}
         current_location = stored_text(current.get("FARM_LOCATION_ID"))
-        if current_location and current_location not in location_options.values():
-            location_options[f"{current_location} (not found)"] = current_location
-            st.caption("Stored Farm Location was not found; it is preserved unless changed.")
         with st.container(border=True):
             left, right = st.columns(2)
             facility_name = left.text_input("Facility Name *", value=str(current.get("FACILITY_NAME") or ""), key="facility_form_name")
-            account_label = left.selectbox("Account *", list(account_options), index=option_index(list(account_options), label_for_id(account_options, current.get("ACCOUNT_ID"))), key="facility_form_account")
-            location_label = left.selectbox("Farm Location", list(location_options), index=option_index(list(location_options), label_for_id(location_options, current_location)), key="facility_form_location")
+            account_label = record_lookup(left, "Account *", list(account_options), index=option_index(list(account_options), label_for_id(account_options, current.get("ACCOUNT_ID"))), key="facility_form_account", editing=bool(view.record_id), placeholder='Select an Account…', on_change=reset_lookup_fields, args=(('facility_form_location',),))
+            account_id = account_options.get(account_label)
+            available_locations = locations if view.record_id else locations.loc[locations.get("ACCOUNT_ID", pd.Series(index=locations.index,dtype=object)).eq(account_id)] if account_id else locations.iloc[0:0]
+            location_options = {"Not selected": None, **unique_identity_options(
+                ((f"{row.LOCATION_NAME} · {account_names.get(row.ACCOUNT_ID, 'Unknown')}", row.FARM_LOCATION_ID)
+                 for row in available_locations.itertuples()), reserved_labels=("Not selected",))}
+            if current_location and current_location not in location_options.values():
+                location_options[f"{current_location} (not found)"] = current_location
+                st.caption("Stored Farm Location was not found; it is preserved unless changed.")
+            location_label = record_lookup(left, "Farm Location", list(location_options), index=option_index(list(location_options), label_for_id(location_options, current_location)), key="facility_form_location", editing=bool(view.record_id), required=False, disabled=not bool(view.record_id) and account_id is None, hint='Select an Account first.')
             facility_type = left.selectbox("Facility Type", stored_options(FACILITY_ENTRY_TYPES,current.get("FACILITY_TYPE"),bool(view.record_id)), index=(stored_index(FACILITY_ENTRY_TYPES,current.get("FACILITY_TYPE")) if view.record_id else 0), format_func=lambda value: "—" if value is None else value, key="facility_form_type")
             layout = left.selectbox("Facility Layout", stored_options(FACILITY_LAYOUTS,current.get("HOUSING_SYSTEM"),bool(view.record_id)), index=(stored_index(FACILITY_LAYOUTS,current.get("HOUSING_SYSTEM")) if view.record_id else 0), format_func=lambda value: "—" if value is None else value, key="facility_form_layout")
             manure = left.selectbox("Manure Disposal", stored_options(MANURE_DISPOSAL_TYPES,current.get("MANURE_DISPOSAL"),bool(view.record_id)), index=(stored_index(MANURE_DISPOSAL_TYPES,current.get("MANURE_DISPOSAL")) if view.record_id else 0), format_func=lambda value: "—" if value is None else value, key="facility_form_manure")
@@ -168,9 +170,11 @@ else:
                 st.session_state.setdefault("facility_form_revision_request",uuid.uuid4().hex)
         capture_form('facility_form_',current,{'FACILITY_NAME': ['facility_form_name'], 'ACCOUNT_ID': ['facility_form_account'], 'FACILITY_TYPE': ['facility_form_type'], 'STATUS': ['facility_form_status'], 'ACTIVATION_DATE': ['facility_form_activation'], 'CONSTRUCTION_DATE': ['facility_form_construction'], 'CLOSURE_DATE': ['facility_form_closure'], 'INACTIVE_DATE': ['facility_form_inactive'], 'FARM_LOCATION_ID': ['facility_form_location'], 'HOUSING_SYSTEM': ['facility_form_layout'], 'MANURE_DISPOSAL': ['facility_form_manure'], 'FACILITY_QUOTA': ['facility_form_quota'], 'RENOVATION_DATE': ['facility_form_renovation'], 'COMMENTS': ['facility_form_comments']})
         if action == "save":
+            if not view.record_id and missing_lookups({'Account': account_id}):
+                st.stop()
             if not facility_name.strip(): st.error("Facility Name is required.")
             else:
-                record = {"FACILITY_ID": view.record_id, "FACILITY_NAME": facility_name.strip(), "ACCOUNT_ID": account_options[account_label], "FACILITY_TYPE": facility_type, "STATUS": status, "ACTIVATION_DATE": activation, "CONSTRUCTION_DATE": construction, "CLOSURE_DATE": closure, "INACTIVE_DATE": inactive}
+                record = {"FACILITY_ID": view.record_id, "FACILITY_NAME": facility_name.strip(), "ACCOUNT_ID": account_id, "FACILITY_TYPE": facility_type, "STATUS": status, "ACTIVATION_DATE": activation, "CONSTRUCTION_DATE": construction, "CLOSURE_DATE": closure, "INACTIVE_DATE": inactive}
                 if not view.record_id: record.pop("FACILITY_ID")
                 else: record["EXPECTED_UPDATED_AT"] = st.session_state.get(expected_key)
                 try:

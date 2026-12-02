@@ -31,6 +31,7 @@ def test_registration_change_updates_owner_and_save(chain,tmp_path,monkeypatch):
     second=repo.upsert_quota_registration(dict(ACCOUNT_ID=other,QUOTA_NAME='Second register',
         REGISTRATION_NUMBER='Second',QUOTA_TYPE='Egg Production',STATUS='Active',EFFECTIVE_DATE='2020-01-01'))
     app=quota_app(repo,tmp_path,monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select(next(v for v in app.selectbox(key='quota_tx_form_quota').options if v.startswith('DEV_TEST register'))).run()
     assert not app.exception
     owner=lambda: next(m.value for m in app.markdown if '**Owner Account (from Quota Registration)**' in m.value)
     assert 'staff producer' in owner()
@@ -59,6 +60,7 @@ def test_stale_owner_is_rejected_before_save(chain,tmp_path,monkeypatch):
     original=repo.get_quota_registration
     monkeypatch.setattr(repo,'get_quota_registration',lambda identity: dict(original(identity),ACCOUNT_ID=other))
     app=quota_app(repo,tmp_path,monkeypatch)
+    app.selectbox(key='quota_tx_form_quota').select(next(v for v in app.selectbox(key='quota_tx_form_quota').options if v.startswith('DEV_TEST register'))).run()
     app.selectbox(key='quota_tx_form_type').select('Adjustment').run()
     app.number_input(key='quota_tx_form_count').set_value(3)
     app.button(key='quota_tx_record_save').click().run()
@@ -109,6 +111,7 @@ def test_flock_dropdown_other_and_preserve_existing(chain,tmp_path,monkeypatch):
 def test_salmonella_permit_is_derived_confirmation(chain,tmp_path,monkeypatch):
     repo,account,other,facility,quota,flock,_=chain
     app=entry_app(repo,tmp_path,monkeypatch,'9_Salmonella_Tests')
+    app.selectbox(key='salmonella_form_flock').select(next(v for v in app.selectbox(key='salmonella_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     assert not app.exception
     assert app.selectbox(key='salmonella_form_flock')
     assert any('Selected flock permit (read-only): DEV_TEST permit' in c.value for c in app.caption)

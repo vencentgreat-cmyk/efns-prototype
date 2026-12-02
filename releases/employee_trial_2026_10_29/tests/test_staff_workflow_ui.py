@@ -38,6 +38,7 @@ def test_employee_pages_save_cancel_and_refresh(chain,tmp_path,monkeypatch):
     # A real supported Count entry does not masquerade as inventory mutation.
     app.session_state['_efns_record_6_Flock_Transactions_view']='new'
     app.switch_page('app/pages/6_Flock_Transactions.py').run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     assert not app.exception
     app.number_input(key='flock_tx_form_quantity').set_value(9)
     app.button(key='flock_tx_record_save').click().run()
@@ -50,6 +51,7 @@ def test_employee_pages_save_cancel_and_refresh(chain,tmp_path,monkeypatch):
     app.session_state['_efns_record_6_Flock_Transactions_view']='new'
     app.session_state['_efns_record_6_Flock_Transactions_id']=None
     app.switch_page('app/pages/6_Flock_Transactions.py').run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.number_input(key='flock_tx_form_quantity').set_value(100)
     app.button(key='flock_tx_record_cancel').click().run()
     assert not app.exception
@@ -57,6 +59,7 @@ def test_employee_pages_save_cancel_and_refresh(chain,tmp_path,monkeypatch):
     app.session_state['_efns_record_6_Flock_Transactions_view']='new'
     app.session_state['_efns_record_6_Flock_Transactions_id']=None
     app.switch_page('app/pages/6_Flock_Transactions.py').run()
+    app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.selectbox(key='flock_tx_form_type').select('Removal').run()
     app.number_input(key='flock_tx_form_quantity').set_value(3)
     app.checkbox(key='flock_tx_form_apply_'+flock).check()
@@ -76,6 +79,7 @@ def test_employee_pages_save_cancel_and_refresh(chain,tmp_path,monkeypatch):
     # Salmonella actual page rejects missing required sample count, then saves.
     app.session_state['_efns_record_9_Salmonella_Tests_view']='new'
     app.switch_page('app/pages/9_Salmonella_Tests.py').run()
+    app.selectbox(key='salmonella_form_flock').select(next(v for v in app.selectbox(key='salmonella_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.button(key='salmonella_record_save').click().run()
     assert app.error and len(r.get_salmonella_tests(flock_id=flock))==0
     app.number_input(key='salmonella_form_samples').set_value(1)
@@ -91,6 +95,7 @@ def test_employee_pages_save_cancel_and_refresh(chain,tmp_path,monkeypatch):
     assert r.get_salmonella_tests(flock_id=flock).iloc[0].TEST_RESULT=='Negative'
     app.session_state['_efns_record_8_Quota_Transactions_view']='new'
     app.switch_page('app/pages/8_Quota_Transactions.py').run()
+    app.selectbox(key='quota_tx_form_quota').select(next(v for v in app.selectbox(key='quota_tx_form_quota').options if v.startswith('DEV_TEST register'))).run()
     assert not app.exception
     app.number_input(key='quota_tx_form_count').set_value(2)
     selected=next(v for v in app.selectbox(key='quota_tx_form_related_account').options if 'counterparty' in v)

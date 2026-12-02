@@ -7,6 +7,41 @@ from data.source_evidence import evidence_json
 from data.repositories.continuity import changed_attributes
 from data.repositories.base import RepositoryError
 
+def reset_lookup_fields(keys):
+    for key in keys:
+        st.session_state.pop(key, None)
+        st.session_state.pop(key+'_lookup_ready', None)
+
+
+def record_lookup(target, label, options, *, key, editing=False, index=0,
+                  initial=None, required=True, placeholder=None, disabled=False,
+                  hint=None, on_change=None, args=None, help=None, format_func=str):
+    """Empty create lookups; retain existing edit indexes and explicit context."""
+    options = list(options)
+    if not editing:
+        marker = key+'_lookup_ready'
+        if not st.session_state.get(marker):
+            st.session_state.pop(key, None)
+            st.session_state[marker] = True
+        elif key in st.session_state and st.session_state[key] is not None and st.session_state[key] not in options:
+            st.session_state.pop(key, None)
+        index = options.index(initial) if initial is not None and initial in options else (None if required else index)
+    value = target.selectbox(label, options, index=index, key=key,
+        placeholder=placeholder, disabled=disabled, help=help, format_func=format_func,
+        on_change=None if editing else on_change, args=None if editing else args)
+    if disabled and hint:
+        target.caption(hint)
+    return value
+
+
+def missing_lookups(fields):
+    """Report each missing lookup before any save/validation repository calls."""
+    missing = [label for label, value in fields.items() if value is None or pd.isna(value) or value == '']
+    for label in missing:
+        st.error(label+' is required.')
+    return bool(missing)
+
+
 def stored_options(options,value,editing):
     values=list(options)
     if editing:

@@ -105,6 +105,9 @@ def test_flock_form_allows_occupied_facility_with_editable_date_defaults(tmp_pat
     facility_id = app.session_state.repo.get_facilities(
         account_id=app.session_state.repo.get_accounts().iloc[0].ACCOUNT_ID).iloc[0].FACILITY_ID
     before = app.session_state.repo.get_flocks().copy(deep=True)
+    selected_account = app.session_state.repo.get_accounts().iloc[0]
+    app.selectbox(key='flock_form_account').select(selected_account.ORGANIZATION_NAME).run()
+    app.selectbox(key='flock_form_facility').select(app.session_state.repo.get_facility(facility_id)['FACILITY_NAME']).run()
     assert not app.session_state.repo.get_flocks(facility_id=facility_id).empty
     app.text_input(key="flock_form_permit").set_value("SYN-PERMIT-SHARED")
     next(button for button in app.button if button.label == "Save").click().run()

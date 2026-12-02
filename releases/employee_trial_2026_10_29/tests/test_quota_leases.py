@@ -210,6 +210,9 @@ def test_lease_form_create_and_allocation_default(tmp_path,monkeypatch):
     assert app.selectbox(key='quota_tx_form_method').value=='Allocation'
     app.selectbox(key='quota_tx_form_method').select('Lease').run()
     assert not app.exception
+    app.selectbox(key='quota_lease_form_lessor').select('a').run()
+    app.selectbox(key='quota_lease_form_lessee').select('b').run()
+    app.selectbox(key='quota_lease_form_quota').select('qa').run()
     app.text_input(key='quota_lease_form_amount').input('20')
     app.date_input(key='quota_lease_form_start').set_value(dt.date(2026,12,20))
     app.date_input(key='quota_lease_form_end').set_value(dt.date(2027,1,10))

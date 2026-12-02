@@ -1,4 +1,4 @@
-from app.services.form_safety import open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
+from app.services.form_safety import record_lookup, missing_lookups, open_saved_record, stored_index, capture_form, preserve_form, save_form, stored_options, start_new_form, begin_form, field_changed, delete_confirmation
 from data.producer_identity import text as stored_text
 from data.business_time import halifax_today
 """Flock Transaction list and record workspace."""
@@ -110,7 +110,7 @@ else:
         if view.name == "edit" and view.record_id:
             st.session_state.setdefault(expected_key, current.get("UPDATED_AT"))
         with st.container(border=True):
-            flock_label = st.selectbox("Flock *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="flock_tx_form_flock")
+            flock_label = record_lookup(st, "Flock *", list(flock_options), index=option_index(list(flock_options), label_for_id(flock_options, current.get("FLOCK_ID"))), key="flock_tx_form_flock", editing=bool(view.record_id), placeholder='Select a Flock…', on_change=reset_quantity_confirmation)
             transaction_type = st.selectbox("Transaction Type *", stored_options(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE"),bool(view.record_id)), index=(stored_index(FLOCK_TRANSACTION_TYPES,current.get("TRANSACTION_TYPE")) if view.record_id else option_index(list(FLOCK_TRANSACTION_TYPES), current.get("TRANSACTION_TYPE"))), key="flock_tx_form_type")
             count_type = None
             if transaction_type == 'Count':
@@ -126,7 +126,7 @@ else:
             notes = st.text_area("Notes", value=str(current.get("NOTES") or ""), key="flock_tx_form_notes")
             apply_current=False
             quantity_reason=''
-            if not view.record_id and transaction_type in ('Count','Removal'):
+            if not view.record_id and transaction_type in ('Count','Removal') and flock_label is not None:
                 reviewed=repo.get_flock(flock_options[flock_label])
                 version_key='flock_tx_form_quantity_version_'+reviewed['FLOCK_ID']
                 review_key='flock_tx_form_quantity_review_'+reviewed['FLOCK_ID']
@@ -160,9 +160,13 @@ else:
                 st.session_state['flock_tx_form_quantity_intent']=bool(apply_current)
                 quantity_reason=st.text_input('Reason/evidence for current quantity (optional)',key='flock_tx_form_quantity_reason')
                 st.session_state.setdefault('flock_tx_form_quantity_request',uuid.uuid4().hex)
+            elif not view.record_id and transaction_type in ('Count','Removal'):
+                st.caption('Select a Flock first.')
         capture_form('flock_tx_form_',current,{'FLOCK_ID': ['flock_tx_form_flock'], 'TRANSACTION_TYPE': ['flock_tx_form_type'], 'COUNT_SOURCE_LABEL': ['flock_tx_form_count_type','flock_tx_form_type'], 'QUANTITY': ['flock_tx_form_quantity'], 'TRANSACTION_DATE': ['flock_tx_form_date'], 'NOTES': ['flock_tx_form_notes']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='flock_tx_form_revision_reason')
         if action == "save":
+            if not view.record_id and missing_lookups({'Flock': flock_options.get(flock_label)}):
+                st.stop()
             record = {"FLOCK_TRANSACTION_ID": view.record_id, "FLOCK_ID": flock_options[flock_label], "TRANSACTION_TYPE": transaction_type, "QUANTITY": quantity, "TRANSACTION_DATE": transaction_date, "NOTES": notes or None}
             if transaction_type == 'Count':
                 record['COUNT_SOURCE_LABEL'] = count_type
