@@ -111,6 +111,7 @@ def test_create_permit_only_and_hatchery_breeder_round_trip(form_chain,tmp_path,
     assert not app.text_input(key='flock_form_permit').disabled
     assert app.selectbox(key='flock_form_hatchery').options==['—','Synthetic Both','Synthetic Hatchery']
     assert app.selectbox(key='flock_form_breeder').options==['—','Synthetic Both','Synthetic Breeder']
+    app.number_input(key='flock_form_birds').set_value(0)
     app.button(key='flock_record_save').click().run()
     assert any(error.value=='Permit Number is required.' for error in app.error)
     assert not any('Flock Number' in error.value for error in app.error)

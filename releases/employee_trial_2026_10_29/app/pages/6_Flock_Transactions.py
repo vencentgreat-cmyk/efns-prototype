@@ -121,7 +121,7 @@ else:
             quantity_minimum=0 if transaction_type == 'Count' else 1
             stored_quantity=current.get('QUANTITY')
             quantity_default=1 if stored_quantity is None or pd.isna(stored_quantity) else int(stored_quantity)
-            quantity = st.text_input("Quantity *",value=quota_count_text(stored_quantity, missing=""),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=1, key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale and unconfirmed activity require a positive whole number.')
+            quantity = st.text_input("Quantity *",value=quota_count_text(stored_quantity, missing=""),key="flock_tx_form_quantity") if view.record_id else st.number_input("Quantity *", min_value=quantity_minimum, value=None, step=1, format="%d", placeholder="Enter a whole number", key="flock_tx_form_quantity",help='Zero is valid only when Count is explicitly confirmed as a current quantity observation. Removal, Delivery, Sale and unconfirmed activity require a positive whole number.')
             transaction_date = st.date_input("Transaction Date *", value=(optional_form_date(current.get("TRANSACTION_DATE")) if view.record_id else halifax_today()), key="flock_tx_form_date", on_change=reset_quantity_confirmation)
             notes = st.text_area("Notes", value=str(current.get("NOTES") or ""), key="flock_tx_form_notes")
             apply_current=False
@@ -165,7 +165,7 @@ else:
         capture_form('flock_tx_form_',current,{'FLOCK_ID': ['flock_tx_form_flock'], 'TRANSACTION_TYPE': ['flock_tx_form_type'], 'COUNT_SOURCE_LABEL': ['flock_tx_form_count_type','flock_tx_form_type'], 'QUANTITY': ['flock_tx_form_quantity'], 'TRANSACTION_DATE': ['flock_tx_form_date'], 'NOTES': ['flock_tx_form_notes']})
         if view.record_id: st.text_input("Reason for correction (optional)",key='flock_tx_form_revision_reason')
         if action == "save":
-            if not view.record_id and missing_lookups({'Flock': flock_options.get(flock_label)}):
+            if not view.record_id and missing_lookups({'Flock': flock_options.get(flock_label), 'Quantity': quantity}):
                 st.stop()
             record = {"FLOCK_TRANSACTION_ID": view.record_id, "FLOCK_ID": flock_options[flock_label], "TRANSACTION_TYPE": transaction_type, "QUANTITY": quantity, "TRANSACTION_DATE": transaction_date, "NOTES": notes or None}
             if transaction_type == 'Count':

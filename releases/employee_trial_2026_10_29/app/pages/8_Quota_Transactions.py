@@ -258,7 +258,7 @@ else:
             effective_date = left.date_input("Effective Date *", value=as_date(current.get("EFFECTIVE_DATE"), None if view.record_id else halifax_today()), key="quota_tx_form_effective")
             end_date = left.date_input("End Date", value=as_date(current.get("END_DATE")), key="quota_tx_form_end")
             count_help = 'Use a negative number for a decrease' if transaction_type == 'Adjustment' else 'Enter a positive quantity. Zero is not allowed.'
-            quota_count = left.text_input("Quota Count *",value=quota_count_text(current.get("QUOTA_COUNT"), missing=""),key='quota_tx_form_count',help=count_help) if view.record_id else left.number_input("Quota Count *", min_value=None if transaction_type == 'Adjustment' else 0, value=0, step=1, format='%d', key="quota_tx_form_count",help=count_help)
+            quota_count = left.text_input("Quota Count *",value=quota_count_text(current.get("QUOTA_COUNT"), missing=""),key='quota_tx_form_count',help=count_help) if view.record_id else left.number_input("Quota Count *", min_value=None if transaction_type == 'Adjustment' else 0, value=None, step=1, format='%d', placeholder='Enter a whole number', key="quota_tx_form_count",help=count_help)
             related_label = 'Related Account *' if quota_related_account_required(transaction_type) else 'Related Account'
             related_account_label = record_lookup(right, related_label, list(optional_accounts) if view.record_id or not quota_related_account_required(transaction_type) else list(account_options), index=option_index(list(optional_accounts) if view.record_id or not quota_related_account_required(transaction_type) else list(account_options), label_for_id(optional_accounts, current.get("RELATED_ACCOUNT_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_account", help='Required for Purchase, Sale and Lease In/Out (including historical labels); provisional - confirm with business.', editing=bool(view.record_id), required=quota_related_account_required(transaction_type), placeholder='Select a Related Account…')
             related_quota_label = right.selectbox("Related Quota", list(optional_quotas), index=option_index(list(optional_quotas), label_for_id(optional_quotas, current.get("RELATED_QUOTA_ID"), UNASSIGNED_LABEL)), key="quota_tx_form_related_quota")
@@ -272,7 +272,7 @@ else:
         if view.record_id: st.text_input("Reason for correction (optional)",key='quota_tx_form_revision_reason')
         if action == "save":
             if not view.record_id:
-                required = {'Quota Registration': quota_id}
+                required = {'Quota Registration': quota_id, 'Quota Count': quota_count}
                 if quota_related_account_required(transaction_type):
                     required['Related Account'] = optional_accounts.get(related_account_label)
                 if missing_lookups(required):
