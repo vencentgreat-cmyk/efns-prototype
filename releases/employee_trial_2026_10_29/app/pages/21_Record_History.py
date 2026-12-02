@@ -95,7 +95,6 @@ with flock:
                     st.session_state.pop(key, None)
             st.session_state['_flock_event_form_record'] = flock_id
         current = repo.get_flock(flock_id)
-        st.caption("Current reference is a snapshot, not evidence of past movements. Estimated disposal does not end a Flock.")
         st.dataframe(repo.get_flock_events(flock_id), hide_index=True, width="stretch")
         event_type = st.selectbox("Business event", ["Move to another Facility", "Actual lifecycle end"], key=event_prefix+"type")
         facilities = repo.get_facilities(account_id=current["ACCOUNT_ID"])
@@ -192,7 +191,7 @@ with originals:
         if can_current(Permission.IMPORT_DATA):
             try:
                 review_rows = repo.get_source_review_rows(file_id)
-                st.caption(f"{len(review_rows)} retained source rows for this archived file, across the linked batches. Source rows include rejected and unmapped records; they are not a count of successful business imports.")
+                st.caption(f"{len(review_rows)} retained source rows for this archived file.")
                 st.dataframe(trace_summary(review_rows), hide_index=True, width="stretch")
                 front = ['SOURCE_TYPE','TRACE_BATCH_ID','SOURCE_FILENAME','SOURCE_ENTITY',
                     'SOURCE_ROW_NUMBER','VALIDATION_STATUS','BATCH_STATUS','MAPPING_STATUS',
@@ -200,7 +199,6 @@ with originals:
                     'TRACE_ROW_ID','MAPPING_COUNT','FILE_LINK_COUNT','TRACE_METHOD']
                 columns = [c for c in front if c in review_rows]
                 st.dataframe(review_rows.reindex(columns=columns), hide_index=True, width="stretch")
-                st.caption("TARGET_ID is the retained proposed target; MAPPED_TARGET_ID is the original migration mapping. Only 'Committed target verified' confirms a unique current target and a committed original mapping/batch. Repeated date source rows may share one DAY target. Later correction decisions do not rewrite the original rejection shown here. Ordinary import batch status is shown separately; historical target verification does not apply to that path.")
                 if not review_rows.empty:
                     with st.expander("Retained row details (original values and tracking)"):
                         st.dataframe(review_rows, hide_index=True, width="stretch")

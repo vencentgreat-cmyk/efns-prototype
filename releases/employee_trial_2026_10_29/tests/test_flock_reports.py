@@ -237,7 +237,7 @@ def test_report_center_wiring_only_result_frames_and_no_audit_writes(handler,tmp
     if handler == 'flock_status':
         assert len(app.metric) == 5
     if handler == 'flock_disposals':
-        assert any('offset is derived from 30 legacy fixtures' in caption.value for caption in app.caption)
+        assert any('Disposal Age = whole weeks from Hatch Date to actual Disposal Date +19.' in caption.value for caption in app.caption)
         f.loc[0,'DISPOSAL_DATE'] = None
         app.button(key='run_'+handler).click().run()
         assert not app.exception and not app.error

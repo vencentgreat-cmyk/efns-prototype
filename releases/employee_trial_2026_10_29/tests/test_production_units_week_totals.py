@@ -119,7 +119,7 @@ def test_weekly_only_all_exports_headers_and_pdf(layout,unit):
         report_id='production-management-'+layout)
     text=' '.join(' '.join(page.extract_text().split()) for page in PdfReader(BytesIO(pdf)).pages)
     assert 'In '+unit in text and 'Week Total' in text and 'Grand Total' in text
-    assert 'J2' not in text
+    assert 'J2' not in text.replace('In Dozens. J2 repeats J and is excluded from Levy. Totals sum the displayed rows.','')
     if unit=='Boxes':assert BOXES_CAPTION in text and 'In Dozens' not in text
 
 

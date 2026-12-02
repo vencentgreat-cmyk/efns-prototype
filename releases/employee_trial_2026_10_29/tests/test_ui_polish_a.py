@@ -126,7 +126,7 @@ def test_import_disclosure_counts_button_state_and_unchanged_rows(entrypoint, ca
         assert not issue_download
     assert any('replace the complete existing set' in item.value for item in app.markdown)
     assert any('does not execute macros or recalculate formulas' in item.value for item in app.info)
-    assert any(item.label == 'Technical details' for item in app.expander)
+    assert not any(item.label == 'Technical details' for item in app.expander)
     pd.testing.assert_frame_equal(frame, before, check_exact=True)
     pd.testing.assert_frame_equal(app.dataframe[-1].value, expected[[c for c in (
         'SOURCE_ROW_NUMBER', 'SOURCE_WEEK_CODE', 'REPORTING_YEAR', 'REPORTING_WEEK',

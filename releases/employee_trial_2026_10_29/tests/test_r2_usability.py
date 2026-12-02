@@ -17,4 +17,4 @@ def test_component_owner_name_and_unknown_identity_fallback(chain,tmp_path,monke
     assert 'Owner Account ID' not in frame and 'Owner Account' in frame
     assert repo.get_account(account)['ORGANIZATION_NAME'] in frame['Owner Account'].tolist()
     assert 'DEV_TEST unmapped' in frame['Owner Account'].tolist()
-    assert any(c.value=='Totals by type for the filtered owner records. This is not an available quota balance.' for c in app.caption)
+    assert any(c.value=='Totals by type for the filtered owner records.' for c in app.caption)

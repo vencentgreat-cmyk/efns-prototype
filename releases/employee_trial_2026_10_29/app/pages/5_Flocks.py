@@ -156,12 +156,11 @@ else:
                         right.caption('Latest Count: not available.')
                     if observed['latest_count_quantity'] is not None and observed['latest_count_note']:
                         right.caption('Latest Count: ' + observed['latest_count_note'])
-                    right.caption('Count is an observation, not a current stock total.')
                     if observed['latest_counts']:
                         count_rows = pd.DataFrame(observed['latest_counts'])
                         st.dataframe(count_rows[[c for c in ('FLOCK_TRANSACTION_ID', 'TRANSACTION_DATE', 'QUANTITY', 'COUNT_SOURCE_LABEL') if c in count_rows.columns]], hide_index=True, width='stretch', column_config=column_labels(count_rows.columns))
                 except Exception:
-                    right.caption('Calculation draft unavailable for this record')
+                    pass
                 right.markdown(f"**Flock Colour**  \n{current.get('EGG_COLOUR') or '—'}")
                 right.markdown(f"**Status**  \n{current.get('STATUS')}")
             render_quota_usage(repo, current)

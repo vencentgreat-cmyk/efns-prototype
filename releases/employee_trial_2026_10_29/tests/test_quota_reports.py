@@ -143,7 +143,7 @@ def test_missing_end_dates_explicit_test_rows_inactive_registrations_and_unknown
     assert not trades['Quota End Date'].str.contains('00/',regex=False).any()
     for builder,args in [(build_quota_transactions_report,('2026-01-01',DAY)),(build_quota_leases_report,(DAY,))]:
         unknown,notes = builder(a,r,t,None,*args)
-        assert unknown.empty and any('evidence unavailable' in note for note in notes['notes'])
+        assert unknown.empty and any(note == 'Active quota transactions could not be confirmed.' for note in notes['notes'])
 
 
 def test_unknown_base_evidence_blanks_balances_and_null_fields():

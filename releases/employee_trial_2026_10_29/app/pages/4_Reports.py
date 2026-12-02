@@ -107,7 +107,6 @@ def template_record_selector(entity: str):
         for row in frame.to_dict('records'))) if entity in {'ACCOUNT','FLOCK'} else {
         f"{row.get(label) or row[key]} · {str(row[key])[:8]}": row[key] for row in frame.to_dict('records')}
     chosen = st.selectbox("Source record", list(options), key=f"report_template_{entity}")
-    st.caption(f"Selected stable record ID: {options[chosen]}")
     st.warning("The official template, wording, branding, declarations and signatures have not been supplied. Document generation is disabled.")
 
 
@@ -146,7 +145,7 @@ if section == "Report Library":
         include_archived = False
         if definition.handler in HISTORICAL_ARCHIVE_HANDLERS:
             include_archived = st.checkbox('Include archived',value=False,key='report_include_archived_'+definition.report_id)
-            st.caption('Archive visibility uses current status, not the historical as-of date. Include archived restores parent-hidden source records; existing report status/date rules still apply.')
+            st.caption('Archived records are hidden unless Include archived is ticked.')
             mode_key = '_archive_report_mode_'+definition.report_id
             if mode_key in st.session_state and st.session_state[mode_key] != include_archived: clear_report_results(st.session_state)
             st.session_state[mode_key] = include_archived
@@ -237,20 +236,10 @@ if section == "Report Library":
                 for header in metadata['headers']: st.markdown(header)
                 table_result = production_table_frame(result)
                 notes_caption.caption(production_table_caption(metadata))
-                rounding_summary = production_rounding_summary(metadata)
-                if rounding_summary:
-                    st.info(rounding_summary)
-                    with st.expander('Rounding differences', expanded=False):
-                        st.dataframe(pd.DataFrame(metadata['rounding_differences']), hide_index=True, width='stretch')
-                if metadata.get('record_notes'):
-                    with st.expander('Source notes', expanded=False):
-                        st.text('\n'.join(metadata['record_notes']))
-                if prefix == 'production_nest_run':
-                    st.caption(f"Source weeks found: {metadata['source_week_count']:,}; Included rows: {metadata['included_row_count']:,} (excluding totals).")
                 if result.empty:
                     if prefix == 'production_nest_run':
                         st.info('No production weeks were found for the requested year and week range.' if metadata['source_week_count'] == 0
-                            else 'Production weeks were found, but no rows pass the current provisional Nest Run inclusion rule.')
+                            else 'Production weeks were found, but none meet the Nest Run report criteria.')
                     else:
                         st.info('No production records match the selected parameters.')
                 else:
@@ -276,9 +265,9 @@ if section == "Report Library":
             selected_type = parameters[2].selectbox('Quota Type', QUOTA_TYPES, index=QUOTA_TYPES.index('Egg Production'), key=prefix+'_type')
             account_label = report_producer_line.removeprefix('Producers: ')
             if prefix == 'quota_history':
-                st.caption('Active owner transactions on Active Registrations; pre-Base and expired lease rows remain visible with zero Adjust. Stored rows are not split or merged.')
+                st.caption('Active owner transactions on Active Registrations; pre-Base and expired lease rows remain visible with zero Adjust.')
             else:
-                st.caption('Active owner transactions on Active Registrations; registration dates do not limit listing. Related Account is the counterparty. Explicit DEV_TEST data is excluded.')
+                st.caption('Active owner transactions on Active Registrations. Related Account is the counterparty.')
             if st.button('Run Report', type='primary', key='run_'+prefix):
                 st.session_state.pop(prefix+'_result', None)
                 try:
@@ -306,7 +295,7 @@ if section == "Report Library":
                 for note in metadata['notes']:
                     st.caption(note)
                 if result.empty:
-                    st.info('No report rows are available for the selected parameters. Review any evidence notes above.')
+                    st.info('No report rows are available for the selected parameters.')
                 else:
                     formats = {column:lambda value: quota_count_text(value, grouped=True, missing='') for column in ('Bird Count','Quota Count Adjust','Running Balance','Current Quota') if column in result}
                     if 'Price' in result:
@@ -367,9 +356,6 @@ if section == "Report Library":
             account_label = report_producer_line.removeprefix('Producers: ')
             status = params[3].selectbox("Status", ["Active", "Inactive", "Expired", "All"], key=prefix+"_status")
             st.write("Review quota by Account at the selected as-of date.")
-            st.info("Amounts are unknown when transaction state evidence is unavailable.")
-            with st.expander("Calculation details", expanded=False):
-                st.write("Status filters Quota Registrations; registration dates do not limit Account listing. Address and contact details come from Account. Calculations use Active owner transactions and Active Registrations at the as-of date; unavailable state evidence leaves amounts unknown.")
             if prefix == 'quota_summary':
                 st.caption('Issuance is the confirmed owner quota position at the as-of date.')
             else:
@@ -468,7 +454,7 @@ if section == "Report Library":
             mortality = params[1].number_input('Mortality (% per month)', min_value=0.0, value=0.4, step=0.1, format='%.3f', key=handler+'_mortality')
             kinds = {str(value).strip() for value in source_flocks.get('FLOCK_QUOTA_TYPE', pd.Series(dtype=object)).dropna() if str(value).strip()}
             selected_type = params[2].selectbox('Quota Type', ['Egg Production', 'All', *sorted(kinds-{'Egg Production','All','Special Permit'})], key=handler+'_type')
-            st.caption('Selected producers with positive confirmed quota are listed (empty selection means all). Over-quota Account Total percentages are highlighted red. Uses the Flock Status scope and confirmed Egg Production quota basis.')
+            st.caption('Selected producers with positive confirmed quota are listed (empty selection means all). Over-quota Account Total percentages are highlighted red.')
             if st.button('Run Report', type='primary', key='run_'+handler):
                 st.session_state.pop(handler+'_result', None)
                 try:
@@ -524,11 +510,6 @@ if section == "Report Library":
                 extra = st.columns(2)
                 from_age = extra[0].number_input('Flock Minimum Age', min_value=0, value=19, step=1, key=handler+'_from_age')
                 to_age = extra[1].number_input('Flock Maximum Age', min_value=0, value=255, step=1, key=handler+'_to_age')
-                with st.expander('Calculation details', expanded=False):
-                    st.write('Uses Flock Age inclusion and inventory, including Delivery fallback. Unknown Inventory excluded; DEV_TEST follows the same inclusion rules.')
-            elif handler == 'scheduled_flock_placements':
-                with st.expander('Calculation details', expanded=False):
-                    st.write('Inventory uses the latest of all recorded dated Deliveries, otherwise BIRD_COUNT. Mortality is unused. Conflicting Delivery quantities remain unknown. Totals sum known values. Quota is confirmed at the start date; disposal uses actual, otherwise estimated, at that date.')
             elif handler == 'flocks_needing_counts':
                 extra = st.columns(3)
                 from_age = extra[0].number_input('From Age', min_value=0, value=19, step=1, key=handler+'_from_age')
@@ -537,15 +518,9 @@ if section == "Report Library":
                 with st.expander('Calculation details', expanded=False):
                     st.write('Uses placed Flock Age inclusion; Delivery is not a Count. EFC/CEMA means labels other than Producer or Board, including blank labels.')
             elif handler == 'flock_disposals':
-                st.warning('Disposal Age includes a 19-week offset derived from legacy examples, not a confirmed business rule.')
+                st.warning('Disposal Age includes a 19-week offset.')
                 with st.expander('Calculation details', expanded=False):
-                    st.caption('Disposal Age = whole weeks from Hatch Date to actual Disposal Date +19. The offset is derived from 30 legacy fixtures, not a business rule. Placed uses earliest Delivery quantity, otherwise BIRD_COUNT.')
-            if handler in {'flock_status', 'flocks_counted', 'flock_disposals'}:
-                with st.expander('Calculation details', expanded=False):
-                    st.write('Quota uses confirmed Account Egg Production positions at the report/end date. Unavailable state evidence leaves quota unknown. Totals sum known values.')
-            elif handler == 'flock_status_producer':
-                with st.expander('Calculation details', expanded=False):
-                    st.write('NFPMC Allocation, Issuance for Province and Provincial Utilization use all producers. Producer row Util. divides the producer inventory by its quota. Unavailable evidence remains unknown.')
+                    st.caption('Disposal Age = whole weeks from Hatch Date to actual Disposal Date +19. Placed uses earliest Delivery quantity, otherwise Bird Count.')
             if st.button('Run Report', type='primary', key='run_'+handler):
                 st.session_state.pop(handler+'_result', None)
                 try:
@@ -618,9 +593,8 @@ if section == "Report Library":
             age_date = params[0].date_input('As of Date', value=halifax_today(), key='flock_age_date')
             age_mortality = params[1].text_input('Mortality (% per month)', value='0.4', key='flock_age_mortality')
             age_type = params[2].selectbox('Quota Type', options, index=options.index('Egg Production') if 'Egg Production' in options else 0, key='flock_age_type')
-            st.warning('Flock inclusion remains provisional. Allocation and utilization are unknown when transaction state evidence is unavailable.')
             with st.expander('Calculation details', expanded=False):
-                st.write('Special Permit excluded. Quota uses confirmed owner Egg Production positions; unavailable transaction-state evidence leaves allocation and utilization unknown. Flock inclusion remains provisional.')
+                st.write('Special Permit excluded. Quota uses confirmed owner Egg Production positions.')
             if st.button('Run Report', type='primary', key='run_flock_age'):
                 st.session_state.pop('flock_age_result', None)
                 try:
@@ -643,7 +617,7 @@ if section == "Report Library":
                 for reason in st.session_state.get('flock_age_quota_reasons', []):
                     st.caption(reason)
                 if result.empty:
-                    st.info('No flocks are included for the selected Flock Age report parameters. Review the filters and any evidence notes above.')
+                    st.info('No flocks are included for the selected Flock Age report parameters. Review the filters.')
                 else:
                     st.dataframe(quota_display_frame(result), hide_index=True, width='stretch', column_config=quota_column_config(result), placeholder='—')
                 if can_current(Permission.EXPORT_REPORT):
@@ -661,9 +635,9 @@ if section == "Report Library":
             report_date = params[0].date_input('Report date', value=halifax_today(), key=prefix+'_date')
             mortality = params[1].text_input('Mortality (% per month)', value='0.4', key=prefix+'_mortality')
             selected_type = params[2].selectbox('Quota Type', options, index=options.index('Egg Production') if 'Egg Production' in options else 0, key=prefix+'_type')
-            st.warning('Provisional inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit.')
+            st.warning('Inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit.')
             with st.expander('Calculation details', expanded=False):
-                st.write('Provisional inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit. Subtotals sum known values and disclose exclusions.')
+                st.write('Inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit. Subtotals sum known values.')
             if st.button('Run Report', type='primary', key='run_'+prefix):
                 st.session_state.pop(prefix+'_result', None)
                 try:

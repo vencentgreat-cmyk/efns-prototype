@@ -86,7 +86,7 @@ def _sources(accounts, registrations, transactions, inactive_ids, quota_type, *,
         and not _test(row, ('QUOTA_ID','QUOTA_NAME','REGISTRATION_NUMBER','COMMENTS'))
         and (not active_registrations or _text(row.get('STATUS')).casefold() == 'active')}
     if inactive_ids is None:
-        return owners, regs, [], ['Transaction state evidence unavailable; Active transactions cannot be established.']
+        return owners, regs, [], ['Active quota transactions could not be confirmed.']
     inactive = {guid(identity) for identity in inactive_ids}
     rows, notes = [], []
     for row in transactions.to_dict('records'):

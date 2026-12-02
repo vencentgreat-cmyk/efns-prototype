@@ -22,5 +22,3 @@ def render_source_description(st,repo,facility_id):
             return
         for row in rows.to_dict('records'):
             st.text(row['DESCRIPTION'])
-            st.caption(f"Original migration source · {row['SOURCE_FILENAME']} · source row {row['SOURCE_ROW_NUMBER']} · batch {row['MIGRATION_BATCH_ID']} · RAW row {row['MIGRATION_RAW_ROW_ID']}")
-            st.caption('Source field: efc_facilitydescription · file SHA-256: '+row['FILE_SHA256'])

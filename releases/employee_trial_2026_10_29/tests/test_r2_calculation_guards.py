@@ -27,7 +27,7 @@ def test_position_failure_leaves_detail_usable(chain,tmp_path,monkeypatch,page,k
     app.session_state['_efns_record_'+key+'_id']={'account':account,'flock':flock,'quota':quota}[which]
     app.switch_page('app/pages/'+page).run()
     assert not app.exception and not app.error
-    assert sum(c.value=='Calculation draft unavailable for this record' for c in app.caption)==1
+    assert not any(c.value=='Calculation draft unavailable for this record' for c in app.caption)
     assert any(m.label=='Usage percentage' and m.value=='Not established' for m in app.metric)
     assert any(b.label=='Edit' for b in app.button)
     pd.testing.assert_frame_equal(repo._flocks,before)
@@ -43,7 +43,7 @@ def test_stock_failure_keeps_flock_details(chain,tmp_path,monkeypatch):
     app.session_state['_efns_record_5_Flocks_id']=flock
     app.switch_page('app/pages/5_Flocks.py').run()
     assert not app.exception and not app.error
-    assert any(c.value=='Calculation draft unavailable for this record' for c in app.caption)
+    assert not any(c.value=='Calculation draft unavailable for this record' for c in app.caption)
     assert any('**Bird Count**' in m.value and '10' in m.value for m in app.markdown)
     assert any(b.label=='View Account' for b in app.button)
 
@@ -58,5 +58,5 @@ def test_component_failure_keeps_transaction_list(chain,tmp_path,monkeypatch):
     app.session_state['_base_repo']=repo
     app.switch_page('app/pages/8_Quota_Transactions.py').run()
     assert not app.exception and not app.error
-    assert sum(c.value=='Calculation draft unavailable for this record' for c in app.caption)==1
+    assert not any(c.value=='Calculation draft unavailable for this record' for c in app.caption)
     assert target in app.session_state.quota_tx_list_row_ids

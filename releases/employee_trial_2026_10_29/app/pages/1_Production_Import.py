@@ -129,8 +129,6 @@ with st.container(border=True):
     metric_columns[0].metric("Production Records", len(raw_df))
     metric_columns[1].metric("Blocking Errors", len(errors))
     metric_columns[2].metric("Warnings", len(warnings))
-    with st.expander("Technical details", expanded=False):
-        st.caption(f"Columns detected: {len(raw_df.columns) - 1}")
 
     if st.button('Refresh reviewed producer matching',disabled=already_committed,key='production_refresh_review'):
         try:
