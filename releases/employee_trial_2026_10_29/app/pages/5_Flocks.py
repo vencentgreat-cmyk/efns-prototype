@@ -236,7 +236,7 @@ else:
                     left.markdown(f"**Bird Count**  \n{quota_count_text(bird_count)}")
                     left.caption('Change Bird Count on Flock Transactions (Count, Removal, Delivery or Sale).')
                 else:
-                    bird_count = left.number_input("Bird Count *", min_value=0, value=0,key="flock_form_birds")
+                    bird_count = left.number_input("Bird Count *", min_value=0, value=None, step=1, format="%d", placeholder="Enter a whole number",key="flock_form_birds")
                 egg_colour = left.selectbox("Flock Colour", stored_options(EGG_COLOURS,current.get("EGG_COLOUR"),bool(view.record_id)), index=(stored_index(EGG_COLOURS,current.get("EGG_COLOUR")) if view.record_id else option_index(list(EGG_COLOURS), current.get("EGG_COLOUR"))), key="flock_form_colour")
                 permit_date = left.date_input("Permit Date", value=optional_form_date(current.get("PERMIT_DATE")), key="flock_form_permit_date")
                 ordered_date = left.date_input("Date Ordered", value=optional_form_date(current.get("DATE_ORDERED")), key="flock_form_ordered")
@@ -274,7 +274,7 @@ else:
             for field in ('BIRD_COUNT', 'DISPOSAL_METHOD'):
                 st.session_state['flock_form___review']['fields'].pop(field, None)
         if action == "save":
-            if not view.record_id and missing_lookups({'Account': account_id, 'Facility Name': facility_id}):
+            if not view.record_id and missing_lookups({'Account': account_id, 'Facility Name': facility_id, 'Bird Count': bird_count}):
                 st.stop()
             try:
                 birds_disposed = normalize_numeric_bind(birds_disposed_input,"BIRDS_DISPOSED",1,integer=True)

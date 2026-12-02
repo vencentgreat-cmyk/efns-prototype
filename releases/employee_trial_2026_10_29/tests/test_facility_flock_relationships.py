@@ -110,6 +110,7 @@ def test_flock_form_allows_occupied_facility_with_editable_date_defaults(tmp_pat
     app.selectbox(key='flock_form_facility').select(app.session_state.repo.get_facility(facility_id)['FACILITY_NAME']).run()
     assert not app.session_state.repo.get_flocks(facility_id=facility_id).empty
     app.text_input(key="flock_form_permit").set_value("SYN-PERMIT-SHARED")
+    app.number_input(key="flock_form_birds").set_value(0)
     next(button for button in app.button if button.label == "Save").click().run()
     assert not app.exception
     assert not app.error

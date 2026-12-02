@@ -132,7 +132,7 @@ def test_U4_all_form_create_apis_are_replay_safe_and_reject_changed_payload(chai
 def test_U4_navigation_failure_does_not_resubmit_new_activity(chain,tmp_path,monkeypatch):
     r,a,o,f,q,fid,_=chain
     app=new_transaction_page(r,tmp_path,monkeypatch)
-    app.selectbox(key='flock_tx_form_type').select('Delivery')
+    app.selectbox(key='flock_tx_form_type').select('Delivery').run()
     app.number_input(key='flock_tx_form_quantity').set_value(2)
     import app.navigation as navigation
     real=navigation.open_view
