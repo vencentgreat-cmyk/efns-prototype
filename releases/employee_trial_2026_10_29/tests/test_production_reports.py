@@ -92,7 +92,7 @@ def test_nest_run_zero_leghorn_rows_activity_inclusion_and_absent_weeks():
     assert details['Reg No'].tolist()==['7082','7082']
     assert details.Week.tolist()==[202601,202602]
     assert details[list(NEST_FIELDS)].eq(0).all().all()
-    assert any('PROVISIONAL Nest Run' in note for note in meta['notes'])
+    assert any('Nest Run inclusion:' in note for note in meta['notes'])
     records.loc[0,'NEST_RUN_25_PLUS']=Decimal('3')
     frame,_=build_nest_run_report(records,accounts,2026,202601,202610)
     assert frame.loc[frame['Row Type'].eq('Data'),'NR25'].sum()==3
@@ -213,7 +213,7 @@ def test_jumbo_projection_downloads_preserve_every_value_and_total(layout):
         new = read(export(user(), shown))
         assert 'J' in new and 'J2' not in new
         pd.testing.assert_frame_equal(new, old.drop(columns='J2'), check_exact=True)
-    assert 'J2' not in production_table_caption(metadata)
+    assert production_table_caption(metadata).startswith('In Dozens. J2 repeats J and is excluded from Levy. Totals sum the displayed rows.')
 
 
 def test_jumbo_projection_empty_and_nest_run_are_safe_and_unchanged():
@@ -224,4 +224,4 @@ def test_jumbo_projection_empty_and_nest_run_are_safe_and_unchanged():
     nest, metadata = build_nest_run_report(records, accounts, 2026, 202601, 202602)
     assert not {'J', 'J2'} & set(nest)
     pd.testing.assert_frame_equal(production_table_frame(nest), nest, check_exact=True)
-    assert 'J2' not in production_table_caption(metadata)
+    assert production_table_caption(metadata).startswith('In Dozens. J2 repeats J and is excluded from Levy. Totals sum the displayed rows.')

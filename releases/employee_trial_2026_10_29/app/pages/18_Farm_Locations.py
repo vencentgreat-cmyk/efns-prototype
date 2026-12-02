@@ -93,7 +93,7 @@ else:
     begin_form('farm_location_form_',view.record_id)
     page_header(
         "New Farm Location" if view.name == "new" else current.get("LOCATION_NAME", "Farm Location"),
-        "Provisional Account-owned address; kept separate from regulated Facilities.",
+        "Account-owned address; kept separate from regulated Facilities.",
         "FARM LOCATION",
     )
     action = record_command_bar("farm_location_record", view.name)

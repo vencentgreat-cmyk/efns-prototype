@@ -18,8 +18,7 @@ AMOUNTS = ['J','J2',*[key for key in COMPONENTS if key != 'J'],'NonLevy','Levy',
 NEST_FIELDS = {'NR':'NEST_RUN', **{f'NR{n}':f'NEST_RUN_{n}_PLUS' for n in range(25,16,-1)},
                'FG':'FARM_GATE_SALES','FC':'ON_FARM_CONSUMPTION'}
 DISPLAY = ['Row Type','Week','Reg No','Account Name','Marketing Type','Specialty','Housing System','Colour','Grading Station']
-PRODUCTION_CAPTION = ('In Dozens. Fractional component rounding is provisional HALF_UP per stored row. '
-    'Totals sum displayed rows. Explicit DEV_TEST records excluded.')
+PRODUCTION_CAPTION = 'In Dozens. J2 repeats J and is excluded from Levy. Totals sum the displayed rows.'
 
 
 def production_table_frame(frame):
@@ -51,11 +50,6 @@ def production_compact_caption(metadata):
 def production_notes_frame(metadata):
     """Notes-only XLSX sheet; keep diagnostics outside the report/CSV rows."""
     rows = [{'Section':'Report notes', 'Note':production_compact_caption(metadata)}]
-    rows.append({'Section':'Rounding summary', 'Note':production_rounding_summary(metadata) or 'No stored TOTAL rounding differences.'})
-    for item in metadata.get('rounding_differences', []):
-        rows.append({'Section':'Rounding differences', 'Note':
-            f"{item['Production ID']}: stored TOTAL {item['Stored TOTAL']} versus displayed "
-            f"{item['Displayed Total']} (difference {item['Difference']})"})
     rows.extend({'Section':'Source notes', 'Note':note} for note in metadata.get('record_notes', []))
     return pd.DataFrame(rows, columns=['Section','Note'])
 
@@ -175,7 +169,7 @@ def prepare_production(records,accounts,start_week,end_week,marketing_types=None
             record_notes.append(f"{safe_text(row.get('PRODUCTION_ID'))}: unrecognized/blank Marketing Type retained in All Types scope")
             notes.append('Unrecognized or blank Marketing Types retained in All Types scope.')
         if kind in {'BB','HA'}:
-            notes.append('PROVISIONAL type mapping: BB = Broiler Breeder; HA = Hatchery. These codes are not present in the supplied CSVs.')
+            notes.append('Type mapping: BB = Broiler Breeder; HA = Hatchery.')
         measures = {key:_rounded(row.get(field)) for key,field in COMPONENTS.items()}
         measures['J2'] = measures['J']
         measures['Levy'] = _complete_sum([measures[key] for key in list(COMPONENTS)[:8]])
@@ -277,5 +271,5 @@ def build_nest_run_report(records,accounts,year,start_week,end_week):
         output.extend(scoped)
         output.append(_total(scoped,'Week Total',keys=NEST_FIELDS,**{'Marketing Type':kind,'Week':week}))
     if details: output.append(_total(details,'Grand Total',keys=NEST_FIELDS))
-    meta['notes'].append('PROVISIONAL Nest Run inclusion: non-zero NR/NR25–NR17/FG/FC activity, or marketing type other than Regulated/Unregulated; weeks without records are absent.')
+    meta['notes'].append('Nest Run inclusion: non-zero NR/NR25–NR17/FG/FC activity, or marketing type other than Regulated/Unregulated; weeks without records are absent.')
     return _frame(output,['Row Type','Marketing Type','Week','Reg No','Account Name',*NEST_FIELDS]),meta

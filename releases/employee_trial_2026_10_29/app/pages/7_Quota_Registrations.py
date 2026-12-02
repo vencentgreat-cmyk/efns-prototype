@@ -73,8 +73,6 @@ def get_quota(record_id):
 if view.name == "list":
     page_header("Quota Registrations", "Find and maintain each Account's Quota Registrations.", "QUOTA MANAGEMENT")
     st.info("This page manages registrations, not available quota. Use Quota Summary in Report Center for the confirmed quota position.")
-    with st.expander("Calculation details", expanded=False):
-        st.write("Registration details do not calculate available quota balance. Quota Summary shows unknown amounts when transaction state evidence is unavailable.")
     statuses, _ = saved_view_selector("QUOTA_REGISTRATION", "Quota Registrations", key="quota_reg_saved_view", selection_keys=("quota_reg_list_grid", "quota_reg_list_row_ids", "quota_reg_delete_pending"))
     selected_index = selected_row_index("quota_reg_list_grid")
     row_ids = st.session_state.get("quota_reg_list_row_ids", [])

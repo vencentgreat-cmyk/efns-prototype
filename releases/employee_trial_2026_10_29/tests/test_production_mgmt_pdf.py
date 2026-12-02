@@ -79,9 +79,9 @@ def test_pdf_projection_preserves_every_total_and_export(layout):
         report_id='production-management-'+layout)
     reader=PdfReader(BytesIO(pdf));text='\n'.join(page.extract_text() for page in reader.pages)
     for value in ('Production Week: 202601 to 202653','Type: Regulated','In Dozens',
-                  'provisional HALF_UP','Grand Total','0001'):
+                  'Totals sum the displayed rows.','Grand Total','0001'):
         assert value in text
-    assert 'J2' not in rows[0] and 'J2' not in text
+    assert 'J2' not in rows[0] and 'J2' not in ' '.join(text.split()).replace('In Dozens. J2 repeats J and is excluded from Levy. Totals sum the displayed rows.','')
     # Verify actual PDF text for every total value, without suppressing unknowns.
     for index in totals:
         for value in rows[index][5:]:
@@ -193,12 +193,12 @@ def test_rounding_appendix_is_one_pdf_summary_without_changing_other_outputs(lay
     expected=('40 source rows have a stored TOTAL that differs from the displayed component '
               'sum by rounding (largest difference 5 dozens).')
     assert production_rounding_summary(meta)==expected
-    assert normalized.count(expected)==1
+    assert expected not in normalized
     assert 'Rounding differences:' not in text and 'versus displayed' not in text
     assert not re.search(r'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b',text,re.I)
     pd.testing.assert_frame_equal(original,frame)
     pd.testing.assert_frame_equal(original_notes,notes)
-    assert len(notes.loc[notes.Section.eq('Rounding differences')])==40
+    assert not notes.Section.isin(['Rounding summary','Rounding differences']).any()
     assert report_csv(user(),frame)==csv_before
     sheets_after=pd.read_excel(BytesIO(report_xlsx(user(),frame,notes=notes)),sheet_name=None)
     assert sheets_before.keys()==sheets_after.keys()

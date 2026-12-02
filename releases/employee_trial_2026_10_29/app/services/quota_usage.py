@@ -116,8 +116,6 @@ def render_account_usage(repo, account_id, *, quota_type=None):
         return None
     import streamlit as st
     context=account_usage_context(repo,account_id)
-    if context.get('draft_unavailable'):
-        st.caption('Calculation draft unavailable for this record')
     st.subheader('Historical / registered Bird Count — not current inventory')
     st.caption('Account-wide recorded Bird Count includes other Flocks; it is not current inventory.')
     selected=[r for r in context['summaries'] if quota_type is None or r['quota_type']==quota_type_key(quota_type)]

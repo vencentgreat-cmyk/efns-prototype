@@ -19,7 +19,7 @@ from app.services.selector_options import unique_identity_options
 from data.repositories.base import RepositoryError
 
 require_operational_page()
-st.caption('Historical/activity entries do not change Bird Count. New current Count/Removal can explicitly update Bird Count below; Delivery and Sale remain activity only. No automatic lifecycle ending or quota-balance inference.')
+st.caption("Count and Removal can update the flock's Bird Count (tick the box on the form). Delivery and Sale are recorded as activity only.")
 apply_theme()
 if "repo" not in st.session_state:
     st.session_state.repo = get_repository()
@@ -142,7 +142,7 @@ else:
                     st.session_state['flock_tx_form_apply_'+reviewed['FLOCK_ID']]=False
                 observed=st.session_state[review_key]
                 st.session_state.setdefault(version_key,observed['UPDATED_AT'])
-                st.caption(f"Reviewed Bird Count: {quota_count_text(observed.get('BIRD_COUNT'))}. Confirmed Count replaces it, including a genuine zero observation; Removal deducts a positive quantity once. Partial removal does not clear the Flock; Status and Birds Disposed are not changed. Past or future entries can apply when dated on or after the latest Count; earlier entries are kept as history.")
+                st.caption(f"Reviewed Bird Count: {quota_count_text(observed.get('BIRD_COUNT'))}. A Count replaces it; a Removal takes birds off it.")
                 if st.button('Reload reviewed Bird Count',key='flock_tx_form_reload_quantity'):
                     st.session_state['flock_tx_form_quantity_reason_draft']=st.session_state.get('flock_tx_form_quantity_reason','')
                     st.session_state[review_key]={'UPDATED_AT':reviewed.get('UPDATED_AT'),'BIRD_COUNT':reviewed.get('BIRD_COUNT')}

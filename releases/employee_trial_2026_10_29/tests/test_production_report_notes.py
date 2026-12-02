@@ -56,9 +56,9 @@ def test_all_five_exports_have_last_notes_sheet_and_data_only_csv(layout):
     exported=pd.read_excel(reader,sheet_name='EFNS Report',keep_default_na=False)
     assert list(exported)==list(frame) and len(exported)==len(frame)
     exported_notes=pd.read_excel(reader,sheet_name='Notes',keep_default_na=False)
-    assert len(exported_notes.loc[exported_notes.Section.eq('Rounding differences')])==80
-    assert production_rounding_summary(metadata) in exported_notes.Note.tolist()
-    assert any(records.iloc[0].PRODUCTION_ID in note for note in exported_notes.Note)
+    assert not exported_notes.Section.isin(['Rounding summary','Rounding differences']).any()
+    assert production_rounding_summary(metadata) not in exported_notes.Note.tolist()
+    assert not any(records.iloc[0].PRODUCTION_ID in note for note in exported_notes.Note)
     csv_bytes=report_csv(user(),frame)
     csv_frame=pd.read_csv(BytesIO(csv_bytes),keep_default_na=False)
     assert len(csv_frame)==len(frame) and list(csv_frame)==list(frame)
@@ -144,13 +144,12 @@ def test_page_notes_are_one_summary_with_collapsed_details_and_notes_export(layo
     app.button(key='run_'+prefix).click().run()
     assert not app.error and not app.exception
     summaries=[item.value for item in app.info if 'stored TOTAL' in item.value]
-    assert len(summaries)==1 and summaries[0].startswith('80 source rows')
-    assert '\n' not in summaries[0]
-    assert all('J2 repeats J' not in item.value for item in app.caption)
+    assert not summaries
+    assert not any('stored TOTAL' in item.value for item in app.caption)
+    assert any(item.value==production_compact_caption(app.session_state[prefix+'_metadata']) for item in app.caption)
     for item in [*app.caption,*app.info,*app.markdown]:
         assert not any(identity in item.value for identity in records.PRODUCTION_ID)
-    expander=next(item for item in app.expander if item.label=='Rounding differences')
-    assert not expander.proto.expanded
+    assert not any(item.label in {'Rounding differences','Source notes'} for item in app.expander)
     assert len(app.get('download_button'))==3
     assert exports and pd.ExcelFile(BytesIO(exports[-1])).sheet_names[-1]=='Notes'
 
@@ -166,8 +165,8 @@ def test_page_notes_are_one_summary_with_collapsed_details_and_notes_export(layo
     assert pdf_frames and 'J2' not in pdf_frames[-1]
     pd.testing.assert_frame_equal(pdf_frames[-1],raw.drop(columns=['J2'],errors='ignore'),check_exact=True)
     notes=pd.read_excel(BytesIO(exports[-1]),sheet_name='Notes',keep_default_na=False)
-    assert not notes.Note.str.contains('J2',regex=False).any()
-    assert len(notes.loc[notes.Section.eq('Rounding differences')])==80
+    assert not notes.Note.str.replace('In Dozens. J2 repeats J and is excluded from Levy. Totals sum the displayed rows.', '', regex=False).str.contains('J2',regex=False).any()
+    assert not notes.Section.isin(['Rounding summary','Rounding differences']).any()
     if layout != 'nest_run':
         assert 'J2' in raw and 'J' in raw
 
@@ -191,13 +190,13 @@ def test_all_production_pdfs_have_one_rounding_summary_and_no_internal_diagnosti
     summary=production_rounding_summary(metadata)
     assert summary==('79 source rows have a stored TOTAL that differs from the displayed component sum '
                      'by rounding (largest difference 2 dozens).')
-    assert text.count(summary)==1
+    assert summary not in text
     assert 'Rounding differences:' not in text and 'Source notes:' not in text
-    assert 'J2' not in text
+    assert 'J2' not in text.replace('In Dozens. J2 repeats J and is excluded from Levy. Totals sum the displayed rows.','')
     assert not any(identity in text for identity in records.PRODUCTION_ID)
     pd.testing.assert_frame_equal(frame,before,check_exact=True)
     pd.testing.assert_frame_equal(notes,original_notes,check_exact=True)
-    # Detailed diagnostics remain available to both the screen expander and XLSX.
+    # Reconciliation stays computed; source notes remain available in XLSX.
     assert metadata['record_notes'] and metadata['rounding_differences']
     assert notes.loc[notes.Section.eq('Source notes'),'Note'].str.contains('internal-source-note-id',regex=False).any()
     workbook=report_xlsx(user(),production_table_frame(frame),notes=notes)

@@ -36,17 +36,16 @@ def test_nest_run_counts_explain_source_vs_inclusion(entrypoint,case,source_week
     app.run()
     app.button(key='run_production_nest_run').click().run()
     assert not app.error and not app.exception
-    assert any(item.value == f'Source weeks found: {source_weeks}; Included rows: {included} (excluding totals).'
-               for item in app.caption)
+    assert not any('Source weeks found:' in item.value for item in app.caption)
     messages = [item.value for item in app.info]
     if case == 'no_weeks':
         assert 'No production weeks were found for the requested year and week range.' in messages
-        assert not any('no rows pass' in message for message in messages)
+        assert not any('meet the Nest Run report criteria' in message for message in messages)
     elif case == 'excluded':
-        assert 'Production weeks were found, but no rows pass the current provisional Nest Run inclusion rule.' in messages
+        assert 'Production weeks were found, but none meet the Nest Run report criteria.' in messages
         assert not any('No production weeks were found' in message for message in messages)
     else:
-        assert not any('no rows pass' in message or 'No production weeks were found' in message for message in messages)
+        assert not any('meet the Nest Run report criteria' in message or 'No production weeks were found' in message for message in messages)
 
 
 @pytest.mark.parametrize('entrypoint', ['streamlit_app.py', 'app/Home.py'])
@@ -59,5 +58,5 @@ def test_flock_age_empty_result_has_explicit_explanation(entrypoint,tmp_path,mon
     app.button(key='run_flock_age').click().run()
     assert not app.error and not app.exception
     assert app.session_state['flock_age_result'].empty
-    assert any(item.value == 'No flocks are included for the selected Flock Age report parameters. Review the filters and any evidence notes above.'
+    assert any(item.value == 'No flocks are included for the selected Flock Age report parameters. Review the filters.'
                for item in app.info)
