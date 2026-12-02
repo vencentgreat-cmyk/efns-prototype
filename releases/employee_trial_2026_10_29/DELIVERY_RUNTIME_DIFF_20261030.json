@@ -318,8 +318,8 @@
     {
       "path": "app/services/printable_forms.py",
       "status": "NEW",
-      "reason": "Pure read-only printable form projections and legacy PDF layout; confirmed quota helper reused.",
-      "candidate_lf_sha256": "67645b438834a4752db6442e65159facb3392446cf61a43eb70f2c2f58296cf9"
+      "reason": "Pure read-only printable form projections and legacy PDF layout; confirmed quota helper reused. Pullet permit suggestions include p/P suffixes; staff may add any other unambiguous existing permit, with self/missing/duplicate guards; PDF layout and other forms unchanged.",
+      "candidate_lf_sha256": "7cde982ff9a0f162f38fedd981cc0f6e64f3d74f713627afb72a2c5c49cefe2c"
     },
     {
       "path": "app/services/printable_form_text.py",
@@ -330,8 +330,8 @@
     {
       "path": "app/services/printable_form_ui.py",
       "status": "NEW",
-      "reason": "Printable form parameters, data preview, blank-field notes and permission-checked PDF downloads. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
-      "candidate_lf_sha256": "e1073fab5e963b12a89feb218f83082085d7e7bb5d3e6070b8b5e8163bbcda89"
+      "reason": "Printable form parameters, data preview, blank-field notes and permission-checked PDF downloads. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Pullet permit suggestions include p/P suffixes; staff may add any other unambiguous existing permit, with self/missing/duplicate guards; PDF layout and other forms unchanged.",
+      "candidate_lf_sha256": "7b94cfce67fcc0794615be612e9072133f98b25a10426921adbedf41cea8be63"
     },
     {
       "path": "environment.yml",
@@ -387,7 +387,7 @@
       "path": "tests/test_printable_forms.py",
       "status": "NEW",
       "reason": "Printable form asset, legacy source fixture, documentation or offline regression coverage.",
-      "candidate_lf_sha256": "99775ee1a0ecaebbc5131da6ebc7b47a1b55930f4c4e007267b4179b762605cf"
+      "candidate_lf_sha256": "fedf9f8d814549278113c6a9ed01994ead76a7cc5d896c1401b7db15fc0eb170"
     },
     {
       "path": "docs/codex_reports/PRINTABLE_FORMS_20261109.md",

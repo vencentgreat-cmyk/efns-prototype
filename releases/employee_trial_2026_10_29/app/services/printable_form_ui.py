@@ -49,8 +49,13 @@ def render_printable_form(repo, user, handler):
         parameters['layer_permit'] = clean(by_id[permits[label]]['PERMIT_NUMBER'])
         options = matching_pullet_permits(flocks,parameters['layer_permit'])
         chosen = st.selectbox('Pullet permit number',['All matching pullet permits',*options],key=key+'_pullets_'+parameters['layer_permit'])
-        parameters['pullet_permits'] = options if chosen=='All matching pullet permits' else [chosen]
-        if not options:st.info('This Layer permit has no matching Pullet permit; sections B and C will be blank.')
+        other_permits = {label: clean(by_id[identity]['PERMIT_NUMBER']) for label,identity in permits.items()
+                         if clean(by_id[identity]['PERMIT_NUMBER']) not in {parameters['layer_permit'], *options}}
+        others = st.multiselect('Other pullet permits (optional)',list(other_permits),
+                                key=key+'_other_pullets_'+parameters['layer_permit'])
+        selected = options if chosen=='All matching pullet permits' else [chosen]
+        parameters['pullet_permits'] = list(dict.fromkeys([*selected, *(other_permits[label] for label in others)]))
+        if not options:st.info('No suggested Pullet permit. Choose one under Other pullet permits, or leave it blank; sections B and C will then be blank.')
     else:
         tests = repo.get_salmonella_tests()
         owners = {clean(r.get('ACCOUNT_ID')) for r in rows if clean(r.get('REGISTRATION_NUMBER'))==parameters['registration']}

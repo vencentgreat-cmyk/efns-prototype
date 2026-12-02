@@ -232,7 +232,7 @@ def test_paired_suffixed_pullet_permits_are_all_retained():
     assert [r[0] for r in form.tables['hatcheries']]==['35403a','35403b']
     one=build_flock_permit(repo._accounts,repo._flocks,repo._facilities,repo._farm_locations,'45403',['35403b'])
     assert [r[0] for r in one.tables['pullets']]==['35403b']
-    with pytest.raises(ValueError,match='must match'):build_flock_permit(repo._accounts,repo._flocks,repo._facilities,repo._farm_locations,'45403',['35404'])
+    with pytest.raises(ValueError,match='does not exist'):build_flock_permit(repo._accounts,repo._flocks,repo._facilities,repo._farm_locations,'45403',['synthetic-missing-pullet'])
 
 
 def test_permit_null_dates_quantities_and_owner_fields_stay_blank():
@@ -319,7 +319,7 @@ def test_pullet_selector_offers_one_or_all_and_clears_stale_pdf(tmp_path,monkeyp
     app.switch_page('app/pages/4_Reports.py').run()
     app.button(key='open_report_flock-permit').click().run()
     widget=app.selectbox(key='print_flock_permit_pdf_pullets_45285')
-    assert any('no matching Pullet permit' in item.value for item in app.info)
+    assert any(item.value=='No suggested Pullet permit. Choose one under Other pullet permits, or leave it blank; sections B and C will then be blank.' for item in app.info)
     app.selectbox(key='print_flock_permit_pdf_layer').set_value('45289').run()
     widget=app.selectbox(key='print_flock_permit_pdf_pullets_45289')
     assert widget.options==['All matching pullet permits','35289','35289a']

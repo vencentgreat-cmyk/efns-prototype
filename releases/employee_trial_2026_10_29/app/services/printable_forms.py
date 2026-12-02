@@ -187,16 +187,21 @@ def build_salmonella_form(accounts, flocks, facilities, tests, registration, per
 
 
 def matching_pullet_permits(flocks, layer_permit):
-    """Supplied legacy example: layer 40403 pairs with 30403, 30403a, 30403b.
+    """Suggest legacy 4NNNN -> 3NNNN letters and same-permit p/P suffixes.
 
-    This is a permit-number relationship only; it never infers Account links.
+    These are suggestions only, not a confirmed business pairing rule; they
+    never infer Account links or restrict the permits staff may select.
     """
-    match = re.fullmatch(r'4(\d{4})', clean(layer_permit))
-    if not match:
+    layer = clean(layer_permit)
+    if not layer:
         return []
-    pattern = re.compile(r'3'+match.group(1)+r'[a-z]*', re.IGNORECASE)
+    match = re.fullmatch(r'4(\d{4})', layer)
+    legacy = re.compile(r'3'+match.group(1)+r'[a-z]*', re.IGNORECASE) if match else None
+    suffixed = re.compile(re.escape(layer)+r'p', re.IGNORECASE)
     return sorted({clean(r.get('PERMIT_NUMBER')) for r in records(flocks)
-                   if pattern.fullmatch(clean(r.get('PERMIT_NUMBER')))}, key=str.casefold)
+                   if clean(r.get('PERMIT_NUMBER')) != layer and
+                   (suffixed.fullmatch(clean(r.get('PERMIT_NUMBER'))) or
+                    (legacy and legacy.fullmatch(clean(r.get('PERMIT_NUMBER')))))}, key=str.casefold)
 
 
 def build_flock_permit(accounts, flocks, facilities, locations, layer_permit, pullet_permits=None):
@@ -208,9 +213,12 @@ def build_flock_permit(accounts, flocks, facilities, locations, layer_permit, pu
         raise ValueError('More than one flock has the selected Layer permit number.')
     options = matching_pullet_permits(flocks, layer_permit)
     selected = options if pullet_permits is None else [clean(v) for v in pullet_permits]
-    if any(value not in options for value in selected):
-        raise ValueError('Pullet permits must match the selected Layer permit number.')
+    if clean(layer_permit) in selected:
+        raise ValueError('The Layer permit cannot also be selected as a Pullet permit.')
     pullets = [r for r in records(flocks) if clean(r.get('PERMIT_NUMBER')) in selected]
+    found = {clean(r.get('PERMIT_NUMBER')) for r in pullets}
+    if any(not value or value not in found for value in selected):
+        raise ValueError('A selected Pullet permit does not exist.')
     if len(pullets) != len(set(clean(r.get('PERMIT_NUMBER')) for r in pullets)):
         raise ValueError('More than one flock has a selected Pullet permit number.')
     owners = by_id(accounts, 'ACCOUNT_ID')
