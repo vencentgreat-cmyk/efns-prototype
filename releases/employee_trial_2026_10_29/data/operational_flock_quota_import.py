@@ -409,6 +409,11 @@ def _validate_row(
     quotas = frames["QUOTA_REGISTRATION"]
     quota_transactions = frames["QUOTA_TRANSACTION"]
     if entity == "QUOTA_REGISTRATION":
+        from data.business_time import same_value
+        from data.quota_types import supported_quota_type
+        type_changed = 'QUOTA_TYPE' in values and not same_value(merged.get('QUOTA_TYPE'), (existing or {}).get('QUOTA_TYPE'))
+        if (action == 'CREATE' or type_changed) and not supported_quota_type(merged.get('QUOTA_TYPE')):
+            errors.append('Quota Type must use a supported production choice for imports.')
         account = _resolve_reference(accounts, _LOOKUPS["ACCOUNT"], merged.get("ACCOUNT_ID"), "Account", errors, True)
         if account:
             values["ACCOUNT_ID"] = account["ACCOUNT_ID"]

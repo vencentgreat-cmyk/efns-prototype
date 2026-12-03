@@ -79,7 +79,7 @@ def history_audit(repo,tx,entity,record_id,request,actor,reason,kind,before,afte
 
 def validate_edit(repo,entity,before,changes):
     """Validate newly changed fields, never reclassify untouched historical data."""
-    from data.constants import FLOCK_STATUSES,FLOCK_QUOTA_TYPES,EGG_COLOURS,QUOTA_TYPES,SALMONELLA_RESULTS,FLOCK_TRANSACTION_TYPES,QUOTA_TRANSACTION_TYPES
+    from data.constants import FLOCK_STATUSES,FLOCK_QUOTA_TYPES,EGG_COLOURS,REGISTRATION_QUOTA_TYPES,SALMONELLA_RESULTS,FLOCK_TRANSACTION_TYPES,QUOTA_TRANSACTION_TYPES
     from data.repositories.snowflake import MODEL,DATE_FIELDS,normalize_numeric_bind
     if entity=='FLOCK_TRANSACTION':
         from data.validation import prepare_count_type
@@ -98,14 +98,17 @@ def validate_edit(repo,entity,before,changes):
     for field in set(required)&set(changes):
         if text(changes[field]) is None:raise RepositoryError(f'{field} is required when changed.')
     choices={'FLOCK':{'STATUS':FLOCK_STATUSES,'FLOCK_QUOTA_TYPE':FLOCK_QUOTA_TYPES,'EGG_COLOUR':EGG_COLOURS},
-             'QUOTA_REGISTRATION':{'QUOTA_TYPE':QUOTA_TYPES},
+             'QUOTA_REGISTRATION':{'QUOTA_TYPE':REGISTRATION_QUOTA_TYPES},
              'FLOCK_TRANSACTION':{'TRANSACTION_TYPE':FLOCK_TRANSACTION_TYPES},
              'QUOTA_TRANSACTION':{'TRANSACTION_TYPE':QUOTA_TRANSACTION_TYPES},
              'SALMONELLA_TEST':{'TEST_RESULT':SALMONELLA_RESULTS}}.get(entity,{})
     for field,allowed in choices.items():
         if field in changes:
-            from data.quota_types import supported_quota_type
-            valid = supported_quota_type(changes[field]) if field in {'QUOTA_TYPE','FLOCK_QUOTA_TYPE'} else changes[field] in allowed
+            from data.quota_types import supported_quota_type, supported_registration_quota_type
+            if entity == 'QUOTA_REGISTRATION' and field == 'QUOTA_TYPE':
+                valid = supported_registration_quota_type(changes[field])
+            else:
+                valid = supported_quota_type(changes[field]) if field == 'FLOCK_QUOTA_TYPE' else changes[field] in allowed
             if entity == 'FLOCK' and field == 'STATUS' and changes[field] == 'Archived': valid = True
             if not valid:raise RepositoryError(f'{field} must use a supported choice when changed.')
     for field in set(DATE_FIELDS.get(entity,()))&set(changes):

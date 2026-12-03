@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pandas as pd
 
-from data.confirmed_quota_position import confirmed_quota_position, quota_position_components, SIGNS
+from data.confirmed_quota_position import confirmed_quota_position, quota_position_components
 from data.position_evidence import day, guid, known_sum, records
 from data.producer_identity import text
 from data.quota_types import quota_type_key
@@ -26,14 +26,9 @@ CREDITS_NOTE = ('Quota Credits: quota credit records, if any, are not counted be
 
 
 def _quota_credits(registrations, transactions, owner, when, inactive_ids, rules):
-    credit_regs = [row for row in registrations if guid(row.get('ACCOUNT_ID')) == guid(owner)]
-    # Undefined directions mean unknown, including when source rows exist.
-    # Do not map these types to allocation types or infer their signs here.
-    if not credit_regs or not CREDIT_TYPES.issubset(SIGNS):
-        return None
-    position = confirmed_quota_position(credit_regs, transactions, owner, 'Quota Credit',
+    position = confirmed_quota_position(registrations, transactions, owner, 'Quota Credit',
                                         when, inactive_ids, rules)
-    return quota_position_components(position, transactions)['Total']
+    return quota_position_components(position, transactions)['Total'], position['reasons']
 
 
 def build_current_producer_quota_summary(accounts, registrations, quota_transactions, flocks,
@@ -60,22 +55,25 @@ def build_current_producer_quota_summary(accounts, registrations, quota_transact
     tx_rows = [r for r in records(quota_transactions) if guid(r.get('OWNER_ACCOUNT_ID')) in owners
                or guid(r.get('RELATED_ACCOUNT_ID')) in owners]
     credit_regs = [row for row in reg_rows if quota_type_key(row.get('QUOTA_TYPE')) == 'Quota Credit']
-    credit_rows = [row for row in tx_rows if text(row.get('TRANSACTION_TYPE')) in CREDIT_TYPES]
     inventory, inventory_notes = producer_inventory(flocks, flock_transactions, when, quota_type, mortality, owners)
     def order(row):
         value = text(row.get('REGISTRATION_NUMBER')) or ''
         return ((0, Decimal(value)) if value.isdecimal() else (1, value.casefold()) if value else (2, ''), guid(row['ACCOUNT_ID']))
     output, notes, hidden, hidden_ids = [], [BASIS_NOTE, LEASE_NOTE], [], set()
+    legacy_credit_unknown = False
     for owner in sorted(owner_rows, key=order):
         identity = guid(owner['ACCOUNT_ID'])
         position = confirmed_quota_position(reg_rows, tx_rows, owner['ACCOUNT_ID'], quota_type,
                                             when, inactive_transaction_ids, rules)
         components = quota_position_components(position, tx_rows)
-        credits = _quota_credits(credit_regs, credit_rows, owner['ACCOUNT_ID'], when, inactive_transaction_ids, rules)
+        credits, credit_reasons = _quota_credits(credit_regs, tx_rows, owner['ACCOUNT_ID'], when, inactive_transaction_ids, rules)
+        legacy_reasons = {'Unknown quota transaction type: '+kind for kind in CREDIT_TYPES}
+        legacy_credit_unknown = legacy_credit_unknown or bool(legacy_reasons.intersection(credit_reasons))
         values = inventory.get(identity, [])
         birds = known_sum(values) if values else Decimal(0)
         label = text(owner.get('REGISTRATION_NUMBER')) or text(owner.get('ORGANIZATION_NAME')) or 'Producer'
-        reasons = [*position['reasons'], *inventory_notes.get(identity, [])]
+        reasons = [*position['reasons'], *inventory_notes.get(identity, []),
+            *('Quota Credits: '+reason for reason in credit_reasons if reason not in legacy_reasons)]
         if values.count(None): reasons.append(f'Inventory excludes {values.count(None)} flock(s) without known Inventory.')
         if components['Owned Quota'] is None and position['net_position'] is not None:
             reasons.append('Lease components have inconsistent signs; component amounts are unknown.')
@@ -100,10 +98,8 @@ def build_current_producer_quota_summary(accounts, registrations, quota_transact
             value = row[column]
             if value is not None and value == int(value): row[column] = int(value)
     result = pd.DataFrame(visible, columns=COLUMNS, dtype=object).where(lambda f: f.notna(), '—')
-    if not CREDIT_TYPES.issubset(SIGNS):
+    if legacy_credit_unknown:
         notes.append(CREDITS_NOTE)
-    elif output and not credit_regs and not credit_rows and all(row['Quota Credits'] is None for row in output):
-        notes.append('Quota Credits: no quota credit records are present in the data.')
     result.attrs['hidden_zero_producers'] = hidden
     result.attrs['notes'] = list(dict.fromkeys(notes))
     return result

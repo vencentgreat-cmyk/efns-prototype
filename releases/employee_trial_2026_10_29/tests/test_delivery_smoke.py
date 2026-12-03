@@ -25,13 +25,71 @@ def test_main_pages_load(chain,tmp_path,monkeypatch,page):
     assert not app.exception and not app.error
 
 
-def test_new_registration_has_exactly_three_types(chain,tmp_path,monkeypatch):
-    app=workspace(chain[0],tmp_path,monkeypatch)
+@pytest.mark.parametrize('entrypoint',['streamlit_app.py','app/Home.py'])
+def test_registration_credit_create_edit_and_existing_manual_transaction_types(chain,tmp_path,monkeypatch,entrypoint):
+    import datetime as dt
+    from data.constants import QUOTA_TYPES, REGISTRATION_QUOTA_TYPES
+    from data.confirmed_quota_position import confirmed_quota_position
+    from data.quota_position import load_rules
+    page_prefix='app/pages/' if entrypoint=='streamlit_app.py' else 'pages/'
+    repo,account,*_=chain
+    app=authenticated_app(ROOT/entrypoint,tmp_path,monkeypatch)
+    app.session_state['_base_repo']=repo
     app.session_state['_efns_record_7_Quota_Registrations_view']='new'
-    app.switch_page('app/pages/7_Quota_Registrations.py').run()
+    app.switch_page(page_prefix+'7_Quota_Registrations.py').run()
     assert not app.exception and not app.error
-    assert app.selectbox(key='quota_reg_form_type').options==[
-        'Egg Production','Non Commercial Pullet Quota','Commercial Pullet Grower']
+    assert app.selectbox(key='quota_reg_form_type').options==list(REGISTRATION_QUOTA_TYPES)
+    account_label=next(label for label in app.selectbox(key='quota_reg_form_account').options if 'staff producer' in label)
+    app.selectbox(key='quota_reg_form_account').select(account_label)
+    app.text_input(key='quota_reg_form_number').input('DEV_TEST credit registration')
+    app.text_input(key='quota_reg_form_name').input('DEV_TEST credit')
+    app.selectbox(key='quota_reg_form_type').select('Quota Credit')
+    app.date_input(key='quota_reg_form_effective').set_value(dt.date(2020,1,1))
+    app.button(key='quota_reg_record_save').click().run()
+    assert not app.exception and not app.error
+    credit=repo.get_quota_registrations(quota_type='Quota Credit').iloc[0].QUOTA_ID
+    # Both create validation and the normal revision allowlist accept the type.
+    for kind in ('Egg Production','Quota Credit'):
+        app.button(key='quota_reg_record_edit').click().run()
+        app.selectbox(key='quota_reg_form_type').select(kind)
+        app.button(key='quota_reg_record_save').click().run()
+        assert not app.exception and not app.error
+        assert repo.get_quota_registration(credit)['QUOTA_TYPE']==kind
+    app.button(key='quota_reg_record_back').click().run()
+    assert app.selectbox(key='quota_reg_filter_type').options==['All',*REGISTRATION_QUOTA_TYPES]
+    app.selectbox(key='quota_reg_filter_type').select('Quota Credit').run()
+    assert app.session_state['quota_reg_list_row_ids']==[credit]
+    app.switch_page(page_prefix+'8_Quota_Transactions.py').run()
+    assert app.selectbox(key='quota_tx_filter_quota_type').options==['All',*REGISTRATION_QUOTA_TYPES]
+    for kind,amount in [('Base',10),('Adjustment',-3)]:
+        app.button(key='quota_tx_list_new').click().run()
+        label=next(label for label in app.selectbox(key='quota_tx_form_quota').options if label.startswith('DEV_TEST credit'))
+        app.selectbox(key='quota_tx_form_quota').select(label).run()
+        assert 'Credit Program' not in app.selectbox(key='quota_tx_form_type').options
+        assert 'Quota Credit Usage' not in app.selectbox(key='quota_tx_form_type').options
+        app.selectbox(key='quota_tx_form_type').select(kind).run()
+        app.number_input(key='quota_tx_form_count').set_value(amount)
+        app.date_input(key='quota_tx_form_effective').set_value(dt.date(2026,1,1))
+        app.button(key='quota_tx_record_save').click().run()
+        assert not app.exception and not app.error
+        app.button(key='quota_tx_record_back').click().run()
+    app.selectbox(key='quota_tx_filter_quota_type').select('Quota Credit').run()
+    saved=repo.get_quota_transactions(quota_id=credit)
+    assert saved.TRANSACTION_TYPE.tolist()==['Base','Adjustment']
+    assert saved.QUOTA_COUNT.tolist()==[10,-3] and saved.OWNER_ACCOUNT_ID.eq(account).all()
+    position=confirmed_quota_position(repo.get_quota_registrations(),repo.get_quota_transactions(),
+        account,'Quota Credit',dt.date(2026,1,2),set(),load_rules())
+    assert position['net_position']==7 and not position['reasons']
+    assert len(repo.get_record_revisions())==5 and len(repo._migration_review_audit)==5
+    app.session_state['_efns_record_5_Flocks_view']='new'
+    app.switch_page(page_prefix+'5_Flocks.py').run()
+    assert app.selectbox(key='flock_form_quota_type').options==list(QUOTA_TYPES)
+    app.switch_page(page_prefix+'4_Reports.py').run()
+    for report,handler in [('current-producer-quota-summary','current_producer_quota_summary'),('quota-summary','quota_summary')]:
+        app.session_state['report_center_open_report']=report
+        app.run()
+        assert app.selectbox(key=handler+'_type').options==list(QUOTA_TYPES)
+        assert not app.exception and not app.error
 
 
 def test_purchase_blank_price_persists_and_reloads_blank(chain,tmp_path,monkeypatch):

@@ -19,7 +19,7 @@ from app.auth import require_operational_page, require_page_permission
 from app.security import Permission, Role
 from app.navigation import ensure_record_form_state, format_timestamp, list_command_bar, open_module, open_view, read_record_view, record_command_bar, selected_row_index, timestamp_column, view_parameter
 from app.ui import apply_theme, clear_widget_prefix, page_header, section_intro, show_data_error
-from data.constants import QUOTA_LEASE_TYPES, QUOTA_TRANSACTION_TYPES, QUOTA_TYPES, UNASSIGNED_LABEL
+from data.constants import QUOTA_LEASE_TYPES, QUOTA_TRANSACTION_TYPES, REGISTRATION_QUOTA_TYPES, UNASSIGNED_LABEL
 from data.repositories import get_repository
 from data.repositories.base import RepositoryError
 from data.validation import validate_quota_transaction, quota_related_account_required, parse_optional_quota_price
@@ -115,7 +115,7 @@ if view.name == "list":
             clear_widget_prefix("quota_tx_filter_"); st.rerun()
     filters = st.columns(5)
     account_filter = filters[0].selectbox("Account", ["All", *account_options], key="quota_tx_filter_account")
-    quota_type_filter = filters[1].selectbox("Quota Type", ["All", *QUOTA_TYPES], key="quota_tx_filter_quota_type")
+    quota_type_filter = filters[1].selectbox("Quota Type", ["All", *REGISTRATION_QUOTA_TYPES], key="quota_tx_filter_quota_type")
     type_choices = ['All', *sorted({stored_text(v) for v in all_transactions.get('TRANSACTION_TYPE', pd.Series(dtype=object)) if stored_text(v)})]
     if st.session_state.get('quota_tx_filter_transaction_type') not in type_choices:
         st.session_state.pop('quota_tx_filter_transaction_type', None)

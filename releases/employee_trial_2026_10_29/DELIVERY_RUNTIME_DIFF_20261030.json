@@ -91,7 +91,7 @@
       "status": "MODIFIED",
       "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Preserve grouped quota/count screens using localized numeric formatting; ungrouped counts and identifiers stay unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. New-record required counts start empty with integer widgets and named pre-save missing-field guards; edit controls, numeric validation and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "df19ef30b2472d7f0d53fd939f4e12e59c32c2dfe3d3110cdcc0c8435fc82586",
-      "candidate_lf_sha256": "9a79c01cc955326af96b1970f4ffcc6ef9c2e89b10e9b488ef7a6c3ce726435a"
+      "candidate_lf_sha256": "178d951476b38ba8480c748d1532dd5e90369e91370d14e3f4df03d7f25ab18b"
     },
     {
       "path": "app/pages/9_Salmonella_Tests.py",
@@ -147,7 +147,7 @@
       "status": "MODIFIED",
       "reason": "Three canonical quota types and six current transaction choices, plus legacy lease input compatibility. Include Archived in the existing Inactive Flocks saved view for restore reachability. Define manual Count Type choices Producer, Board and EFC in one place.",
       "baseline_lf_sha256": "1a559581d60da2a165859fbe21fac6cb28dceb630ac3b7f28625d65f41a8bd04",
-      "candidate_lf_sha256": "1c2f87dee247f64ba87eb81f9f8c83b1f88df0d75c2cd701e90b93d7dfc9c9f4"
+      "candidate_lf_sha256": "32395e15fe2f95e0663b0448a94344ec6e6e235ec75fc6aa64528dc98ef0b5ef"
     },
     {
       "path": "data/flock_quota_import.py",
@@ -175,7 +175,7 @@
       "status": "MODIFIED",
       "reason": "Daily quota preview uses shared changed-field validation; existing parsing, identity, normalization and blank UPDATE contracts preserved.",
       "baseline_lf_sha256": "1a8c3c9006a2ded13efbe0bda21622ee68466132a820cac20fc4cdc4456a5987",
-      "candidate_lf_sha256": "c8e3ac018bf9a0b744ccd23010722745b3fde35234bd3f005847aa73471ea060"
+      "candidate_lf_sha256": "b0b8ae440027f0595be3d781fc86f5a90b168331fd85eddb0737ee61221b1137"
     },
     {
       "path": "data/position_evidence.py",
@@ -196,14 +196,14 @@
       "status": "NEW",
       "reason": "Read/comparison compatibility for canonical and legacy labels, without write-time relabeling.",
       "baseline_lf_sha256": null,
-      "candidate_lf_sha256": "027cf6decf5f695610ba22eecde7b7f106ddbf22e9eb41409c70c9d3bffe078f"
+      "candidate_lf_sha256": "aefdafe80cf4d8d96e4367d9e2a538a42190a0e5acf24ceece394cda044f9a88"
     },
     {
       "path": "data/record_safety.py",
       "status": "MODIFIED",
       "reason": "Signed Adjustment corrections and type-only sign guard; unchanged historical values preserved, with existing CAS/transaction/audit protection retained. Allow Archived Flock status through the existing confirmed revise_record path. Validate changed manual Count Type, retain unchanged legacy values and clear it through history on Count-to-other edits.",
       "baseline_lf_sha256": "814cc38fb0fba545d419a49e4132d3a5e10fe7d4f5ac6707725df04831e80579",
-      "candidate_lf_sha256": "30314865ac2bf44af8aeb8b2892351efcd38d8b87b0b0da10be540b61010a912"
+      "candidate_lf_sha256": "785bd26627fd12731f036e8c7afbbb24e0b820c5eb5eb052304149de0fab907a"
     },
     {
       "path": "data/repositories/base.py",
@@ -238,7 +238,7 @@
       "status": "MODIFIED",
       "reason": "Shared finite signed nonzero Adjustment, optional Price/counterparty/date rules and changed-field daily quota review helper; comments now identify the enforced rules; behavior unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Shared manual Count Type preparation accepts supported/blank choices and preserves unchanged historical labels.",
       "baseline_lf_sha256": "97a381b7ef1ed7c844717e5561100894ef195a2b71f0fc96a49112f5b4f1c632",
-      "candidate_lf_sha256": "24c5241a42d531b355eb40c097e1b825aaf9fe4a59dcdf0bf973473d5f60fb5a"
+      "candidate_lf_sha256": "a83b066a8d7973012f199a022485d103448d428ef508dca419c46bbc3a981b03"
     },
     {
       "path": "data/dashboard_metrics.py",
@@ -269,7 +269,7 @@
       "path": "tests/test_delivery_smoke.py",
       "status": "MODIFIED",
       "reason": "Existing synthetic workflow tests explicitly choose intended lookup records instead of relying on first-option defaults.",
-      "candidate_lf_sha256": "b4ff05676eaeb5a0c19abc77855571916f6aeff46788ce3360bd671e114ac6cd"
+      "candidate_lf_sha256": "132b04e22cec098e0bb4cb0d2427e0981ad5dcef7fab23920747d2e73c6cd778"
     },
     {
       "path": "app/services/facility_source_description.py",
@@ -335,7 +335,13 @@
       "path": "app/services/producer_report_visibility.py",
       "status": "ADDED",
       "reason": "Dec 3 report navigation, selected-type zero-producer visibility, or reference inventory; existing calculation rules reused.",
-      "candidate_lf_sha256": "d725831bad7180ec1c91df05cd849805e778792ad159164717aebcaa7c8b9d63"
+      "candidate_lf_sha256": "54800ad711d0cce1ce8a89fc7f11c8012ccbd9e897869df9b3e8b70c9b6ed327"
+    },
+    {
+      "path": "tests/test_delivery_quota_types.py",
+      "status": "MODIFIED",
+      "reason": "Manual Quota Credit registration choices and validation, confirmed credit positions, restored zero filtering, and focused synthetic coverage.",
+      "candidate_lf_sha256": "f0224ba0f43b993e76127c7b42a44792d4e7124630f8399def5f07d149b6ffcd"
     }
   ],
   "follow_up_runtime_changes": [
@@ -1192,7 +1198,7 @@
       "path": "app/pages/7_Quota_Registrations.py",
       "status": "MODIFIED",
       "reason": "Separate read-only lessee relationship and effective outgoing lease status; unchanged stored transaction table/count. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
-      "candidate_lf_sha256": "38839e083c2e8dac7012f5a2f968312c365335aceff477549ef51501c89505f6"
+      "candidate_lf_sha256": "6e77bbc9f99e897c20cecf55526aa4725dd297cdaafefe27a19f467a951b0e5c"
     },
     {
       "path": "app/services/quota_lease_display.py",
@@ -1526,13 +1532,13 @@
       "path": "app/services/current_producer_quota_summary.py",
       "status": "ADDED",
       "reason": "Current Producer Quota Summary using existing confirmed positions and flock inventory helpers.",
-      "candidate_lf_sha256": "0607ae28a90aad6e39f7a8b67e46a045c084c7329aad0ed10a6150a5a5b36092"
+      "candidate_lf_sha256": "1fe9655c53faffe657e4808ba6e44e7b7813edef982d445e69a1b7664f7e9456"
     },
     {
       "path": "tests/test_current_producer_quota_summary.py",
       "status": "ADDED",
       "reason": "Current Producer Quota Summary using existing confirmed positions and flock inventory helpers.",
-      "candidate_lf_sha256": "bc9e4f2f281c81b96542650cb1dc6ab96d7418a750d3520505945662ac6b4964"
+      "candidate_lf_sha256": "a5f71044397a60633ebe9f3de96b6ed7102a6ed9a567d3b8019321847479149a"
     }
   ],
   "handover_hygiene_20261129": [

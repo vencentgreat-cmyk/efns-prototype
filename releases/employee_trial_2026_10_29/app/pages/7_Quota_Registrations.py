@@ -30,7 +30,7 @@ from app.navigation import (
     view_parameter,
 )
 from app.ui import apply_theme, clear_widget_prefix, page_header, section_intro, show_data_error
-from data.constants import QUOTA_STATUSES, QUOTA_TYPES
+from data.constants import QUOTA_STATUSES, REGISTRATION_QUOTA_TYPES
 from data.repositories import get_repository
 from data.repositories.base import RepositoryError
 from data.validation import validate_quota_registration
@@ -91,7 +91,7 @@ if view.name == "list":
             clear_widget_prefix("quota_reg_filter_"); st.rerun()
     filters = st.columns(2)
     account_filter = filters[0].selectbox("Account", ["All", *account_options], key="quota_reg_filter_account")
-    type_filter = filters[1].selectbox("Quota Type", ["All", *QUOTA_TYPES], key="quota_reg_filter_type")
+    type_filter = filters[1].selectbox("Quota Type", ["All", *REGISTRATION_QUOTA_TYPES], key="quota_reg_filter_type")
     quotas = repo.get_quota_registrations(
         account_id=account_options.get(account_filter),
         quota_type=None if type_filter == "All" else type_filter,
@@ -198,7 +198,7 @@ else:
             account_label = record_lookup(left, "Account *", list(account_options), index=option_index(list(account_options), label_for_id(account_options, selected_account_id)), key="quota_reg_form_account", editing=bool(view.record_id), initial=label_for_id(account_options, selected_account_id) if selected_account_id else None, placeholder='Select an Account…')
             registration = left.text_input("Registration Number *", value=str(current.get("REGISTRATION_NUMBER") or ""), key="quota_reg_form_number")
             quota_name = left.text_input("Quota Name", value=str(current.get("QUOTA_NAME") or ""), key="quota_reg_form_name")
-            quota_type = right.selectbox("Quota Type *", stored_options(QUOTA_TYPES,current.get("QUOTA_TYPE"),bool(view.record_id)), index=(stored_index(QUOTA_TYPES,current.get("QUOTA_TYPE")) if view.record_id else option_index(list(QUOTA_TYPES), current.get("QUOTA_TYPE"))), key="quota_reg_form_type")
+            quota_type = right.selectbox("Quota Type *", stored_options(REGISTRATION_QUOTA_TYPES,current.get("QUOTA_TYPE"),bool(view.record_id)), index=(stored_index(REGISTRATION_QUOTA_TYPES,current.get("QUOTA_TYPE")) if view.record_id else option_index(list(REGISTRATION_QUOTA_TYPES), current.get("QUOTA_TYPE"))), key="quota_reg_form_type")
             status = right.selectbox("Status", stored_options(QUOTA_STATUSES,current.get("STATUS"),bool(view.record_id)), index=(stored_index(QUOTA_STATUSES,current.get("STATUS")) if view.record_id else option_index(list(QUOTA_STATUSES), current.get("STATUS"))), key="quota_reg_form_status")
             effective = right.date_input("Effective Date", value=as_date(current.get("EFFECTIVE_DATE"), None if view.record_id else halifax_today()), key="quota_reg_form_effective")
             end_date = right.date_input("End Date", value=as_date(current.get("END_DATE")), key="quota_reg_form_end")

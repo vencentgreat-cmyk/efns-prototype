@@ -33,12 +33,11 @@ def hidden_components(registration, quota_type, components):
 
 
 def selected_positions(registrations, transactions, owner, quota_type, when, inactive_ids, rules):
-    """All means each registered type independently, never a net across types."""
+    """All checks the three production types independently, never a net across types."""
     if registrations is None or transactions is None:
         return [None], []
     regs, tx = records(registrations), records(transactions)
-    kinds = sorted({*QUOTA_TYPES, *(quota_type_key(row.get('QUOTA_TYPE')) for row in regs
-        if guid(row.get('ACCOUNT_ID')) == guid(owner) and text(row.get('QUOTA_TYPE')))}) if quota_type == 'All' else [quota_type]
+    kinds = sorted(QUOTA_TYPES) if quota_type == 'All' else [quota_type]
     positions = [(kind, confirmed_quota_position(regs, tx, owner, kind, when, inactive_ids, rules)) for kind in kinds]
     return [position['net_position'] for _, position in positions], [
         (kind, quota_position_components(position, tx)) for kind, position in positions]
