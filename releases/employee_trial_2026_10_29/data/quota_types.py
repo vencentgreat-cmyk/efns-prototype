@@ -25,3 +25,9 @@ def quota_type_filter(value):
 
 def supported_quota_type(value):
     return text(value) in ALIASES
+
+
+def supported_registration_quota_type(value):
+    """Registration-only choices; production/report/import types stay unchanged."""
+    from data.constants import REGISTRATION_QUOTA_TYPES
+    return supported_quota_type(value) or text(value) in REGISTRATION_QUOTA_TYPES

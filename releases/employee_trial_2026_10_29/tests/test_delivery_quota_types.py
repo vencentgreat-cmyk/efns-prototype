@@ -7,7 +7,7 @@ import pytest
 
 from app.services.quota_usage import account_usage_context
 from app.services.report_center import build_custom_report
-from data.constants import QUOTA_TYPES, FLOCK_QUOTA_TYPES
+from data.constants import QUOTA_TYPES, FLOCK_QUOTA_TYPES, REGISTRATION_QUOTA_TYPES
 from data.quota_types import quota_type_key
 from data.repositories.snowflake import SnowflakeRepository
 from data.operational_flock_quota_import import analyze_operational_files
@@ -22,9 +22,21 @@ PAIRS = [('Non Commercial Pullet Quota', 'Non-Commercial Pullet'),
          ('Commercial Pullet Grower', 'Commercial Pullet')]
 
 
-def test_exact_new_entry_quota_choices():
+def test_exact_new_entry_quota_choices(chain):
     assert QUOTA_TYPES == FLOCK_QUOTA_TYPES == (
         'Egg Production', 'Non Commercial Pullet Quota', 'Commercial Pullet Grower')
+    assert REGISTRATION_QUOTA_TYPES == (*QUOTA_TYPES, 'Quota Credit')
+    from data.quota_types import supported_quota_type, supported_registration_quota_type
+    assert supported_registration_quota_type('Quota Credit')
+    assert not supported_quota_type('Quota Credit')
+    repo,account,*_=chain
+    before=repo.get_quota_registrations().copy(deep=True)
+    report=analyze_operational_files([csv_upload('synthetic-credit.csv',[
+        {'ACTION':'CREATE','Registration Number':'DEV_TEST imported credit','Account':account,
+         'Quota Type':'Quota Credit','Effective Date':'2026-01-01'}])],'Quota Registrations',repo)
+    assert not report.ready_rows and report.rejected_rows
+    assert any('production choice' in error for row in report.rejected_rows for error in row.messages)
+    pd.testing.assert_frame_equal(before,repo.get_quota_registrations())
 
 
 @pytest.mark.parametrize('canonical,legacy', PAIRS)

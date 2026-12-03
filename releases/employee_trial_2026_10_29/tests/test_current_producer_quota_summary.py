@@ -83,6 +83,7 @@ def test_zero_visibility_uses_identity_selected_type_and_retains_component_total
     result=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
         inactive_transaction_ids=set(),rules=load_rules())
     assert result['Reg No'].tolist()==['002','005','']
+    assert result['Quota Credits'].tolist()==[0]*3
     assert result.iloc[-1][['Owned Quota','Lease In','Lease Out','Total','Inventory']].tolist()==[10,0,10,0,4]
     assert result.attrs['hidden_zero_producers']==[{'Reg No':'004','Quota Type':'Egg Production',
         'Owned Quota':10,'Lease In':0,'Lease Out':10}]
@@ -94,9 +95,142 @@ def test_zero_visibility_uses_identity_selected_type_and_retains_component_total
         get_quota_transactions=lambda:tx,get_flocks=lambda:flocks,get_flock_transactions=lambda:counts)
     summary,metrics=build_quota_summary(repo,user=user(),as_of_date=when,quota_type='Egg Production')
     assert summary['Reg No'].tolist()==['','002','005'] and metrics['total_issuance']==0
-    assert summary.attrs['hidden_zero_producers']==result.attrs['hidden_zero_producers']
+    assert summary.attrs['hidden_zero_producers']==[{'Reg No':'004','Quota Type':'Egg Production',
+        'Owned Quota':10,'Lease In':0,'Lease Out':10}]
+    assert 'Quota Credits' not in summary.columns
     # Unknown quota never becomes an inferred zero.
     tx.loc[tx.QUOTA_TRANSACTION_ID.eq('empty'),'QUOTA_COUNT']=None
     unknown=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
         inactive_transaction_ids=set(),rules=load_rules())
     assert '001' in unknown['Reg No'].tolist()
+
+def test_missing_credit_registration_is_confirmed_zero_and_does_not_emit_unknown_notes():
+    from app.services.current_producer_quota_summary import COLUMNS, CREDITS_NOTE
+    accounts=pd.DataFrame([dict(ACCOUNT_ID='USER_A',REGISTRATION_NUMBER='001',ORGANIZATION_NAME='Example Producer')])
+    regs=pd.DataFrame([dict(QUOTA_ID='egg',ACCOUNT_ID='USER_A',QUOTA_TYPE='Egg Production',STATUS='Active')])
+    activity=pd.DataFrame([dict(QUOTA_TRANSACTION_ID='base',QUOTA_ID='egg',OWNER_ACCOUNT_ID='USER_A',
+        TRANSACTION_TYPE='Base',QUOTA_COUNT=100,EFFECTIVE_DATE='2025-01-01')])
+    args=(pd.DataFrame(),pd.DataFrame(),dt.date(2026,1,2))
+    options=dict(inactive_transaction_ids=set(),rules=load_rules())
+    result=build_current_producer_quota_summary(accounts,regs,activity,*args,**options)
+    assert list(result)==COLUMNS and list(result)[4:7]==['Lease Out','Quota Credits','Total']
+    assert result['Reg No'].tolist()==['001','']
+    assert result['Quota Credits'].tolist()==[0,0] and result.Total.tolist()==[100,100]
+    assert CREDITS_NOTE not in result.attrs['notes']
+    assert not any('unknown producer values' in note for note in result.attrs['notes'])
+    empty=build_current_producer_quota_summary(accounts,regs,activity.iloc[:0],*args,**options)
+    assert empty['Reg No'].tolist()==[''] and empty['Quota Credits'].tolist()==[0]
+    assert empty.Total.tolist()==empty.Inventory.tolist()==[0]
+    assert not any('unknown producer values' in note for note in empty.attrs['notes'])
+
+
+def test_manual_credit_base_adjustments_and_exports_do_not_change_total_or_utilization():
+    from io import BytesIO
+    from pypdf import PdfReader
+    from app.services.current_producer_quota_summary import CREDITS_NOTE
+    from app.services.report_center import build_quota_summary, build_quota_summary_details, report_csv, report_xlsx
+    from app.services.report_pdf import render_report_pdf
+    from tests.test_report_center import user
+    from types import SimpleNamespace
+    accounts=pd.DataFrame([dict(ACCOUNT_ID=owner,REGISTRATION_NUMBER=f'{i:03}',ORGANIZATION_NAME='Example Producer '+str(i))
+        for i,owner in enumerate(('USER_A','USER_B'),1)])
+    regs=pd.DataFrame([dict(QUOTA_ID=owner+kind,ACCOUNT_ID=owner,QUOTA_TYPE=kind,STATUS='Active')
+        for owner in accounts.ACCOUNT_ID for kind in ('Egg Production','Commercial Pullet Grower','Quota Credit')])
+    activity=pd.DataFrame([dict(QUOTA_TRANSACTION_ID=row.QUOTA_ID,QUOTA_ID=row.QUOTA_ID,
+        OWNER_ACCOUNT_ID=row.ACCOUNT_ID,TRANSACTION_TYPE='Base',QUOTA_COUNT=100 if row.ACCOUNT_ID=='USER_A' else 0,
+        EFFECTIVE_DATE='2025-01-01') for row in regs.itertuples() if row.QUOTA_TYPE!='Quota Credit'])
+    credits=pd.DataFrame([dict(QUOTA_TRANSACTION_ID=identity,QUOTA_ID=owner+'Quota Credit',OWNER_ACCOUNT_ID=owner,
+        TRANSACTION_TYPE=kind,QUOTA_COUNT=amount,EFFECTIVE_DATE=when)
+        for identity,owner,kind,amount,when in [('credit-base','USER_A','Base',10,'2026-01-01'),
+            ('credit-adjust','USER_A','Adjustment',-4,'2026-01-02'),('credit-b','USER_B','Base',5,'2026-01-01'),
+            ('inactive','USER_A','Adjustment',20,'2026-01-01'),('future','USER_A','Adjustment',30,'2027-01-01')]])
+    combined=pd.concat([activity,credits],ignore_index=True)
+    saved=[frame.copy(deep=True) for frame in (accounts,regs,combined)]
+    args=(pd.DataFrame(),pd.DataFrame(),dt.date(2026,1,2))
+    for kind in ('Egg Production','Commercial Pullet Grower'):
+        options=dict(quota_type=kind,inactive_transaction_ids={'inactive'},rules=load_rules())
+        baseline=build_current_producer_quota_summary(accounts,regs.loc[regs.QUOTA_TYPE.ne('Quota Credit')],activity,*args,**options)
+        result=build_current_producer_quota_summary(accounts,regs,combined,*args,**options)
+        old_rows=result.loc[result['Reg No'].isin(baseline['Reg No'])].reset_index(drop=True)
+        pd.testing.assert_frame_equal(old_rows.drop(columns='Quota Credits'),baseline.drop(columns='Quota Credits'))
+        assert result['Quota Credits'].tolist()==[6,5,11]
+        assert result.Total.tolist()==[100,0,100] and result['Reg No'].tolist()==['001','002','']
+        assert CREDITS_NOTE not in result.attrs['notes']
+        assert not any('unknown producer values' in note for note in result.attrs['notes'])
+        csv=pd.read_csv(BytesIO(report_csv(user(),result)),keep_default_na=False)
+        book=pd.read_excel(BytesIO(report_xlsx(user(),result)),keep_default_na=False)
+        assert csv['Quota Credits'].tolist()==book['Quota Credits'].tolist()==[6,5,11]
+        pdf=render_report_pdf('Current Producer Quota Summary',['Synthetic parameters'],result,
+            notes=result.attrs['notes'],report_id='current-producer-quota-summary')
+        text=' '.join(' '.join(page.extract_text().split()) for page in PdfReader(BytesIO(pdf)).pages)
+        assert 'Quota Credits' in text and 'direction is not defined' not in text
+        earlier=build_current_producer_quota_summary(accounts,regs,combined,pd.DataFrame(),pd.DataFrame(),
+            dt.date(2026,1,1),**options)
+        assert earlier['Quota Credits'].tolist()==[10,5,15]
+    # Registration-only credits must not alter the existing quota summaries.
+    def repo(registrations,transactions):
+        return SimpleNamespace(_is_memory=True,get_accounts=lambda:accounts,get_quota_registrations=lambda:registrations,
+            get_quota_transactions=lambda:transactions,get_flocks=pd.DataFrame,get_flock_transactions=pd.DataFrame)
+    # Mark the synthetic inactive adjustment as inactive by omitting it for these
+    # mock read-path comparisons, whose verified memory evidence is all Active.
+    for builder in (build_quota_summary,build_quota_summary_details):
+        options=dict(user=user(),as_of_date=dt.date(2026,1,2),quota_type='Egg Production')
+        before,_=builder(repo(regs.loc[regs.QUOTA_TYPE.ne('Quota Credit')],activity),**options)
+        after,_=builder(repo(regs,combined.loc[combined.QUOTA_TRANSACTION_ID.ne('inactive')]),**options)
+        pd.testing.assert_frame_equal(before,after)
+        assert 'Quota Credits' not in after
+    from app.services.producer_report_visibility import selected_positions
+    positions,_=selected_positions(regs,combined,'USER_B','All',dt.date(2026,1,2),{'inactive'},load_rules())
+    assert positions==[0,0,0]  # Only the three production types, not credit 5.
+    from app.services.flock_summary_report import build_flock_summary_report
+    from data.efc_calendar import synthetic_efc_calendar
+    zero_flock=pd.DataFrame([dict(FLOCK_ID='zero',ACCOUNT_ID='USER_B',FLOCK_QUOTA_TYPE='Egg Production',
+        STATUS='Active',PLACEMENT_DATE='2025-01-01',EST_DISPOSAL='2027-01-01')])
+    zero_count=pd.DataFrame([dict(FLOCK_ID='zero',FLOCK_TRANSACTION_ID='zero',TRANSACTION_TYPE='Count',
+        TRANSACTION_DATE='2026-01-02',QUANTITY=0)])
+    common=(zero_flock,zero_count,accounts,pd.DataFrame(),synthetic_efc_calendar(2026),202601,202601)
+    options=dict(quota_type='All',group_by_producer=True,inactive_transaction_ids={'inactive'},rules=load_rules())
+    before=build_flock_summary_report(*common,registrations=regs.loc[regs.QUOTA_TYPE.ne('Quota Credit')],quota_transactions=activity,**options)
+    after=build_flock_summary_report(*common,registrations=regs,quota_transactions=combined,**options)
+    pd.testing.assert_frame_equal(before,after)
+    assert after.empty and 'Quota Credits' not in after.columns
+    legacy=pd.concat([combined,pd.DataFrame([dict(QUOTA_TRANSACTION_ID='legacy',QUOTA_ID='USER_AQuota Credit',
+        OWNER_ACCOUNT_ID='USER_A',TRANSACTION_TYPE='Credit Program',QUOTA_COUNT=9,EFFECTIVE_DATE='2026-01-01')])],ignore_index=True)
+    partial=build_current_producer_quota_summary(accounts,regs,legacy,*args,
+        inactive_transaction_ids={'inactive'},rules=load_rules())
+    assert partial['Quota Credits'].tolist()==['—',5,5]
+    assert partial.Total.tolist()==[100,0,100]
+    assert partial.attrs['notes'].count(CREDITS_NOTE)==1
+    assert any('unknown producer values' in note for note in partial.attrs['notes'])
+    for actual,expected in zip((accounts,regs,combined),saved):
+        pd.testing.assert_frame_equal(actual,expected)
+
+
+def test_only_unconfirmable_legacy_credit_rows_are_unknown_and_emit_direction_note():
+    from app.services.current_producer_quota_summary import CREDITS_NOTE
+    accounts=pd.DataFrame([dict(ACCOUNT_ID='USER_A',REGISTRATION_NUMBER='001',ORGANIZATION_NAME='Example Producer')])
+    regs=pd.DataFrame([dict(QUOTA_ID=kind,ACCOUNT_ID='USER_A',QUOTA_TYPE=kind,STATUS='Active')
+        for kind in ('Egg Production','Quota Credit')])
+    tx=pd.DataFrame([dict(QUOTA_TRANSACTION_ID=identity,QUOTA_ID=quota,OWNER_ACCOUNT_ID='USER_A',
+        TRANSACTION_TYPE=kind,QUOTA_COUNT=amount,EFFECTIVE_DATE=when)
+        for identity,quota,kind,amount,when in [('egg','Egg Production','Base',100,'2025-01-01'),
+            ('credit','Quota Credit','Base',10,'2026-01-01'),('legacy','Quota Credit','Credit Program',20,'2026-01-03')]])
+    def report(when,inactive=set(),rules=None):
+        return build_current_producer_quota_summary(accounts,regs,tx,pd.DataFrame(),pd.DataFrame(),when,
+            inactive_transaction_ids=inactive,rules=load_rules() if rules is None else rules)
+    before=report(dt.date(2026,1,2))
+    assert before['Quota Credits'].tolist()==[10,10] and CREDITS_NOTE not in before.attrs['notes']
+    for kind in ('Credit Program','Quota Credit Usage'):
+        tx.loc[tx.QUOTA_TRANSACTION_ID.eq('legacy'),'TRANSACTION_TYPE']=kind
+        result=report(dt.date(2026,1,3))
+        assert result['Quota Credits'].tolist()==['—','—'] and result.Total.tolist()==[100,100]
+        assert result.attrs['notes'].count(CREDITS_NOTE)==1
+        assert any('unknown producer values' in note for note in result.attrs['notes'])
+        inactive=report(dt.date(2026,1,3),{'legacy'})
+        assert inactive['Quota Credits'].tolist()==[10,10] and CREDITS_NOTE not in inactive.attrs['notes']
+    unconfirmed=report(dt.date(2026,1,2),rules=dict(load_rules(),status='PENDING'))
+    assert unconfirmed['Quota Credits'].tolist()==['—','—']
+    assert any('Quota rules UNCONFIRMED' in note for note in unconfirmed.attrs['notes'])
+    no_state=report(dt.date(2026,1,2),None)
+    assert no_state['Quota Credits'].tolist()==['—','—']
+    assert any('Transaction state evidence unavailable' in note for note in no_state.attrs['notes'])

@@ -14,6 +14,7 @@ FLOCK_QUOTA_TYPES = (
     "Commercial Pullet Grower",
 )
 QUOTA_TYPES = FLOCK_QUOTA_TYPES
+REGISTRATION_QUOTA_TYPES = (*QUOTA_TYPES, "Quota Credit")
 QUOTA_STATUSES = ("Active", "Inactive", "Expired")
 # confirmed from usage data 2026-10-30; provisional until staff confirm
 QUOTA_TRANSACTION_TYPES = ('Adjustment', 'Purchase', 'Sale', 'Lease (In)', 'Lease (Out)', 'Base')
