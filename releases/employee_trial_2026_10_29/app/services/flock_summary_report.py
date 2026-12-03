@@ -53,8 +53,6 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
         kind = quota_type_key(flock.get('FLOCK_QUOTA_TYPE')) or 'Not specified'
         if text(flock.get('FLOCK_QUOTA_TYPE')) == 'Special Permit':
             continue
-        if quota_type != 'All' and quota_type_key(quota_type) != kind:
-            continue
         # Parse immutable dates once; shared eligibility and inventory helpers
         # remain the sole source of lifecycle and placement rules.
         for field in ('PLACEMENT_DATE', 'HATCH_DATE', 'EST_DISPOSAL', 'DISPOSAL_DATE'):
@@ -70,22 +68,29 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
         'Total Inventory', *kinds]
     output, notes, in_progress = [], [WEEKLY_INVENTORY_CAPTION], False
     hidden = []
+    has_reference_inventory = False
     registration_rows = registrations.to_dict('records') if isinstance(registrations, pd.DataFrame) else registrations
     for code, (begin, _) in sorted(weeks.items()):
         planned = begin + dt.timedelta(days=(INVENTORY_AS_OF_WEEK_DAY - begin.weekday()) % 7)
         as_of = min(planned, current)
         snapshot_note = 'as of today (week in progress)' if planned > current else ''
-        groups, inventories = {}, []
+        groups, inventories, references = {}, [], {}
         for flock, kind in prepared_flocks:
-            if not flock_is_in_current_report(flock, as_of, quota_type):
+            selected = flock_is_in_current_report(flock, as_of, quota_type)
+            reference = (quota_type != 'All' and kind != quota_type_key(quota_type)
+                and flock_is_in_current_report(flock, as_of, text(flock.get('FLOCK_QUOTA_TYPE'))))
+            if not selected and not reference:
                 continue
             dates, values = observations.get(str(flock['FLOCK_ID']), ([], []))
             index = bisect_right(dates, as_of) - 1
             latest, observation, counted, _note = values[index] if index >= 0 else (None, None, None, '')
             inventory, _upcoming, _notes = flock_inventory(flock, as_of, rate, latest, observation, counted)
-            inventories.append(inventory)
             identity = str(flock.get('ACCOUNT_ID'))
-            groups.setdefault(identity, {}).setdefault(kind, []).append(inventory)
+            if selected:
+                inventories.append(inventory)
+                groups.setdefault(identity, {}).setdefault(kind, []).append(inventory)
+            elif reference:
+                references.setdefault(identity, {}).setdefault(kind, []).append(inventory)
         if not groups:
             continue
         if None in inventories:
@@ -119,6 +124,13 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
             inventory = known_total(list(values.values())) if group_by_producer else summary['Inventory Birds']
             row = {'Week': code, 'Week Ending Date': as_of.isoformat(), 'As-of Note': snapshot_note,
                    'Total Inventory': inventory, **{kind: values.get(kind, Decimal(0)) for kind in kinds}}
+            for kind in kinds:
+                if quota_type == 'All' or kind == quota_type_key(quota_type):
+                    continue
+                source = [references.get(identity, {}).get(kind, [])] if group_by_producer else [types.get(kind, []) for types in references.values()]
+                reference_values = [value for values in source for value in values]
+                row[kind] = known_total(reference_values) if reference_values else Decimal(0)
+                has_reference_inventory = has_reference_inventory or any(value is None or value != 0 for value in reference_values)
             if group_by_producer:
                 owner, quota = owners.get(identity, {}), quantity(quotas.get(identity))
                 row.update({'Reg No': text(owner.get('REGISTRATION_NUMBER')),
@@ -136,6 +148,8 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
     result = pd.DataFrame(output, columns=columns, dtype=object).where(lambda frame: frame.notna(), '—')
     if identities is not None and not group_by_producer:
         notes.append('NFPMC Allocation, Issuance and Utilization % are provincial; Total Inventory and quota-type inventory columns use only selected producers.')
+    if has_reference_inventory:
+        notes.append('Other quota-type columns are reference inventory and are not included in Total Inventory.')
     result.attrs['hidden_zero_producers'] = hidden
     result.attrs['notes'] = list(dict.fromkeys(notes))
     return result

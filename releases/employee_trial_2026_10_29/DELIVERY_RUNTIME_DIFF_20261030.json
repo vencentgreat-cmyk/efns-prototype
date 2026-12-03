@@ -1108,7 +1108,7 @@
       "path": "app/services/flock_summary_report.py",
       "status": "NEW",
       "reason": "Task 5 weekly stock report and append-only lease adjustments. Use Friday for each weekly snapshot and its As-of Date, retaining all other report rules.",
-      "candidate_lf_sha256": "3697d47fc1a1cd434c56c9e146764a576030249089738a7714e3e2b13f3081cc"
+      "candidate_lf_sha256": "2ad550bc51066e0b3b91f751c4a9e4925790945beb0d9a938c4a7d2473886418"
     },
     {
       "path": "data/efc_calendar.py",
@@ -1126,7 +1126,7 @@
       "path": "tests/test_flock_summary_report.py",
       "status": "NEW",
       "reason": "Task 5 weekly stock report and append-only lease adjustments. Compare the existing weekly Status invariants at Friday.",
-      "candidate_lf_sha256": "af8cfaa60c7738a679006b5b5b9a00e3fbce4e814fb991cb13c0a529e8a0d2bf"
+      "candidate_lf_sha256": "6d70651d29e74123025c472c929c9174458b3cd2704b892984ffbf337f2fc269"
     },
     {
       "path": "app/services/quota_lease_adjustment_ui.py",
@@ -1218,7 +1218,7 @@
       "path": "tests/test_flock_summary_friday.py",
       "status": "NEW",
       "reason": "Synthetic Friday cutoff, calendar, grouping and export/UI coverage.",
-      "candidate_lf_sha256": "bb79448dea988d2a6b56da1cebe8bd00d474df8a3a43b805f764ae39cad6f87f"
+      "candidate_lf_sha256": "506ca3ca77cc2abacd8398dff431d14b3bf325fa0fbd709bd612f710b35fcafe"
     },
     {
       "path": "docs/codex_reports/FLOCK_SUMMARY_ASOF_FRIDAY_20261123.md",

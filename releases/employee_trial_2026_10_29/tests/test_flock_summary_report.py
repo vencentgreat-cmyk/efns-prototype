@@ -166,3 +166,31 @@ def test_grouped_zero_filter_uses_selected_quota_type_and_all_types_independentl
     t.loc[t.FLOCK_ID.eq('a'),'QUANTITY']=None
     unknown=build_flock_summary_report(f,t,a,b,calendar,202601,202601,group_by_producer=True,**options)
     assert unknown['Reg No'].tolist()==['1'] and unknown['Total Inventory'].tolist()==['—']
+
+@pytest.mark.parametrize('grouped',[False,True])
+def test_other_type_reference_inventory_does_not_change_selected_totals(grouped):
+    f,t,a,b=sources()
+    # A second kind for the same producer, plus the other producer's pullets.
+    f=pd.concat([f,pd.DataFrame([dict(f.iloc[1],FLOCK_ID='pullet',ACCOUNT_ID='a')])],ignore_index=True)
+    t=pd.concat([t,pd.DataFrame([dict(t.iloc[1],FLOCK_ID='pullet',FLOCK_TRANSACTION_ID='pullet',QUANTITY=12)])],ignore_index=True)
+    calendar=synthetic_efc_calendar(2026)
+    options=dict(mortality='0',group_by_producer=grouped)
+    before=build_flock_summary_report(f.loc[f.FLOCK_QUOTA_TYPE.eq('Egg Production')],t,a,b,calendar,202601,202601,**options)
+    after=build_flock_summary_report(f,t,a,b,calendar,202601,202601,**options)
+    for column in before:
+        assert after[column].tolist()==before[column].tolist()
+    assert after['Total Inventory'].tolist()==[90]
+    assert after['Commercial Pullet Grower'].tolist()==[12 if grouped else 102]
+    assert sum('reference inventory' in note for note in after.attrs['notes'])==1
+    all_types=build_flock_summary_report(f,t,a,b,calendar,202601,202601,quota_type='All',**options)
+    assert sum(all_types['Total Inventory'])==192
+    assert all(row['Total Inventory']==row['Egg Production']+row['Commercial Pullet Grower'] for row in all_types.to_dict('records'))
+    assert not any('reference inventory' in note for note in all_types.attrs['notes'])
+    f.loc[f.FLOCK_ID.eq('pullet'),'STATUS']='Inactive'
+    inactive=build_flock_summary_report(f,t,a,b,calendar,202601,202601,**options)
+    assert inactive['Commercial Pullet Grower'].tolist()==[0 if grouped else 90]
+    f.loc[f.FLOCK_ID.eq('pullet'),'STATUS']='Active'
+    t.loc[t.FLOCK_ID.eq('pullet'),'QUANTITY']=None
+    unknown=build_flock_summary_report(f,t,a,b,calendar,202601,202601,**options)
+    assert unknown['Total Inventory'].tolist()==[90]
+    assert unknown['Commercial Pullet Grower'].tolist()==['—' if grouped else 90]
