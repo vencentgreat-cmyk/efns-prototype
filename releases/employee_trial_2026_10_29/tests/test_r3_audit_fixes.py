@@ -38,7 +38,7 @@ def test_A01_daily_commit_unknown_is_not_reported_as_rollback(chain,tmp_path,mon
     app.checkbox(key='daily_flock_quota_confirm_'+report.package_hash[:16]).check().run()
     next(b for b in app.button if b.label=='Confirm import').click().run()
     assert not app.exception
-    assert not any('No business rows were committed' in e.value for e in app.error)
+    assert not any('No rows were saved.' in e.value for e in app.error)
     assert any('unknown' in e.value.lower() for e in app.error)
 
     assert app.session_state.daily_flock_quota_submitted_hash==report.package_hash
@@ -82,7 +82,7 @@ def test_daily_failure_only_claims_no_write_with_explicit_evidence(chain,tmp_pat
     next(b for b in app.button if b.label=='Confirm import').click().run()
     assert not app.exception
 
-    assert any('No business rows were committed' in e.value for e in app.error) is known_no_write
+    assert any('No rows were saved.' in e.value for e in app.error) is known_no_write
     assert ('daily_flock_quota_submitted_hash' not in app.session_state) is known_no_write
 
 

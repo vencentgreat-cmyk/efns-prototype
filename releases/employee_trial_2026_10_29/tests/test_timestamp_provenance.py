@@ -2,7 +2,7 @@ from app.navigation import format_timestamp, to_display_timestamp
 
 
 def test_historical_ntz_is_not_relabelled_as_a_known_instant():
-    assert format_timestamp("2026-10-05 17:03:39.994") == "2026-10-05 17:03 (stored time; timezone unverified)"
+    assert format_timestamp("2026-10-05 17:03:39.994") == "2026-10-05 17:03"
     assert to_display_timestamp("2026-10-05 17:03:39.994").tzinfo is None
 
 

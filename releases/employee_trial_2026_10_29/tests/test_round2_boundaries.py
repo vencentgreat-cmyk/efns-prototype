@@ -190,6 +190,7 @@ def test_switching_flock_requires_fresh_confirmation(chain,tmp_path,monkeypatch)
     assert not app.checkbox(key='flock_tx_form_apply_second').value
     app.selectbox(key='flock_tx_form_flock').select(original).run()
     assert not app.checkbox(key='flock_tx_form_apply_'+fid).value
+    app.selectbox(key='flock_tx_form_count_type').select('Producer').run()
     app.number_input(key='flock_tx_form_quantity').set_value(1)
     app.button(key='flock_tx_record_save').click().run()
     assert not app.exception and not app.error

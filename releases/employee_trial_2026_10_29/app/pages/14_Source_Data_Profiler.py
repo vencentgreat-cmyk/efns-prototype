@@ -27,10 +27,6 @@ page_header(
     "ADMINISTRATION",
 )
 
-st.info(
-    "Files are analyzed locally in memory for this session. They are not saved, sent to Snowflake, "
-    "or matched to EFNS entities. Type and relationship results are heuristic suggestions."
-)
 
 uploaded = st.file_uploader(
     "Upload source data",

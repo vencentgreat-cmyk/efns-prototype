@@ -50,10 +50,8 @@ if current_runtime_mode() == RuntimeMode.SNOWFLAKE:
 
 if not is_snowflake:
     st.warning("Mock data is held in the current Streamlit session and resets when the session is replaced.")
-else:
-    st.info("No connection is opened by this page until Check connection is selected.")
 
-section_intro("Connection diagnostics", "This check runs SELECT CURRENT_VERSION() and does not write data.")
+section_intro("Connection diagnostics")
 if st.button("Check connection", icon=":material/cable:", type="primary", disabled=not is_snowflake):
     try:
         repo.check_connection()

@@ -45,7 +45,7 @@ def reset_filters() -> None:
 
 
 with st.container(border=True):
-    section_intro("Filters", "Narrow the table by reporting period and operational attributes.")
+    section_intro("Filters")
     reset_col, _ = st.columns([1, 5])
     reset_col.button("Reset filters", on_click=reset_filters, width="stretch")
     filter_columns = st.columns(5)
@@ -136,7 +136,6 @@ for column, label, field in zip(
 with st.container(border=True):
     section_intro(
         f"Production records · {len(records):,} rows",
-        "Filtered operational and source-traceability fields.",
     )
     display_columns = [
         column

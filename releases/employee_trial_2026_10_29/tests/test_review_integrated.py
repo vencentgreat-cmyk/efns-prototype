@@ -28,6 +28,7 @@ def new_transaction_page(r,tmp_path,monkeypatch):
     app.switch_page('app/pages/6_Flock_Transactions.py').run()
     app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     assert not app.exception
+    app.selectbox(key='flock_tx_form_count_type').select('Producer').run()
     return app
 
 def test_D9_reload_requires_actual_new_confirmation_and_preserves_draft(chain,tmp_path,monkeypatch):

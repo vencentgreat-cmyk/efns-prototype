@@ -87,7 +87,6 @@ def render_printable_form(repo, user, handler):
     if not form.has_data:
         st.info(wording.NO_DATA)
         return
-    st.caption('Preview of the selected source data. Missing values are left blank in the PDF.')
     st.dataframe(form.preview,hide_index=True,width='stretch')
     for name,rows in form.tables.items():
         if rows:

@@ -57,7 +57,7 @@ def dashboard() -> None:
         show_data_error(exc)
         return
 
-    section_intro("Operational overview", "Current Account, Facility, Flock and Quota Registration counts.")
+    section_intro("Operational overview")
     cols = st.columns(4)
     for column, label, value in zip(
         cols,
@@ -71,7 +71,7 @@ def dashboard() -> None:
     ):
         column.metric(label, value)
 
-    section_intro("Recent activity", "Quota, testing, and production workload indicators.")
+    section_intro("Recent activity")
     totals = st.columns(4)
     for column, label, key in zip(
         totals,
@@ -80,7 +80,7 @@ def dashboard() -> None:
     ):
         column.metric(label, f"{operations.get(key, 0):,}")
 
-    section_intro("Next actions", "Continue with the most common operational tasks.")
+    section_intro("Next actions")
     next_actions = []
     if has_permission(user, Permission.IMPORT_DATA):
         next_actions.append((
@@ -120,7 +120,7 @@ def dashboard() -> None:
             st.page_link(page_file(page), label=label)
 
     with st.container():
-        section_intro("Recent imports", "The ten most recent workbook or synthetic import batches.")
+        section_intro("Recent imports")
         imports = repo.get_import_batches()
         if imports.empty:
             st.info("No import batches are available in this session.")
@@ -247,10 +247,6 @@ with st.sidebar:
     )
 
     if repository_name == "Mock":
-        st.caption("Runtime: Local Streamlit")
         st.warning("Mock data is stored only in this browser session.")
-    else:
-        runtime_name = getattr(st.session_state.repo, "runtime_name", "Auto-detect")
-        st.caption(f"Runtime: {runtime_name}")
 
 navigation.run()

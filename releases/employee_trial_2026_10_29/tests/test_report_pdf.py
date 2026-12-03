@@ -286,12 +286,12 @@ def test_custom_and_saved_pdf_use_applied_configuration(tmp_path,monkeypatch):
     expected=['Dataset: Accounts','Status: Active','Sorted by: Account Name (ascending)']
     assert captured[-1][0]==expected
     applied=captured[-1][1]
-    app.text_input(key='custom_report_save_name').set_value('Staff accounts').run()
-    next(button for button in app.button if button.label=='Save configuration').click().run()
+    assert app.radio(key='report_center_section').options == ['Report Library', 'Customize Report']
+    assert not any(button.label == 'Save configuration' for button in app.button)
     app.selectbox(key='custom_filter_status').set_value('Inactive').run()
     assert captured[-1][0]==expected  # Unapplied widgets must not relabel the PDF.
-    app.radio(key='report_center_section').set_value('Saved Reports').run()
-    next(button for button in app.button if button.label=='Run saved report').click().run()
+    app.radio(key='report_center_section').set_value('Report Library').run()
+    app.radio(key='report_center_section').set_value('Customize Report').run()
     assert not app.exception and not app.error
     assert captured[-1][0]==expected
     pd.testing.assert_frame_equal(captured[-1][1],applied)

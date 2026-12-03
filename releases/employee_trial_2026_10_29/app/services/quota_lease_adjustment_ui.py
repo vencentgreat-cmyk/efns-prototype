@@ -38,7 +38,7 @@ def render_lease_adjustments(repo, current):
     actor=current_user()
     if actor is None or actor.role.value not in LEASE_WRITER_ROLES:return
     scope='lease_adjust_'+identity
-    st.caption('The original lease is retained. End dates are inclusive; a partial return takes effect on its Return Date.')
+    st.caption('End dates are inclusive; a partial return takes effect on its Return Date.')
     kind=st.selectbox('Lease adjustment',['Ended early','Partial return'],
         format_func=lambda value:'End lease early' if value=='Ended early' else 'Return part of the lease',key=scope+'_kind')
     when=st.date_input('New Quota End Date' if kind=='Ended early' else 'Return Date',value=halifax_today(),key=scope+'_date')

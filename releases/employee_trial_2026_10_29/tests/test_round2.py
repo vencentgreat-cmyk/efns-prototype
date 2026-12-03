@@ -201,6 +201,7 @@ def test_A_D9_after_concurrent_count_reload_then_reconfirm_applies(chain, tmp_pa
     app = _open(_app(r, tmp_path, monkeypatch), 'app/pages/6_Flock_Transactions.py', None, view='new')
     app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.selectbox(key='flock_tx_form_type').select('Count').run()
+    app.selectbox(key='flock_tx_form_count_type').select('Producer').run()
     r.record_current_flock_quantity(dict(FLOCK_ID=flock, TRANSACTION_TYPE='Count', QUANTITY=8, TRANSACTION_DATE=halifax_today()),
                                     'other-user', r.get_flock(flock)['UPDATED_AT'], 'other count', confirmed=True, actor=ACTOR,
                                     expected_bird_count=10)
@@ -319,6 +320,7 @@ def test_B6_reload_without_reconfirm_saves_explicitly_notified_activity(chain, t
     app = _open(_app(r, tmp_path, monkeypatch), 'app/pages/6_Flock_Transactions.py', None, view='new')
     app.selectbox(key='flock_tx_form_flock').select(next(v for v in app.selectbox(key='flock_tx_form_flock').options if v.startswith('DEV_TEST flock'))).run()
     app.selectbox(key='flock_tx_form_type').select('Count').run()
+    app.selectbox(key='flock_tx_form_count_type').select('Producer').run()
     r.record_current_flock_quantity(dict(FLOCK_ID=flock, TRANSACTION_TYPE='Count', QUANTITY=8, TRANSACTION_DATE=halifax_today()),
                                     'other', r.get_flock(flock)['UPDATED_AT'], 'other', confirmed=True, actor=ACTOR, expected_bird_count=10)
     app.number_input(key='flock_tx_form_quantity').set_value(7)

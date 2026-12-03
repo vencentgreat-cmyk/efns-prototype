@@ -19,9 +19,9 @@
     {
       "path": "app/pages/10_Salmonella_Report.py",
       "status": "MODIFIED",
-      "reason": "R3 F5/F6: preserve distinct Account/Facility/Flock filter identities and include historical result values; existing report/export query unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged.",
+      "reason": "R3 F5/F6: preserve distinct Account/Facility/Flock filter identities and include historical result values; existing report/export query unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "83e5f95c8b5d029712938449aed6984cea2a4d639b68cd5aab47ce928e9e5f1e",
-      "candidate_lf_sha256": "97c5661bc321d1ba3e320f91f6391bc4e34ff87b708ef3f527b17c8cd36f73f0"
+      "candidate_lf_sha256": "10f6e483bd22006ca8be34f0deec4def632fd8c2423a18582b9ab134dc7b5486"
     },
     {
       "path": "app/pages/11_Facilities.py",
@@ -40,9 +40,9 @@
     {
       "path": "app/pages/15_User_Management.py",
       "status": "MODIFIED",
-      "reason": "R3 F4: deletion checkbox scoped to selected user and cleared on switch; auth-store and permission logic unchanged.",
+      "reason": "R3 F4: deletion checkbox scoped to selected user and cleared on switch; auth-store and permission logic unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "fc6331979725bdd8bb34e18eaa4db484234cce8545fe2e30810f94199561aaa0",
-      "candidate_lf_sha256": "16c64a6e9dbfeff16fa751cad7b65040afd036b52561701cf87d1d5a15f41b2b"
+      "candidate_lf_sha256": "e16d74efe7304f66835fb375044800c6e1e6b0303627aa5e196ad202fa70c5de"
     },
     {
       "path": "app/pages/16_Audit_Log.py",
@@ -54,23 +54,23 @@
     {
       "path": "app/pages/19_Daily_Flock_Quota_Import.py",
       "status": "MODIFIED",
-      "reason": "R3 F1: distinguish explicit unknown COMMIT outcome, persist per-package resubmission guard; only claim no write for explicit pre-BEGIN marker; otherwise safe error rendering.",
+      "reason": "R3 F1: distinguish explicit unknown COMMIT outcome, persist per-package resubmission guard; only claim no write for explicit pre-BEGIN marker; otherwise safe error rendering. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "164a879719568f28d015d2a7603dd2c42597f681d2b0a967fcb6ba6fb071adb4",
-      "candidate_lf_sha256": "7d080383e6c70ba6881e1731bd139533351567cac546428b86859ba97c97fd76"
+      "candidate_lf_sha256": "92ed69c5f0039ae9b5017e39c0b097c849fd92c868685071044c76583bf5d673"
     },
     {
       "path": "app/pages/21_Record_History.py",
       "status": "MODIFIED",
-      "reason": "R3 confirmation protections retained; selected-record Change history now resolves only displayed actor IDs and uses record-specific staff labels; bounded flattened history is unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
+      "reason": "R3 confirmation protections retained; selected-record Change history now resolves only displayed actor IDs and uses record-specific staff labels; bounded flattened history is unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "cf9bd6b2bae4e2a90a4ad6891c6ed83bc811f300e2bafd0610cb99f5cae5d5d0",
-      "candidate_lf_sha256": "97938488ff5dcc786996f1f6675ee49c4c5223bbb1018423a3a058332b4495c2"
+      "candidate_lf_sha256": "ce5da42c4fc8ae0420a619c868ff99cf77e60ac5bb9edbac58e17c98ce908835"
     },
     {
       "path": "app/pages/4_Reports.py",
       "status": "MODIFIED",
-      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Flock Status PDFs receive the same formatted five summary metrics as the page in a compact block before the table; calculations and CSV/XLSX unchanged. Preserve grouped quota/count screens using localized numeric formatting; ungrouped counts and identifiers stay unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
+      "reason": "Historical type filters, record-count reporting preserved, canonical quota filters and Credit Type selection. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Flock Status PDFs receive the same formatted five summary metrics as the page in a compact block before the table; calculations and CSV/XLSX unchanged. Preserve grouped quota/count screens using localized numeric formatting; ungrouped counts and identifiers stay unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "fc9532b806bddb40c448e032918ea9012b33fc54a8305cefbb4e3b0f71622be0",
-      "candidate_lf_sha256": "ccd714f5d12f4223200ea3076bdc3ddeefc22f54c92eb52a6fdf49dd408b4006"
+      "candidate_lf_sha256": "84afd81e04c77cf0e7e78d2010c056447fad571cf5432509451835ac70ba4ec2"
     },
     {
       "path": "app/pages/5_Flocks.py",
@@ -82,16 +82,16 @@
     {
       "path": "app/pages/6_Flock_Transactions.py",
       "status": "MODIFIED",
-      "reason": "R3 F5: disambiguate colliding Flock labels while preserving normal labels, current-quantity confirmation, CAS and save paths. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Optional Count Type on Count creation/editing, list/detail labels and explicit clearing on type change; quantity and permission rules unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. New-record required counts start empty with integer widgets and named pre-save missing-field guards; edit controls, numeric validation and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
+      "reason": "R3 F5: disambiguate colliding Flock labels while preserving normal labels, current-quantity confirmation, CAS and save paths. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Optional Count Type on Count creation/editing, list/detail labels and explicit clearing on type change; quantity and permission rules unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. New-record required counts start empty with integer widgets and named pre-save missing-field guards; edit controls, numeric validation and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "a5373c0ae327966158e0d1f14607cdbcee8aadb40bb8eceba8ccfa47b8dbce30",
-      "candidate_lf_sha256": "37682a85ee6c0a4a7cda9a51443aa14805f507822f8a0ed34a2b16150f0e50ba"
+      "candidate_lf_sha256": "bc47209810d219427abf6b20c3c5323a2875750e7a5f4d6954a58ba341cad316"
     },
     {
       "path": "app/pages/8_Quota_Transactions.py",
       "status": "MODIFIED",
-      "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Preserve grouped quota/count screens using localized numeric formatting; ungrouped counts and identifiers stay unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. New-record required counts start empty with integer widgets and named pre-save missing-field guards; edit controls, numeric validation and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
+      "reason": "Price NULL/0, signed Adjustment/decimal fidelity and legacy edits; guarded owner component table with Account names and ID fallback; concise activity-only caption. Show current resolved lease status alongside original stored fields, with existing actions unchanged. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Preserve grouped quota/count screens using localized numeric formatting; ungrouped counts and identifiers stay unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. New-record required counts start empty with integer widgets and named pre-save missing-field guards; edit controls, numeric validation and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
       "baseline_lf_sha256": "df19ef30b2472d7f0d53fd939f4e12e59c32c2dfe3d3110cdcc0c8435fc82586",
-      "candidate_lf_sha256": "e3ed524608d78a5452ef3cf69665811de7587e04ddd72719e42f3eca1800fcf7"
+      "candidate_lf_sha256": "9a79c01cc955326af96b1970f4ffcc6ef9c2e89b10e9b488ef7a6c3ce726435a"
     },
     {
       "path": "app/pages/9_Salmonella_Tests.py",
@@ -262,8 +262,8 @@
     {
       "path": "tests/test_current_count_zero.py",
       "status": "MODIFIED",
-      "reason": "Existing synthetic workflow tests explicitly choose intended lookup records instead of relying on first-option defaults.",
-      "candidate_lf_sha256": "4b63b2a34014e6113194ca333101c685dfdfc58569f8e471d68d117e0ddf77e6"
+      "reason": "Existing synthetic workflow tests explicitly choose intended lookup records instead of relying on first-option defaults. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "1adb57a3ea84a47201a53165cf481587e4469d8f9b8702dce6d498353868f23d"
     },
     {
       "path": "tests/test_delivery_smoke.py",
@@ -274,8 +274,8 @@
     {
       "path": "app/services/facility_source_description.py",
       "status": "MODIFIED",
-      "reason": "Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
-      "candidate_lf_sha256": "a8a95dc54cd141d42bb4558d33f2aa48b345ddd69ee7ec4437adf25396dc1ce1"
+      "reason": "Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "5c97de25d857f29fee863c5f2ee58fedabc5d8e8fdb0be8eb43e6161c7c83641"
     },
     {
       "path": "tests/test_r2_calculation_guards.py",
@@ -288,6 +288,48 @@
       "status": "MODIFIED",
       "reason": "Existing presentation assertions updated for removed or shortened employee notes; numerical calculation assertions retained.",
       "candidate_lf_sha256": "dcc088da63f24d4a81a64652a3dd5c9a7b4628d6467348fbb65c6805d8cfa26a"
+    },
+    {
+      "path": "app/auth.py",
+      "status": "MODIFIED",
+      "reason": "Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "c9d149e3982dcd267458f55c63cb2232e28fd49cf1f2a1af8b50e0c1e060c7aa"
+    },
+    {
+      "path": "app/pages/12_System_Status.py",
+      "status": "MODIFIED",
+      "reason": "Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "aa94ce100ba306147fcc2dbe7dda647df2d92e0d81e176b7c3352ac8c0a49c32"
+    },
+    {
+      "path": "app/pages/14_Source_Data_Profiler.py",
+      "status": "MODIFIED",
+      "reason": "Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "a330d4147cf546732cb397179d3ff131e674fc7c701f957a2aabdc9dbc0ace12"
+    },
+    {
+      "path": "tests/test_r3_audit_fixes.py",
+      "status": "MODIFIED",
+      "reason": "Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "1b9bcb9957ddc7edf96b4584627014c688dc6da3d6f32f8a46f5d7269b1b6f21"
+    },
+    {
+      "path": "tests/test_source_field_fixes.py",
+      "status": "MODIFIED",
+      "reason": "Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "ec22ec3a30bfceafe421558243717301c04ede05d6e87cdf2d583ff8c1443fbc"
+    },
+    {
+      "path": "tests/test_source_history_trace.py",
+      "status": "MODIFIED",
+      "reason": "Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "759ec41a052937755719535d3481cf3782199c5d77f9b484be58fd8c15fc30f9"
+    },
+    {
+      "path": "tests/test_timestamp_provenance.py",
+      "status": "MODIFIED",
+      "reason": "Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "0c5959b0e8cbe8effe45c5af6adfbaa41a4ee720020336a1cada3ad222df32ec"
     }
   ],
   "follow_up_runtime_changes": [
@@ -348,8 +390,8 @@
     {
       "path": "app/services/printable_form_ui.py",
       "status": "NEW",
-      "reason": "Printable form parameters, data preview, blank-field notes and permission-checked PDF downloads. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Pullet permit suggestions include p/P suffixes; staff may add any other unambiguous existing permit, with self/missing/duplicate guards; PDF layout and other forms unchanged.",
-      "candidate_lf_sha256": "7b94cfce67fcc0794615be612e9072133f98b25a10426921adbedf41cea8be63"
+      "reason": "Printable form parameters, data preview, blank-field notes and permission-checked PDF downloads. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Pullet permit suggestions include p/P suffixes; staff may add any other unambiguous existing permit, with self/missing/duplicate guards; PDF layout and other forms unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "46307a88ac03e314edd06934a9eb2e2a8e0d8d1164084c0310d519346e23aa87"
     },
     {
       "path": "environment.yml",
@@ -453,8 +495,8 @@
     {
       "path": "tests/test_report_pdf.py",
       "status": "NEW",
-      "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation.",
-      "candidate_lf_sha256": "fe512ab11f6d64363e17e1a74690cfa49cdf194531e751ef90350368def06dac"
+      "reason": "PDF export regression coverage, catalog capability assertion or coverage/limitations documentation. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "5ed6dd5810e4f13757ffe6f13531d2ec0ceb59ea29e4a2edbb71419192d8f4ad"
     },
     {
       "path": "docs/codex_reports/REPORT_PDF_EXPORT_20261109.md",
@@ -539,16 +581,16 @@
     {
       "path": "tests/test_report_center.py",
       "status": "MODIFIED",
-      "reason": "Extend the exact catalog-name contract for the newly implemented report.",
-      "candidate_lf_sha256": "ec5ef874f02d31923c36ea8cf759db6f8652fcd030616c995cae9ba7311b0efe"
+      "reason": "Extend the exact catalog-name contract for the newly implemented report. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "501da65c02efcf78be8bf5e1bce60c7597feae45cf404eeaac7e6073dfe942b8"
     }
   ],
   "sara_feedback_artifacts": [
     {
       "path": "app/pages/2_Production_Data.py",
       "status": "MODIFIED",
-      "reason": "Staff entry/display feedback regression fix or its evidence and tests.",
-      "candidate_lf_sha256": "19e59c74fee2060510cd13cfbdcbaecf7922bf49e6d519d3c8c6956b8da77177"
+      "reason": "Staff entry/display feedback regression fix or its evidence and tests. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "f45ddccd6acad8fc09f7b85ca5ba4da06595d8887c1115ebe1882766905a0a8b"
     },
     {
       "path": "app/services/entry_fields.py",
@@ -773,8 +815,8 @@
     {
       "path": "app/navigation.py",
       "status": "MODIFIED",
-      "reason": "Optional per-caller related-table header configuration; default rendering, selected row IDs and registered-page navigation unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged.",
-      "candidate_lf_sha256": "1b59254b3daa9bc0c59e5179edb8678e4abda27f4e229939b3cd3e00b2a15999"
+      "reason": "Optional per-caller related-table header configuration; default rendering, selected row IDs and registered-page navigation unchanged. Whole-count presentation without rounding stored fractions; Facility Layout additionally offers Aviary where applicable. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "e062da63b1e62e5bb268fcb01fd03f9532eff6309137e3edda26a0c8814ed57b"
     },
     {
       "path": "tests/test_flocks_accounts_legacy_labels.py",
@@ -833,8 +875,8 @@
     {
       "path": "tests/test_staff_workflow_ui.py",
       "status": "MODIFIED",
-      "reason": "Preserve existing edit/workflow regression via a Comments correction now that Flock Number is no longer editable.",
-      "candidate_lf_sha256": "0b324838c2b9dcbf2ab0399a34785e53877675f8ef9181b4cc1f031381be9efa"
+      "reason": "Preserve existing edit/workflow regression via a Comments correction now that Flock Number is no longer editable. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "1c61ab6e5bc4fa42c26cd86105db586d8d0dc9bf3b224c5deccc540b89943226"
     },
     {
       "path": "docs/codex_reports/FLOCK_FORM_LEGACY_AUDIT_20261116.md",
@@ -961,8 +1003,8 @@
     {
       "path": "app/pages/1_Production_Import.py",
       "status": "MODIFIED",
-      "reason": "Task 3 scoped production replacement / lease void, offline validation and report. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
-      "candidate_lf_sha256": "ea12286f597cebe77f5382d6047e941499cdc3586dbabb7bd9025c37b16abee6"
+      "reason": "Task 3 scoped production replacement / lease void, offline validation and report. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "c0912935552ee2130552e49693b3c86d7a978b474b340e8341fd78dd617ddf18"
     },
     {
       "path": "app/services/authorized_repository.py",
@@ -979,8 +1021,8 @@
     {
       "path": "tests/test_review_integrated.py",
       "status": "MODIFIED",
-      "reason": "Task 3 scoped production replacement / lease void, offline validation and report.",
-      "candidate_lf_sha256": "a14992752a5ce447c79d167d8d9114374d2a0c7bdd112d9fb5095b019ff42b75"
+      "reason": "Task 3 scoped production replacement / lease void, offline validation and report. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "fad30b514d1964dc05ab06343048b35cf3e0f85151d2e6a3e88f249cb60d3e0b"
     },
     {
       "path": "tests/test_staff_workflows.py",
@@ -997,8 +1039,8 @@
     {
       "path": "app/services/production_import_review.py",
       "status": "NEW",
-      "reason": "Task 3 scoped production replacement / lease void, offline validation and report. UI polish A: approved presentation/regression updates only; business rules and export data unchanged.",
-      "candidate_lf_sha256": "e3236143d78827c3fe04780a0e8bc985746681d6cd3978494c22af7997fad78f"
+      "reason": "Task 3 scoped production replacement / lease void, offline validation and report. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "aad751db80989f4df1443b07207f674f5a95551ffc99d2f4b26d1a6d4aff769e"
     },
     {
       "path": "data/production_replacement.py",
@@ -1083,8 +1125,8 @@
     {
       "path": "app/services/quota_lease_adjustment_ui.py",
       "status": "NEW",
-      "reason": "Task 5 weekly stock report and append-only lease adjustments.",
-      "candidate_lf_sha256": "313c09f68fda2c9078e53949c7db68754f3c58ba5154f2b199c740d2763be7bc"
+      "reason": "Task 5 weekly stock report and append-only lease adjustments. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "7c04facb8428fc9a034ca51711323843963c79f76d44ea2d166fe53c319993e4"
     },
     {
       "path": "data/quota_lease_adjustments.py",
@@ -1143,14 +1185,14 @@
     {
       "path": "app/pages/7_Quota_Registrations.py",
       "status": "MODIFIED",
-      "reason": "Separate read-only lessee relationship and effective outgoing lease status; unchanged stored transaction table/count. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
-      "candidate_lf_sha256": "bc3975e23df4b9ad160f2132533723f6aae5b75a61f006c684c4d13db6aa4792"
+      "reason": "Separate read-only lessee relationship and effective outgoing lease status; unchanged stored transaction table/count. UI polish A: approved presentation/regression updates only; business rules and export data unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "38839e083c2e8dac7012f5a2f968312c365335aceff477549ef51501c89505f6"
     },
     {
       "path": "app/services/quota_lease_display.py",
       "status": "NEW",
-      "reason": "Read-only lease relationship projection reusing confirmed daily lease resolvers. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Preserve grouped quota/count screens using localized numeric formatting; ungrouped counts and identifiers stay unchanged.",
-      "candidate_lf_sha256": "76ddb83eb772c49ca095da7af0325be1207950584fa2a5954fcb9e1b8a979a88"
+      "reason": "Read-only lease relationship projection reusing confirmed daily lease resolvers. Native numeric whole-count display with lossless fractional fallback, broader permit selection, or Salmonella display/PDF updates; stored fields and report calculations unchanged. Preserve grouped quota/count screens using localized numeric formatting; ungrouped counts and identifiers stay unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "577f54da7c933855dfa397c47833f693d340986782937c10aabf734b86700d88"
     },
     {
       "path": "tests/test_quota_lease_display.py",
@@ -1263,14 +1305,14 @@
     {
       "path": "app/Home.py",
       "status": "MODIFIED",
-      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged.",
-      "candidate_lf_sha256": "8af87feaf6704a36f0a57049ed70dfc67f51a046e56a3261277a13b8fa237b79"
+      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "a292c664d45e57bb418554dcff00bd60d466736006e0022fe59ab032bc6083b1"
     },
     {
       "path": "app/pages/18_Farm_Locations.py",
       "status": "MODIFIED",
-      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged.",
-      "candidate_lf_sha256": "a68396c9556f698b928a3c696afcb86696c14c4cc6ee3474c173ee73a42dfdd0"
+      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged. Plain selector names with existing stable-ID collision suffixes; IDs, saves and export values unchanged. Empty required create lookups, explicit parent context, dependent-selector gating and pre-save missing-field checks; stored edit selections and write services unchanged. Employee-facing note cleanup only; report values, calculations, controls and validation unchanged. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "cb115d3ba1e548dcd543f7a73b1e9f250cab7cbd8e9277edbb425783ae00ac75"
     },
     {
       "path": "app/pages/20_EIMS_Reference_Data.py",
@@ -1299,14 +1341,14 @@
     {
       "path": "tests/test_ui_and_export.py",
       "status": "MODIFIED",
-      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged.",
-      "candidate_lf_sha256": "4949af2890f055a0d9b87f4a85073c943cf33579044ee4aa01688cdf692d665e"
+      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "e0949a001c21ddd308d53a321144b42a4ccc46b46987054312f2e8b4b42c7ad6"
     },
     {
       "path": "tests/test_ui_polish_a.py",
       "status": "ADDED",
-      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged. Existing presentation assertions updated for removed or shortened employee notes; numerical calculation assertions retained.",
-      "candidate_lf_sha256": "f488045ab6f2e162bbb6fe17256f8e782efcb51de3892dcc02ecb721b82bf054"
+      "reason": "Approved UI polish A: presentation and verification only; business rules, writes, authorization and exports unchanged. Existing presentation assertions updated for removed or shortened employee notes; numerical calculation assertions retained. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "a575f645f162f9d871c024d121fc8e4920712e5b23b68f62b9f24dc65cd8bcd6"
     }
   ],
   "urgent_flock_import_20261127": [
@@ -1343,14 +1385,14 @@
     {
       "path": "tests/test_round2.py",
       "status": "MODIFIED",
-      "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "1c29a16216ce7702e0f4ac4f711782a80c437c5685a636f9a6a1eabb1d4d2aa6"
+      "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "050f23c2dfa1cb3907685aa6534a10b3e7bbd2d122158a122c4816a2fe72e732"
     },
     {
       "path": "tests/test_round2_boundaries.py",
       "status": "MODIFIED",
-      "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees.",
-      "candidate_lf_sha256": "e014163aa93bbdbd635b4d1b7bb77e31a5b40ce8c07b056825b9fa0b35ae75da"
+      "reason": "Urgent Flock disposal, import actor and transaction-form fixes with existing audit/history guarantees. Existing presentation/required-selection expectations updated; numerical calculation assertions unchanged.",
+      "candidate_lf_sha256": "d2528b5c04f4d332f3e03a1d1eb21cae107e0ef54c179e7cabaabc93d2fb6c29"
     },
     {
       "path": "tests/test_round3_environment.py",
@@ -1419,14 +1461,14 @@
     {
       "path": "app/pages/17_Migration_Import.py",
       "status": "MODIFIED",
-      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection.",
-      "candidate_lf_sha256": "b828248a7ad8075171eb851178194f19277766dfba6d6e9beef02dda86d72482"
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "fdfe73d03f50780867f33d943818cff315c566d1df7e178c312f93a3a747d44c"
     },
     {
       "path": "app/services/archive_visibility.py",
       "status": "ADDED",
-      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection. Historical Include archived restores pre-archive Flock lifecycle status in the read-only report source projection.",
-      "candidate_lf_sha256": "0270f8a34e25328ad94cc16a2381034bf89904db403d291c9f46b7f4a99df7ff"
+      "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection. Historical Include archived restores pre-archive Flock lifecycle status in the read-only report source projection. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
+      "candidate_lf_sha256": "7f8a43e345a02437ba6874a61338c4df0add10c4fced584c831f51f4e1cada5c"
     },
     {
       "path": "data/archive_scope.py",

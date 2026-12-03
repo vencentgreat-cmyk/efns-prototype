@@ -260,7 +260,7 @@ def test_report_page_uses_internal_navigation_and_no_external_links():
     for forbidden in ("LinkColumn", "href=", "snowflake.app", "http://", "https://", "/Accounts"):
         assert forbidden not in source
     assert "st.session_state.report_center_open_report" in source
-    assert "not stored in Snowflake" in source
+    assert "Saved Reports" not in source
 
 
 def test_all_custom_datasets_use_named_repository_methods_and_allowlisted_fields():

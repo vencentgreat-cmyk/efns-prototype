@@ -61,7 +61,9 @@ from app.services.archive_visibility import refresh_report_archive_scope
 refresh_report_archive_scope(repo,st.session_state)
 
 page_header("Report Center", "Run operational reports or choose fields for a custom report.", "REPORTING")
-section = st.radio("Report Center section", ["Report Library", "Customize Report", "Saved Reports"], horizontal=True, key="report_center_section")
+if st.session_state.get("report_center_section") not in (None, "Report Library", "Customize Report"):
+    st.session_state.pop("report_center_section", None)
+section = st.radio("Report Center section", ["Report Library", "Customize Report"], horizontal=True, key="report_center_section")
 
 
 def audit(action: str, report_id: str, details=None):
@@ -264,10 +266,6 @@ if section == "Report Library":
                 as_of = parameters[0].date_input('As of Date', value=halifax_today(), key=prefix+'_date')
             selected_type = parameters[2].selectbox('Quota Type', QUOTA_TYPES, index=QUOTA_TYPES.index('Egg Production'), key=prefix+'_type')
             account_label = report_producer_line.removeprefix('Producers: ')
-            if prefix == 'quota_history':
-                st.caption('Active owner transactions on Active Registrations; pre-Base and expired lease rows remain visible with zero Adjust.')
-            else:
-                st.caption('Active owner transactions on Active Registrations. Related Account is the counterparty.')
             if st.button('Run Report', type='primary', key='run_'+prefix):
                 st.session_state.pop(prefix+'_result', None)
                 try:
@@ -356,9 +354,7 @@ if section == "Report Library":
             account_label = report_producer_line.removeprefix('Producers: ')
             status = params[3].selectbox("Status", ["Active", "Inactive", "Expired", "All"], key=prefix+"_status")
             st.write("Review quota by Account at the selected as-of date.")
-            if prefix == 'quota_summary':
-                st.caption('Issuance is the confirmed owner quota position at the as-of date.')
-            else:
+            if prefix == 'quota_summary_details':
                 with st.expander('How Details differs from Issuance', expanded=False):
                     st.write('Details retains existing transaction totals. New leases show positive Lease (In) and negative Lease (Out), using their effective amounts at the as-of date. Existing Sale, historical Lease (Out) and Terminate Quota are not subtracted; historical totals can still differ from net Issuance.')
             if st.button("Run Report", type="primary", icon=":material/play_arrow:", key="run_"+prefix):
@@ -454,7 +450,7 @@ if section == "Report Library":
             mortality = params[1].number_input('Mortality (% per month)', min_value=0.0, value=0.4, step=0.1, format='%.3f', key=handler+'_mortality')
             kinds = {str(value).strip() for value in source_flocks.get('FLOCK_QUOTA_TYPE', pd.Series(dtype=object)).dropna() if str(value).strip()}
             selected_type = params[2].selectbox('Quota Type', ['Egg Production', 'All', *sorted(kinds-{'Egg Production','All','Special Permit'})], key=handler+'_type')
-            st.caption('Selected producers with positive confirmed quota are listed (empty selection means all). Over-quota Account Total percentages are highlighted red.')
+            st.caption('Over-quota Account Total percentages are highlighted red.')
             if st.button('Run Report', type='primary', key='run_'+handler):
                 st.session_state.pop(handler+'_result', None)
                 try:
@@ -592,8 +588,6 @@ if section == "Report Library":
             age_date = params[0].date_input('As of Date', value=halifax_today(), key='flock_age_date')
             age_mortality = params[1].text_input('Mortality (% per month)', value='0.4', key='flock_age_mortality')
             age_type = params[2].selectbox('Quota Type', options, index=options.index('Egg Production') if 'Egg Production' in options else 0, key='flock_age_type')
-            with st.expander('Calculation details', expanded=False):
-                st.write('Special Permit excluded. Quota uses confirmed owner Egg Production positions.')
             if st.button('Run Report', type='primary', key='run_flock_age'):
                 st.session_state.pop('flock_age_result', None)
                 try:
@@ -634,9 +628,7 @@ if section == "Report Library":
             report_date = params[0].date_input('Report date', value=halifax_today(), key=prefix+'_date')
             mortality = params[1].text_input('Mortality (% per month)', value='0.4', key=prefix+'_mortality')
             selected_type = params[2].selectbox('Quota Type', options, index=options.index('Egg Production') if 'Egg Production' in options else 0, key=prefix+'_type')
-            st.warning('Inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit.')
-            with st.expander('Calculation details', expanded=False):
-                st.write('Inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit. Subtotals sum known values.')
+            st.caption('Inclusion: Active Flocks only, before actual disposal when present, otherwise estimated disposal. Egg Production includes Special Permit.')
             if st.button('Run Report', type='primary', key='run_'+prefix):
                 st.session_state.pop(prefix+'_result', None)
                 try:
@@ -774,50 +766,9 @@ elif section == "Customize Report":
         except Exception as exc: show_data_error(exc)
     result = st.session_state.get("custom_report_result")
     if isinstance(result, pd.DataFrame):
-        section_intro("Preview", f"{len(result):,} result row(s); exports contain this exact filtered result and column order.")
+        section_intro("Preview", f"{len(result):,} result row(s).")
         if 'Source Total missing count' in result and result['Source Total missing count'].sum() > 0:
-            st.warning('Source Total sums known values only. Missing values remain unknown; these counts do not establish that all observations were reported or that units are uniform.')
+            st.warning('Source Total sums known values only. Missing values remain unknown.')
         if result.empty: st.info("No records match the selected configuration.")
         else: st.dataframe(quota_display_frame(result), width="stretch", hide_index=True, column_config=quota_column_config(result, timestamp_columns(result.columns)), placeholder='—')
         downloads(result, "efns_custom_report", "custom-builder",subtitle_lines=custom_parameter_lines(st.session_state.custom_report_configuration))
-        save_name = st.text_input("Save this configuration for this session", key="custom_report_save_name")
-        if st.button("Save configuration", disabled=not save_name.strip(), key="custom_report_save"):
-            saved = st.session_state.setdefault("session_saved_reports", {})
-            saved[save_name.strip()] = dict(st.session_state.custom_report_configuration)
-            audit("SAVE_REPORT_CONFIG", "custom-builder", {"name": save_name.strip()})
-            st.success("Saved for this Streamlit session only.")
-
-else:
-    st.info(
-        "Saved report configurations are available only during this Streamlit session. "
-        "They may disappear after a browser refresh, session timeout, or login change. "
-        "They contain allowlisted settings, never SQL, and are not stored in Snowflake."
-    )
-    saved = st.session_state.get("session_saved_reports", {})
-    if not saved:
-        st.info("No report configurations have been saved in this session.")
-    for name, configuration in saved.items():
-        with st.container():
-            st.markdown(f"**{name}**")
-            st.caption(f"Dataset: {configuration['dataset']} · Fields: {len(configuration['selected_fields'])}")
-            if st.button("Run saved report", key=f"run_saved_{name}"):
-                try:
-                    result = build_custom_report(repo, user=user, **configuration)
-                    st.session_state.saved_report_result = result
-                    st.session_state.saved_report_result_name = name
-                    st.session_state.saved_report_pdf_parameters = custom_parameter_lines(configuration)
-                    audit("RUN_REPORT", "custom-builder", {"saved_name": name, "row_count": len(result)})
-                except Exception as exc:
-                    show_data_error(exc)
-            st.json(configuration, expanded=False)
-    saved_result = st.session_state.get("saved_report_result")
-    if isinstance(saved_result, pd.DataFrame):
-        section_intro(
-            st.session_state.get("saved_report_result_name", "Saved report"),
-            f"{len(saved_result):,} result row(s) from the saved allowlisted configuration.",
-        )
-        if saved_result.empty:
-            st.info("No records match the saved configuration.")
-        else:
-            st.dataframe(quota_display_frame(saved_result), width="stretch", hide_index=True, column_config=quota_column_config(saved_result, timestamp_columns(saved_result.columns)), placeholder='—')
-        downloads(saved_result, "efns_saved_report", "custom-builder",subtitle_lines=st.session_state.get('saved_report_pdf_parameters',[]))

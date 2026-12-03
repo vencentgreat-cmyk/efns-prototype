@@ -96,6 +96,7 @@ def test_zero_count_ui_save_refresh_and_account_summary(chain,tmp_path,monkeypat
     app.switch_page('app/pages/6_Flock_Transactions.py').run()
     app.selectbox(key='flock_tx_form_flock').select('DEV_TEST flock · DEV_TEST staff producer').run()
     assert not app.exception
+    app.selectbox(key='flock_tx_form_count_type').select('Producer').run()
     app.number_input(key='flock_tx_form_quantity').set_value(0)
     app.button(key='flock_tx_record_save').click().run()
     assert not app.exception and app.error and r._flock_transactions.empty

@@ -19,10 +19,6 @@ page_header(
     "Manage EFNS users, application roles, and account activation.",
     "ADMINISTRATION",
 )
-if store.supports_passwords:
-    st.info("Local mode accepts only @nsegg.ca accounts and stores password hashes only.")
-else:
-    st.info("Snowflake supplies viewer identity. EFNS stores application roles and active status; passwords remain managed by Snowflake.")
 
 issued = st.session_state.get("issued_temporary_credential") if store.supports_passwords else None
 if issued:
@@ -49,7 +45,7 @@ user_frame = pd.DataFrame(
         for user in users
     ]
 )
-section_intro("Users", f"{len(users):,} prototype account(s). Password hashes are never displayed.")
+section_intro("Users", f"{len(users):,} user(s).")
 st.dataframe(
     user_frame,
     width="stretch",

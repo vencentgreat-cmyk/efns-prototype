@@ -44,7 +44,6 @@ with st.container(border=True):
         "Choose CSV or Excel files",
         type=["csv", "xlsx", "xlsm"],
         accept_multiple_files=True,
-        help=f"Each file may be up to {max_upload_mb} MB.",
         key="daily_flock_quota_uploads",
     )
     st.caption(f"Accepted formats: CSV, XLSX and XLSM. Maximum size per file: {max_upload_mb} MB.")
@@ -85,7 +84,7 @@ with st.container(border=True):
 
 report = st.session_state.get("daily_flock_quota_report")
 if report is None:
-    st.info("Choose one or more files, then select Review and validate. Original files are archived for import users; no business records are written during review.")
+    st.info("Choose one or more files, then select Review and validate.")
     st.stop()
 
 existing_import = repo.find_import_by_hash(report.package_hash)
@@ -124,7 +123,7 @@ with st.container(border=True):
                 st.dataframe(item.preview, hide_index=True, width="stretch", height=260)
 
 with st.container(border=True):
-    section_intro("Validation results", "Unsupported files and rejected rows are never imported.")
+    section_intro("Validation results")
     if already_committed:
         st.error("This exact set of files has already been imported.")
     elif report.unsupported_files and not report.ready_rows:
@@ -219,7 +218,7 @@ with st.container(border=True):
                 # Explicit executor evidence that BEGIN was never entered.
                 st.session_state.pop("daily_flock_quota_submitted_hash", None)
                 reference = uuid.uuid4().hex[:12].upper()
-                st.error(f"No business rows were committed. Original files and staged source rows remain available. Error reference: {reference}")
+                st.error(f"No rows were saved. Error reference: {reference}")
             else:
                 # No typed rollback receipt exists at this boundary. Preserve
                 # the submission guard and show the ordinary safe error.
@@ -228,7 +227,7 @@ with st.container(border=True):
 result = st.session_state.get("daily_flock_quota_result")
 if result and result.get("file_hash") == report.package_hash:
     with st.container(border=True):
-        section_intro("Import complete", "This upload is now protected from accidental repeat submission.")
+        section_intro("Import complete")
         result_metrics = st.columns(4)
         result_metrics[0].metric("Status", result["status"])
         result_metrics[1].metric("Created", result["created_count"])

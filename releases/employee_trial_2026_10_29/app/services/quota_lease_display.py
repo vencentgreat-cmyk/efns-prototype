@@ -80,7 +80,7 @@ def render_lease_activity(title, frame, *, key, as_of):
     from app.navigation import selected_row_index, open_module
 
     st.markdown(f'**{title} ({len(frame)})**')
-    st.caption(f'Read-only lease information as of {as_of}. Current Quantity is the effective lease amount on this date; stored transactions are unchanged.')
+    st.caption(f'Lease information as of {as_of}. Current Quantity is the effective lease amount on this date.')
     if frame.empty:
         st.info('No matching lease records.')
         return
