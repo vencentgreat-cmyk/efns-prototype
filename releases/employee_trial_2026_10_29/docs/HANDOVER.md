@@ -88,7 +88,8 @@ The legacy migration omissions below are reported delivery gaps, not independent
 
 * Removal transactions reduce Bird Count but are not applied to report Inventory. Reports use Count and Delivery only, so a new Count should be entered after a removal.
 * Disposal Date can be changed but not cleared.
-* Quota credits are not implemented; no legacy quota-credit data exists.
+* Quota credits can be entered manually as "Quota Credit" registrations using ordinary quota transaction types. Current Producer Quota Summary shows Quota Credits separately, excluded from Total and Util. No legacy quota-credit data was migrated because EIMS holds none. Legacy "Credit Program" and "Quota Credit Usage" types remain unsupported; affected positions are reported as unknown.
+* Operational import accepts only the three production quota types for quota registrations; create "Quota Credit" registrations in the application.
 * Legacy Quota Lease Type values and 21 legacy transactions without a quota registration were not migrated. The currently mapped Credit Type field is not evidence that the original lease-type metadata was migrated.
 * Legacy inactive data was not migrated.
 * Per-user pinned reports are not implemented.
