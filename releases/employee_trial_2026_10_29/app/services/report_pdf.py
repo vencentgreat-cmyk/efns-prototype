@@ -39,7 +39,7 @@ QUANTITY_COLUMNS_BY_REPORT = {
     'quota-leases': ('Price','Bird Count'),
     'quota-leases-by-end-date': ('Price','Bird Count'),
     'quota-history': ('Bird Count','Quota Count Adjust','Running Balance','Current Quota'),
-    'current-producer-quota-summary': ('Owned Quota','Lease In','Lease Out','Total','Inventory'),
+    'current-producer-quota-summary': ('Owned Quota','Lease In','Lease Out','Quota Credits','Total','Inventory'),
     'quota-summary': ('Issuance',),
     'quota-summary-details': ('Account Total','Quota Bird Count'),
     'flock-summary': ('Total Inventory','Egg Production'),

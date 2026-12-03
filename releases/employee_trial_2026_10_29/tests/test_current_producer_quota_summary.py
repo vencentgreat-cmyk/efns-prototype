@@ -82,10 +82,10 @@ def test_zero_visibility_uses_identity_selected_type_and_retains_component_total
     when=dt.date(2026,1,2)
     result=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
         inactive_transaction_ids=set(),rules=load_rules())
-    assert result['Reg No'].tolist()==['002','005','']
+    assert result['Reg No'].tolist()==['001','002','003','004','005','']
+    assert result['Quota Credits'].tolist()==['—']*6
     assert result.iloc[-1][['Owned Quota','Lease In','Lease Out','Total','Inventory']].tolist()==[10,0,10,0,4]
-    assert result.attrs['hidden_zero_producers']==[{'Reg No':'004','Quota Type':'Egg Production',
-        'Owned Quota':10,'Lease In':0,'Lease Out':10}]
+    assert result.attrs['hidden_zero_producers']==[]
     assert result.loc[result['Reg No'].eq('005'),'Inventory'].tolist()==['—']
     pullets=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
         quota_type='Commercial Pullet Grower',inactive_transaction_ids=set(),rules=load_rules())
@@ -94,9 +94,67 @@ def test_zero_visibility_uses_identity_selected_type_and_retains_component_total
         get_quota_transactions=lambda:tx,get_flocks=lambda:flocks,get_flock_transactions=lambda:counts)
     summary,metrics=build_quota_summary(repo,user=user(),as_of_date=when,quota_type='Egg Production')
     assert summary['Reg No'].tolist()==['','002','005'] and metrics['total_issuance']==0
-    assert summary.attrs['hidden_zero_producers']==result.attrs['hidden_zero_producers']
+    assert summary.attrs['hidden_zero_producers']==[{'Reg No':'004','Quota Type':'Egg Production',
+        'Owned Quota':10,'Lease In':0,'Lease Out':10}]
+    assert 'Quota Credits' not in summary.columns
     # Unknown quota never becomes an inferred zero.
     tx.loc[tx.QUOTA_TRANSACTION_ID.eq('empty'),'QUOTA_COUNT']=None
     unknown=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
         inactive_transaction_ids=set(),rules=load_rules())
     assert '001' in unknown['Reg No'].tolist()
+
+def test_empty_credit_column_is_unknown_and_does_not_hide_zero_producers():
+    from app.services.current_producer_quota_summary import COLUMNS, CREDITS_NOTE
+    accounts=pd.DataFrame([dict(ACCOUNT_ID='USER_A',REGISTRATION_NUMBER='001',ORGANIZATION_NAME='Example Producer')])
+    regs=pd.DataFrame([dict(QUOTA_ID='egg',ACCOUNT_ID='USER_A',QUOTA_TYPE='Egg Production',STATUS='Active')])
+    result=build_current_producer_quota_summary(accounts,regs,pd.DataFrame(),pd.DataFrame(),pd.DataFrame(),
+        dt.date(2026,1,2),inactive_transaction_ids=set(),rules=load_rules())
+    assert list(result)==COLUMNS
+    assert list(result)[4:7]==['Lease Out','Quota Credits','Total']
+    assert result['Reg No'].tolist()==['001','']
+    assert result['Quota Credits'].tolist()==['—','—']
+    assert result.Total.tolist()==[0,0] and result.Inventory.tolist()==[0,0]
+    assert result['Util.'].tolist()==['—','—']
+    assert result.attrs['notes'].count(CREDITS_NOTE)==1
+
+
+def test_credit_source_records_remain_unknown_without_defined_directions_and_do_not_change_totals():
+    from io import BytesIO
+    from pypdf import PdfReader
+    from app.services.current_producer_quota_summary import CREDITS_NOTE
+    from app.services.report_center import report_csv, report_xlsx
+    from app.services.report_pdf import render_report_pdf
+    from tests.test_report_center import user
+    accounts=pd.DataFrame([dict(ACCOUNT_ID=owner,REGISTRATION_NUMBER=f'{i:03}',ORGANIZATION_NAME='Example Producer '+str(i))
+        for i,owner in enumerate(('USER_A','USER_B'),1)])
+    regs=pd.DataFrame([dict(QUOTA_ID=owner+kind,ACCOUNT_ID=owner,QUOTA_TYPE=kind,STATUS='Active')
+        for owner in accounts.ACCOUNT_ID for kind in ('Egg Production','Commercial Pullet Grower','Quota Credit')])
+    activity=pd.DataFrame([dict(QUOTA_TRANSACTION_ID=row.QUOTA_ID,QUOTA_ID=row.QUOTA_ID,
+        OWNER_ACCOUNT_ID=row.ACCOUNT_ID,TRANSACTION_TYPE='Base',QUOTA_COUNT=100 if row.ACCOUNT_ID=='USER_A' else 0,
+        EFFECTIVE_DATE='2025-01-01') for row in regs.itertuples() if row.QUOTA_TYPE!='Quota Credit'])
+    credits=pd.DataFrame([dict(QUOTA_TRANSACTION_ID=identity,QUOTA_ID='USER_AQuota Credit',OWNER_ACCOUNT_ID='USER_A',
+        TRANSACTION_TYPE=kind,QUOTA_COUNT=amount,EFFECTIVE_DATE=when)
+        for identity,kind,amount,when in [('program','Credit Program',10,'2026-01-01'),
+            ('usage','Quota Credit Usage',4,'2026-01-02'),('inactive','Credit Program',20,'2026-01-01'),
+            ('future','Credit Program',30,'2027-01-01')]])
+    combined=pd.concat([activity,credits],ignore_index=True)
+    saved=[frame.copy(deep=True) for frame in (accounts,regs,combined)]
+    for kind in ('Egg Production','Commercial Pullet Grower'):
+        options=dict(quota_type=kind,inactive_transaction_ids={'inactive'},rules=load_rules())
+        args=(pd.DataFrame(),pd.DataFrame(),dt.date(2026,1,2))
+        baseline=build_current_producer_quota_summary(accounts,regs.loc[regs.QUOTA_TYPE.ne('Quota Credit')],activity,*args,**options)
+        result=build_current_producer_quota_summary(accounts,regs,combined,*args,**options)
+        pd.testing.assert_frame_equal(result.drop(columns='Quota Credits'),baseline.drop(columns='Quota Credits'))
+        assert result['Quota Credits'].tolist()==['—','—','—']
+        assert result.Total.tolist()==[100,0,100]
+        assert result['Reg No'].tolist()==['001','002','']
+        assert result.attrs['notes'].count(CREDITS_NOTE)==1
+        csv=pd.read_csv(BytesIO(report_csv(user(),result)),keep_default_na=False)
+        book=pd.read_excel(BytesIO(report_xlsx(user(),result)),keep_default_na=False)
+        assert csv['Quota Credits'].tolist()==book['Quota Credits'].tolist()==['—']*3
+        pdf=render_report_pdf('Current Producer Quota Summary',['Synthetic parameters'],result,
+            notes=result.attrs['notes'],report_id='current-producer-quota-summary')
+        text=' '.join(' '.join(page.extract_text().split()) for page in PdfReader(BytesIO(pdf)).pages)
+        assert 'Quota Credits' in text and 'direction is not defined' in text
+    for actual,expected in zip((accounts,regs,combined),saved):
+        pd.testing.assert_frame_equal(actual,expected)

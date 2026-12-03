@@ -421,7 +421,7 @@
       "path": "app/services/report_pdf.py",
       "status": "NEW",
       "reason": "Shared presentation-only SSRS-style PDF renderer using exact CSV cell text, bounded row count, fitting, pagination and Halifax footer. Flock Status PDFs receive the same formatted five summary metrics as the page in a compact block before the table; calculations and CSV/XLSX unchanged.",
-      "candidate_lf_sha256": "b0ef8425aef6e476139ac1256335002cc667fa834b023a4eff1454a18f7e4c77"
+      "candidate_lf_sha256": "8be06ba6c7d9da762f7ddbaa1c33883d460cdaa9f9b4fd6f676024068678e586"
     },
     {
       "path": "app/services/report_pdf_ui.py",
@@ -1526,13 +1526,13 @@
       "path": "app/services/current_producer_quota_summary.py",
       "status": "ADDED",
       "reason": "Current Producer Quota Summary using existing confirmed positions and flock inventory helpers.",
-      "candidate_lf_sha256": "9fb278924717b1783fb13e4ebc896c40b8ab3a52963fab51629480c028dcb909"
+      "candidate_lf_sha256": "0607ae28a90aad6e39f7a8b67e46a045c084c7329aad0ed10a6150a5a5b36092"
     },
     {
       "path": "tests/test_current_producer_quota_summary.py",
       "status": "ADDED",
       "reason": "Current Producer Quota Summary using existing confirmed positions and flock inventory helpers.",
-      "candidate_lf_sha256": "adc3c9ab1155d22951bc6f625bcfa3f383a5ef1fbb9b39d19805f5bce1d6f3c6"
+      "candidate_lf_sha256": "bc9e4f2f281c81b96542650cb1dc6ab96d7418a750d3520505945662ac6b4964"
     }
   ],
   "handover_hygiene_20261129": [
