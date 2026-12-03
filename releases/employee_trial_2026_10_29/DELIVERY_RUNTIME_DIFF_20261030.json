@@ -1546,7 +1546,7 @@
       "path": "docs/HANDOVER.md",
       "status": "ADDED",
       "reason": "Maintenance handover documentation and stale quota display assertions; application code unchanged. Document deferred duplicated-business-rule maintenance locations.",
-      "candidate_lf_sha256": "d0ba847b4bf9e9423c27413ee847012e086495e62bfb3d914e059e45ae640043"
+      "candidate_lf_sha256": "9f2b5543018ea377055f1192fa535d47a1bed8d7ff6bd3b59b7abce0b0b14e6c"
     },
     {
       "path": "tests/test_confirmed_quota_position.py",
