@@ -142,3 +142,55 @@ def test_prepared_weekly_inventory_and_confirmed_quota_match_status_at_two_dates
         raise AssertionError('Weekly snapshots must not invoke the full Status builder')
     monkeypatch.setattr(status_module,'build_flock_status_report',forbidden)
     build_flock_summary_report(f,t,a,b,calendar,202601,202602,quota_type='All',**options)
+
+def test_grouped_zero_filter_uses_selected_quota_type_and_all_types_independently():
+    from data.quota_position import load_rules
+    f,t,a,b=sources()
+    t['QUANTITY']=0
+    regs=pd.DataFrame([dict(QUOTA_ID=owner+kind,ACCOUNT_ID=owner,QUOTA_TYPE=kind,STATUS='Active')
+        for owner,kind in [('a','Egg Production'),('a','Commercial Pullet Grower'),('b','Commercial Pullet Grower')]])
+    tx=pd.DataFrame([dict(QUOTA_TRANSACTION_ID=row.QUOTA_ID, QUOTA_ID=row.QUOTA_ID,
+        OWNER_ACCOUNT_ID=row.ACCOUNT_ID, TRANSACTION_TYPE='Base', QUOTA_COUNT=50 if row.QUOTA_TYPE=='Commercial Pullet Grower' else 0,
+        EFFECTIVE_DATE='2025-01-01') for row in regs.itertuples()])
+    options=dict(registrations=regs,quota_transactions=tx,inactive_transaction_ids=set(),rules=load_rules(),mortality='0')
+    calendar=synthetic_efc_calendar(2026)
+    egg=build_flock_summary_report(f,t,a,b,calendar,202601,202601,group_by_producer=True,**options)
+    assert egg.empty
+    all_types=build_flock_summary_report(f,t,a,b,calendar,202601,202601,quota_type='All',group_by_producer=True,**options)
+    assert set(all_types['Reg No'])=={'1','2'}
+    pullets=build_flock_summary_report(f,t,a,b,calendar,202601,202601,quota_type='Commercial Pullet Grower',group_by_producer=True,**options)
+    assert pullets['Reg No'].tolist()==['2']
+    t.loc[t.FLOCK_ID.eq('a'),'QUANTITY']=4
+    live=build_flock_summary_report(f,t,a,b,calendar,202601,202601,group_by_producer=True,**options)
+    assert live['Reg No'].tolist()==['1'] and live['Total Inventory'].tolist()==[4]
+    t.loc[t.FLOCK_ID.eq('a'),'QUANTITY']=None
+    unknown=build_flock_summary_report(f,t,a,b,calendar,202601,202601,group_by_producer=True,**options)
+    assert unknown['Reg No'].tolist()==['1'] and unknown['Total Inventory'].tolist()==['—']
+
+@pytest.mark.parametrize('grouped',[False,True])
+def test_other_type_reference_inventory_does_not_change_selected_totals(grouped):
+    f,t,a,b=sources()
+    # A second kind for the same producer, plus the other producer's pullets.
+    f=pd.concat([f,pd.DataFrame([dict(f.iloc[1],FLOCK_ID='pullet',ACCOUNT_ID='a')])],ignore_index=True)
+    t=pd.concat([t,pd.DataFrame([dict(t.iloc[1],FLOCK_ID='pullet',FLOCK_TRANSACTION_ID='pullet',QUANTITY=12)])],ignore_index=True)
+    calendar=synthetic_efc_calendar(2026)
+    options=dict(mortality='0',group_by_producer=grouped)
+    before=build_flock_summary_report(f.loc[f.FLOCK_QUOTA_TYPE.eq('Egg Production')],t,a,b,calendar,202601,202601,**options)
+    after=build_flock_summary_report(f,t,a,b,calendar,202601,202601,**options)
+    for column in before:
+        assert after[column].tolist()==before[column].tolist()
+    assert after['Total Inventory'].tolist()==[90]
+    assert after['Commercial Pullet Grower'].tolist()==[12 if grouped else 102]
+    assert sum('reference inventory' in note for note in after.attrs['notes'])==1
+    all_types=build_flock_summary_report(f,t,a,b,calendar,202601,202601,quota_type='All',**options)
+    assert sum(all_types['Total Inventory'])==192
+    assert all(row['Total Inventory']==row['Egg Production']+row['Commercial Pullet Grower'] for row in all_types.to_dict('records'))
+    assert not any('reference inventory' in note for note in all_types.attrs['notes'])
+    f.loc[f.FLOCK_ID.eq('pullet'),'STATUS']='Inactive'
+    inactive=build_flock_summary_report(f,t,a,b,calendar,202601,202601,**options)
+    assert inactive['Commercial Pullet Grower'].tolist()==[0 if grouped else 90]
+    f.loc[f.FLOCK_ID.eq('pullet'),'STATUS']='Active'
+    t.loc[t.FLOCK_ID.eq('pullet'),'QUANTITY']=None
+    unknown=build_flock_summary_report(f,t,a,b,calendar,202601,202601,**options)
+    assert unknown['Total Inventory'].tolist()==[90]
+    assert unknown['Commercial Pullet Grower'].tolist()==['—' if grouped else 90]

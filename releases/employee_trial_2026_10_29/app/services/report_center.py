@@ -16,7 +16,7 @@ from data.quota_types import quota_type_key, supported_quota_type
 from app.services.report_relationships import report_relationships
 from data.producer_identity import production_identities, text as stored_text
 from data.source_scope import scope_production
-from data.confirmed_quota_position import confirmed_quota_position, INCREASING_TYPES
+from data.confirmed_quota_position import confirmed_quota_position, INCREASING_TYPES, quota_position_components
 from data.position_evidence import guid, known_sum
 from data.quota_position import load_rules
 from app.services.quota_state import get_inactive_quota_transaction_ids
@@ -167,7 +167,7 @@ def quota_account_label(account):
     return _quota_text(account.get('ORGANIZATION_NAME')) or 'Unnamed Account'
 
 
-def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids=None):
+def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids=None, component_review=False):
     """Read existing repository methods only; registration dates do not limit listing."""
     require_permission(user, Permission.VIEW_REPORTS)
     if not isinstance(as_of_date, (dt.date, dt.datetime, pd.Timestamp)) or pd.isna(as_of_date):
@@ -211,6 +211,10 @@ def _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, statu
     rules = load_rules()
     positions = [confirmed_quota_position(registrations, transactions, row['ACCOUNT_ID'],
         quota_type, as_of_date, inactive_ids, rules) for row in listed]
+    if component_review:
+        for position in positions:
+            if position['net_position'] == 0:
+                position['_components'] = quota_position_components(position, transactions)
     return listed, positions
 
 
@@ -232,14 +236,26 @@ def _quota_notes(accounts, positions):
 
 def build_quota_summary(repo, *, user: User, as_of_date, quota_type: str,
                         account_id=None, status='Active', account_ids=None):
-    accounts, positions = _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids)
+    accounts, positions = _quota_report_accounts(repo, user, as_of_date, quota_type, account_id, status, account_ids, component_review=True)
     values = [position['net_position'] for position in positions]
     count = sum(value is not None and value > 0 for value in values)
     total = known_sum(values)
-    rows = [dict(_quota_account_row(account), Issuance=value) for account, value in zip(accounts, values)]
-    if rows:
+    from app.services.producer_report_visibility import producer_inventory, zero_producer, hidden_components
+    candidates = [guid(account['ACCOUNT_ID']) for account, value in zip(accounts, values) if value == 0]
+    inventory = producer_inventory(repo.get_flocks(), repo.get_flock_transactions(), as_of_date,
+        quota_type, account_ids=candidates)[0] if candidates else {}
+    rows, hidden = [], []
+    for account, value, position in zip(accounts, values, positions):
+        if zero_producer([value], inventory.get(guid(account['ACCOUNT_ID']), [])):
+            review = hidden_components(_quota_text(account.get('REGISTRATION_NUMBER')), quota_type, position.get('_components', {}))
+            if review: hidden.append(review)
+            continue
+        rows.append(dict(_quota_account_row(account), Issuance=value))
+    if accounts:
         rows.insert(0, {'Account Name': f'Producers: {count}', 'Issuance': total})
-    return _quota_frame(rows, [*QUOTA_ACCOUNT_COLUMNS, 'Issuance']), {
+    frame = _quota_frame(rows, [*QUOTA_ACCOUNT_COLUMNS, 'Issuance'])
+    frame.attrs['hidden_zero_producers'] = hidden
+    return frame, {
         'producer_count': count, 'total_issuance': total, 'notes': _quota_notes(accounts, positions)}
 
 

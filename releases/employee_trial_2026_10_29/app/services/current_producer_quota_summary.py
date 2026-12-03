@@ -1,5 +1,4 @@
 """Current producer components over confirmed positions and shared flock inventory."""
-from bisect import bisect_right
 from decimal import Decimal
 
 import pandas as pd
@@ -8,8 +7,8 @@ from data.confirmed_quota_position import confirmed_quota_position, quota_positi
 from data.position_evidence import day, guid, known_sum, records
 from data.producer_identity import text
 from data.quota_types import quota_type_key
-from app.services.flock_current_report import (prepare_observations, mortality_rate,
-    flock_inventory, flock_is_in_current_report)
+from app.services.flock_current_report import mortality_rate
+from app.services.producer_report_visibility import producer_inventory, zero_producer, hidden_components
 from app.services.flock_age_report import utilization
 from app.services.flock_reports import without_confirmed_test_account
 from app.services.report_producers import flock_sources
@@ -25,7 +24,8 @@ LEASE_NOTE = ('Lease Out is shown as a positive amount and subtracted: Total = O
 def build_current_producer_quota_summary(accounts, registrations, quota_transactions, flocks,
         flock_transactions, as_of_date, quota_type='Egg Production', mortality='0.4', *,
         inactive_transaction_ids, rules, account_ids=None, account_id=None):
-    when, rate = day(as_of_date), mortality_rate(mortality)
+    when = day(as_of_date)
+    mortality_rate(mortality)
     if when is None:
         raise ValueError('A valid As of Date is required.')
     flocks, accounts, _ = without_confirmed_test_account(flocks, accounts, {})
@@ -44,25 +44,11 @@ def build_current_producer_quota_summary(accounts, registrations, quota_transact
     # the selected lessee's incoming side; no paired CORE row is manufactured.
     tx_rows = [r for r in records(quota_transactions) if guid(r.get('OWNER_ACCOUNT_ID')) in owners
                or guid(r.get('RELATED_ACCOUNT_ID')) in owners]
-    observations = prepare_observations(flock_transactions)
-    inventory, inventory_notes = {}, {}
-    for flock in records(flocks):
-        owner = guid(flock.get('ACCOUNT_ID'))
-        if (owner not in owners or text(flock.get('FLOCK_QUOTA_TYPE')) == 'Special Permit'
-                or not flock_is_in_current_report(flock, when, quota_type)):
-            continue
-        dates, values = observations.get(str(flock['FLOCK_ID']), ([], []))
-        index = bisect_right(dates, when)-1
-        latest, observation, counted, observation_note = values[index] if index >= 0 else (None, None, None, '')
-        value, _, notes = flock_inventory(flock, when, rate, latest, observation, counted)
-        inventory.setdefault(owner, []).append(value)
-        for note in [observation_note, *notes]:
-            if note:
-                inventory_notes.setdefault(owner, []).append('Permit '+(text(flock.get('PERMIT_NUMBER')) or 'unavailable')+': '+note)
+    inventory, inventory_notes = producer_inventory(flocks, flock_transactions, when, quota_type, mortality, owners)
     def order(row):
         value = text(row.get('REGISTRATION_NUMBER')) or ''
         return ((0, Decimal(value)) if value.isdecimal() else (1, value.casefold()) if value else (2, ''), guid(row['ACCOUNT_ID']))
-    output, notes = [], [BASIS_NOTE, LEASE_NOTE]
+    output, notes, hidden, hidden_ids = [], [BASIS_NOTE, LEASE_NOTE], [], set()
     for owner in sorted(owner_rows, key=order):
         identity = guid(owner['ACCOUNT_ID'])
         position = confirmed_quota_position(reg_rows, tx_rows, owner['ACCOUNT_ID'], quota_type,
@@ -77,19 +63,25 @@ def build_current_producer_quota_summary(accounts, registrations, quota_transact
             reasons.append('Lease components have inconsistent signs; component amounts are unknown.')
         if components['Total'] == 0: reasons.append('Util. unavailable because Total is zero.')
         notes.extend(label+': '+reason for reason in dict.fromkeys(reasons))
+        if zero_producer([components['Total']], values):
+            hidden_ids.add(identity)
+            review = hidden_components(text(owner.get('REGISTRATION_NUMBER')) or '', quota_type, components)
+            if review: hidden.append(review)
         output.append({'Reg No': text(owner.get('REGISTRATION_NUMBER')) or '',
             'Producer': text(owner.get('ORGANIZATION_NAME')) or '', **components,
             'Inventory': birds, 'Util.': utilization(birds, components['Total'])})
+    visible = [row for row, owner in zip(output, sorted(owner_rows, key=order)) if guid(owner['ACCOUNT_ID']) not in hidden_ids]
     if output:
         total = {column: known_sum([row[column] for row in output]) for column in MEASURES}
-        output.append({'Reg No': '', 'Producer': 'Total', **total,
+        visible.append({'Reg No': '', 'Producer': 'Total', **total,
                        'Util.': utilization(total['Inventory'], total['Total'])})
-        if any(row[column] is None for row in output[:-1] for column in MEASURES):
+        if any(row[column] is None for row in output for column in MEASURES):
             notes.append('The Total row sums known values only; unknown producer values are excluded from each measure.')
-    for row in output:
+    for row in visible:
         for column in MEASURES:
             value = row[column]
             if value is not None and value == int(value): row[column] = int(value)
-    result = pd.DataFrame(output, columns=COLUMNS, dtype=object).where(lambda f: f.notna(), '—')
+    result = pd.DataFrame(visible, columns=COLUMNS, dtype=object).where(lambda f: f.notna(), '—')
+    result.attrs['hidden_zero_producers'] = hidden
     result.attrs['notes'] = list(dict.fromkeys(notes))
     return result

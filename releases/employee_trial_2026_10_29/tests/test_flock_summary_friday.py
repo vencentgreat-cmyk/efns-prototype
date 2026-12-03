@@ -34,7 +34,8 @@ def test_friday_uses_friday_count_not_saturday_and_exports_same_snapshot(grouped
     assert 'Week Start' not in result.columns
     assert result['Total Inventory'].tolist()==[120]
     assert ('Account' in result.columns)==grouped
-    assert result.attrs['notes']==[WEEKLY_INVENTORY_CAPTION]
+    assert result.attrs['notes']==[WEEKLY_INVENTORY_CAPTION]+([] if grouped else [
+        'Other quota-type columns are reference inventory and are not included in Total Inventory.'])
     assert 'Friday' in WEEKLY_INVENTORY_CAPTION and 'last day' not in WEEKLY_INVENTORY_CAPTION
     assert 'Friday' in report_definition('flock-summary').description
     csv=pd.read_csv(BytesIO(report_csv(user(),result)))

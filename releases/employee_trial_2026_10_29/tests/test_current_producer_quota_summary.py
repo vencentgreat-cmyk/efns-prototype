@@ -57,3 +57,46 @@ def test_balanced_transfer_preserves_province_and_matches_status_quota():
         assert expected.Inventory.iloc[:2].tolist() == [totals.loc[str(i),'Inventory'] for i in (1,2)]
         assert expected['Util.'].iloc[:2].tolist() == [totals.loc[str(i),'Util.'] for i in (1,2)]
         assert summary['NFPMC Allocation'] == summary['Issuance for Province'] == expected.Total.iloc[-1] == 180
+
+def test_zero_visibility_uses_identity_selected_type_and_retains_component_totals():
+    from app.services.report_center import build_quota_summary
+    from tests.test_report_center import user
+    from types import SimpleNamespace
+    owners = ['empty', 'live', 'other', 'leased', 'unknown']
+    accounts = pd.DataFrame([dict(ACCOUNT_ID=owner, ORGANIZATION_NAME='Example Producer',
+        REGISTRATION_NUMBER=f'{i:03}') for i,owner in enumerate(owners,1)])
+    regs = pd.DataFrame([dict(QUOTA_ID=owner, ACCOUNT_ID=owner, QUOTA_TYPE='Egg Production', STATUS='Active')
+        for owner in owners]+[dict(QUOTA_ID='other-pullet', ACCOUNT_ID='other', QUOTA_TYPE='Commercial Pullet Grower', STATUS='Active')])
+    tx = pd.DataFrame([dict(QUOTA_TRANSACTION_ID=identity, QUOTA_ID=identity, OWNER_ACCOUNT_ID=owner,
+        TRANSACTION_TYPE='Base', QUOTA_COUNT=amount, EFFECTIVE_DATE='2025-01-01')
+        for identity,owner,amount in [(owner,owner,10 if owner=='leased' else 0) for owner in owners]
+        + [('other-pullet','other',50)]] + [dict(QUOTA_TRANSACTION_ID='lease-out', QUOTA_ID='leased',
+        OWNER_ACCOUNT_ID='leased', RELATED_ACCOUNT_ID='other', TRANSACTION_TYPE='Lease (Out)', QUOTA_COUNT=10,
+        EFFECTIVE_DATE='2025-01-01', END_DATE='2027-01-01')])
+    flocks = pd.DataFrame([dict(FLOCK_ID=owner, ACCOUNT_ID=owner, PERMIT_NUMBER=owner,
+        FLOCK_QUOTA_TYPE='Egg Production', STATUS='Active', PLACEMENT_DATE='2025-01-01',
+        EST_DISPOSAL='2027-01-01') for owner in owners])
+    counts = pd.DataFrame([dict(FLOCK_ID=owner, FLOCK_TRANSACTION_ID=owner, TRANSACTION_TYPE='Count',
+        TRANSACTION_DATE='2026-01-02', QUANTITY=None if owner=='unknown' else 4 if owner=='live' else 0)
+        for owner in owners])
+    when=dt.date(2026,1,2)
+    result=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
+        inactive_transaction_ids=set(),rules=load_rules())
+    assert result['Reg No'].tolist()==['002','005','']
+    assert result.iloc[-1][['Owned Quota','Lease In','Lease Out','Total','Inventory']].tolist()==[10,0,10,0,4]
+    assert result.attrs['hidden_zero_producers']==[{'Reg No':'004','Quota Type':'Egg Production',
+        'Owned Quota':10,'Lease In':0,'Lease Out':10}]
+    assert result.loc[result['Reg No'].eq('005'),'Inventory'].tolist()==['—']
+    pullets=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
+        quota_type='Commercial Pullet Grower',inactive_transaction_ids=set(),rules=load_rules())
+    assert pullets['Reg No'].tolist()==['003',''] and pullets.Total.tolist()==[50,50]
+    repo=SimpleNamespace(_is_memory=True,get_accounts=lambda:accounts,get_quota_registrations=lambda:regs,
+        get_quota_transactions=lambda:tx,get_flocks=lambda:flocks,get_flock_transactions=lambda:counts)
+    summary,metrics=build_quota_summary(repo,user=user(),as_of_date=when,quota_type='Egg Production')
+    assert summary['Reg No'].tolist()==['','002','005'] and metrics['total_issuance']==0
+    assert summary.attrs['hidden_zero_producers']==result.attrs['hidden_zero_producers']
+    # Unknown quota never becomes an inferred zero.
+    tx.loc[tx.QUOTA_TRANSACTION_ID.eq('empty'),'QUOTA_COUNT']=None
+    unknown=build_current_producer_quota_summary(accounts,regs,tx,flocks,counts,when,
+        inactive_transaction_ids=set(),rules=load_rules())
+    assert '001' in unknown['Reg No'].tolist()
