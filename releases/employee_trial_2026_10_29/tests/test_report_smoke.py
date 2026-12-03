@@ -191,6 +191,8 @@ def test_every_available_report_page_smoke(definition,case,tmp_path,monkeypatch)
     elif definition.handler!='salmonella_report':
         app.session_state['report_center_open_report']=definition.report_id
         app.run()
+        assert not any(widget.key == 'report_library_search' for widget in app.text_input)
+        assert app.button(key='close_library_report').label == 'Back to Report Library'
         prefix=definition.handler
         if prefix=='flock_status_producer' and case!='empty':
             app.multiselect(key=prefix+'_producers').set_value(['producer']).run()
@@ -239,10 +241,16 @@ def test_nontrial_entries_always_show_message(definition,case,tmp_path,monkeypat
     app.session_state['_base_repo']=smoke_repository(case)
     app.switch_page('app/pages/4_Reports.py').run()
     assert definition.status=='Not included in this trial'
+    app.text_input(key='report_library_search').input(definition.name).run()
     app.button(key='open_report_'+definition.report_id).click().run()
     assert not app.exception and not app.error
     assert any('not included in this trial' in item.value.lower() for item in app.info)
     assert not any(button.label=='Run Report' for button in app.button)
+    assert not any(widget.key == 'report_library_search' for widget in app.text_input)
+    assert not any(item.value == 'Report Library' for item in app.subheader)
+    app.button(key='close_library_report').click().run()
+    assert app.text_input(key='report_library_search').value == definition.name
+    assert app.button(key='open_report_'+definition.report_id).label == 'Details'
 
 
 def test_custom_report_card_explains_where_to_run(tmp_path,monkeypatch):

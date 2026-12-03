@@ -114,35 +114,42 @@ def template_record_selector(entity: str):
 
 if section == "Report Library":
     catalog = visible_catalog(user)
-    search, report_type = st.columns([3, 1])
-    keyword = search.text_input("Search reports", placeholder="Report name or description", key="report_library_search")
-    categories = sorted({item.category for item in catalog})
-    category_value = st.radio("Category", ["All", *categories], horizontal=True, key="report_library_category")
-    types = sorted({item.report_type for item in catalog})
-    type_value = report_type.selectbox("Type", ["All", *types], key="report_library_type")
-    filtered = [item for item in catalog if (category_value == "All" or item.category == category_value) and (type_value == "All" or item.report_type == type_value) and (not keyword or keyword.casefold() in f"{item.name} {item.description}".casefold())]
-    st.caption(f"{len(filtered)} report definition(s)")
-    if not filtered:
-        st.info("No reports match the current filters.")
-    section_intro("Report Library")
-    with st.container(gap=None):
-        headers = st.columns([4.5, 1.2, 1.5, 1.7, 0.8], gap="small", vertical_alignment="center")
-        for column, label in zip(headers, ("Report", "Category", "Type", "Status", "")):
-            if label: column.caption(label)
-        for item in filtered:
-            title, category_label, type_label, status, action = st.columns(
-                [4.5, 1.2, 1.5, 1.7, 0.8], gap="small", vertical_alignment="center")
-            title.caption(item.name, help=item.description + "\n\nParameters: " + ", ".join(item.parameters))
-            category_label.caption(item.category)
-            type_label.caption(item.report_type)
-            status.caption(item.status)
-            if action.button("Open" if item.status == 'Available' else 'Details', key=f"open_report_{item.report_id}", width="stretch"):
-                st.session_state.report_center_open_report = item.report_id
-                st.rerun()
-
     open_id = st.session_state.get("report_center_open_report")
+    if not open_id:
+        for key, value in st.session_state.get("_report_library_filters", {}).items():
+            if key not in st.session_state:
+                st.session_state[key] = value
+        search, report_type = st.columns([3, 1])
+        keyword = search.text_input("Search reports", placeholder="Report name or description", key="report_library_search")
+        categories = sorted({item.category for item in catalog})
+        category_value = st.radio("Category", ["All", *categories], horizontal=True, key="report_library_category")
+        types = sorted({item.report_type for item in catalog})
+        type_value = report_type.selectbox("Type", ["All", *types], key="report_library_type")
+        filtered = [item for item in catalog if (category_value == "All" or item.category == category_value) and (type_value == "All" or item.report_type == type_value) and (not keyword or keyword.casefold() in f"{item.name} {item.description}".casefold())]
+        st.caption(f"{len(filtered)} report definition(s)")
+        if not filtered:
+            st.info("No reports match the current filters.")
+        section_intro("Report Library")
+        with st.container(gap=None):
+            headers = st.columns([4.5, 1.2, 1.5, 1.7, 0.8], gap="small", vertical_alignment="center")
+            for column, label in zip(headers, ("Report", "Category", "Type", "Status", "")):
+                if label: column.caption(label)
+            for item in filtered:
+                title, category_label, type_label, status, action = st.columns(
+                    [4.5, 1.2, 1.5, 1.7, 0.8], gap="small", vertical_alignment="center")
+                title.caption(item.name, help=item.description + "\n\nParameters: " + ", ".join(item.parameters))
+                category_label.caption(item.category)
+                type_label.caption(item.report_type)
+                status.caption(item.status)
+                if action.button("Open" if item.status == 'Available' else 'Details', key=f"open_report_{item.report_id}", width="stretch"):
+                    st.session_state["_report_library_filters"] = {key: st.session_state.get(key) for key in ("report_library_search", "report_library_category", "report_library_type")}
+                    st.session_state.report_center_open_report = item.report_id
+                    st.rerun()
+
     if open_id:
         definition = report_definition(open_id)
+        if st.button("Back to Report Library", icon=":material/arrow_back:", key="close_library_report"):
+            st.session_state.pop("report_center_open_report", None); st.rerun()
         from app.services.archive_visibility import ArchiveReadView, HISTORICAL_ARCHIVE_HANDLERS, clear_report_results, annotate_archive_result
         include_archived = False
         if definition.handler in HISTORICAL_ARCHIVE_HANDLERS:
@@ -171,9 +178,7 @@ if section == "Report Library":
             if definition.category in {'Flock','Quota'}:
                 frame.attrs['producer_parameters'] = [report_producer_line]
             return frame
-        st.divider(); section_intro(definition.name, definition.description)
-        if st.button("Close report", icon=":material/arrow_back:", key="close_library_report"):
-            st.session_state.pop("report_center_open_report", None); st.rerun()
+        section_intro(definition.name, definition.description)
         if definition.status != 'Available':
             st.info('This report is not included in this trial.')
         elif definition.handler in {'license_application_pdf', 'flock_permit_pdf', 'salmonella_form_pdf'}:
