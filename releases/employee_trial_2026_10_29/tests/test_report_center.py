@@ -157,6 +157,9 @@ def test_mock_quota_summary_uses_account_address_and_ignores_registration_dates(
     quota = repo.get_quota_registrations(status="Active").iloc[0]
     account_id = quota["ACCOUNT_ID"]
     quota_type = quota["QUOTA_TYPE"]
+    repo.get_quota_transactions = lambda: pd.DataFrame([dict(QUOTA_TRANSACTION_ID='synthetic-base',
+        QUOTA_ID=quota['QUOTA_ID'], OWNER_ACCOUNT_ID=account_id, TRANSACTION_TYPE='Base',
+        QUOTA_COUNT=100, EFFECTIVE_DATE='2000-01-01')])
     locations = repo.get_farm_locations(account_id=account_id)
     expected = repo.get_accounts().loc[lambda frame:frame.ACCOUNT_ID.eq(account_id)].iloc[0]
     result, _metrics = build_quota_summary(

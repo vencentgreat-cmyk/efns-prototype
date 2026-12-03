@@ -5,8 +5,9 @@ from decimal import Decimal
 
 import pandas as pd
 
-from data.position_evidence import day
+from data.position_evidence import day, guid
 from data.quota_types import quota_type_key
+from app.services.producer_report_visibility import zero_producer, selected_positions, hidden_components
 from app.services.flock_reports import without_confirmed_test_account
 from app.services.flock_current_report import (text, quantity, flock_is_in_current_report,
     prepare_observations, flock_inventory, mortality_rate, day as flock_day)
@@ -68,6 +69,8 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
         if group_by_producer else ['NFPMC Allocation', 'Issuance', 'Utilization %']),
         'Total Inventory', *kinds]
     output, notes, in_progress = [], [WEEKLY_INVENTORY_CAPTION], False
+    hidden = []
+    registration_rows = registrations.to_dict('records') if isinstance(registrations, pd.DataFrame) else registrations
     for code, (begin, _) in sorted(weeks.items()):
         planned = begin + dt.timedelta(days=(INVENTORY_AS_OF_WEEK_DAY - begin.weekday()) % 7)
         as_of = min(planned, current)
@@ -105,6 +108,14 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
             kind: known_total([values.get(kind, Decimal(0)) for values in totals.values()])
             for kind in kinds})]
         for identity, values in targets:
+            if group_by_producer and all(value == 0 for items in groups[identity].values() for value in items):
+                selected_quotas, components = selected_positions(registration_rows, quota_rows, identity,
+                    quota_type, as_of, inactive_transaction_ids, rules or {})
+                if zero_producer(selected_quotas, [value for items in groups[identity].values() for value in items]):
+                    for kind, component in components:
+                        review = hidden_components(text(owners.get(identity, {}).get('REGISTRATION_NUMBER')), kind, component)
+                        if review: hidden.append(dict(review, Week=code))
+                    continue
             inventory = known_total(list(values.values())) if group_by_producer else summary['Inventory Birds']
             row = {'Week': code, 'Week Ending Date': as_of.isoformat(), 'As-of Note': snapshot_note,
                    'Total Inventory': inventory, **{kind: values.get(kind, Decimal(0)) for kind in kinds}}
@@ -125,5 +136,6 @@ def build_flock_summary_report(flocks, transactions, accounts, facilities, calen
     result = pd.DataFrame(output, columns=columns, dtype=object).where(lambda frame: frame.notna(), '—')
     if identities is not None and not group_by_producer:
         notes.append('NFPMC Allocation, Issuance and Utilization % are provincial; Total Inventory and quota-type inventory columns use only selected producers.')
+    result.attrs['hidden_zero_producers'] = hidden
     result.attrs['notes'] = list(dict.fromkeys(notes))
     return result

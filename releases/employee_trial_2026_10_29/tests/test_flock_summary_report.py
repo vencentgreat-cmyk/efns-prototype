@@ -142,3 +142,27 @@ def test_prepared_weekly_inventory_and_confirmed_quota_match_status_at_two_dates
         raise AssertionError('Weekly snapshots must not invoke the full Status builder')
     monkeypatch.setattr(status_module,'build_flock_status_report',forbidden)
     build_flock_summary_report(f,t,a,b,calendar,202601,202602,quota_type='All',**options)
+
+def test_grouped_zero_filter_uses_selected_quota_type_and_all_types_independently():
+    from data.quota_position import load_rules
+    f,t,a,b=sources()
+    t['QUANTITY']=0
+    regs=pd.DataFrame([dict(QUOTA_ID=owner+kind,ACCOUNT_ID=owner,QUOTA_TYPE=kind,STATUS='Active')
+        for owner,kind in [('a','Egg Production'),('a','Commercial Pullet Grower'),('b','Commercial Pullet Grower')]])
+    tx=pd.DataFrame([dict(QUOTA_TRANSACTION_ID=row.QUOTA_ID, QUOTA_ID=row.QUOTA_ID,
+        OWNER_ACCOUNT_ID=row.ACCOUNT_ID, TRANSACTION_TYPE='Base', QUOTA_COUNT=50 if row.QUOTA_TYPE=='Commercial Pullet Grower' else 0,
+        EFFECTIVE_DATE='2025-01-01') for row in regs.itertuples()])
+    options=dict(registrations=regs,quota_transactions=tx,inactive_transaction_ids=set(),rules=load_rules(),mortality='0')
+    calendar=synthetic_efc_calendar(2026)
+    egg=build_flock_summary_report(f,t,a,b,calendar,202601,202601,group_by_producer=True,**options)
+    assert egg.empty
+    all_types=build_flock_summary_report(f,t,a,b,calendar,202601,202601,quota_type='All',group_by_producer=True,**options)
+    assert set(all_types['Reg No'])=={'1','2'}
+    pullets=build_flock_summary_report(f,t,a,b,calendar,202601,202601,quota_type='Commercial Pullet Grower',group_by_producer=True,**options)
+    assert pullets['Reg No'].tolist()==['2']
+    t.loc[t.FLOCK_ID.eq('a'),'QUANTITY']=4
+    live=build_flock_summary_report(f,t,a,b,calendar,202601,202601,group_by_producer=True,**options)
+    assert live['Reg No'].tolist()==['1'] and live['Total Inventory'].tolist()==[4]
+    t.loc[t.FLOCK_ID.eq('a'),'QUANTITY']=None
+    unknown=build_flock_summary_report(f,t,a,b,calendar,202601,202601,group_by_producer=True,**options)
+    assert unknown['Reg No'].tolist()==['1'] and unknown['Total Inventory'].tolist()==['—']

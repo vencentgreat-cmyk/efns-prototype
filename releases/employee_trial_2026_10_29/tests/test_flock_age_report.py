@@ -106,7 +106,8 @@ def test_mock_without_owner_transactions_has_confirmed_zero_positions():
         frame,metrics=build_quota_summary(repo,user=user(),as_of_date=DAY,quota_type='Egg Production',account_id=number)
         assert not frame.empty
         assert metrics['total_issuance'] == 0
-        assert frame.iloc[1]['Issuance'] == 0
+        assert frame['Reg No'].tolist() == ['']  # Only the unchanged summary remains.
+        assert frame.Issuance.tolist() == [0]
 
 
 def test_quota_once_per_account_unknowns_special_permit_and_exports():

@@ -39,6 +39,8 @@ class Repository:
             EFFECTIVE_DATE='2200-01-01',END_DATE='2000-01-01') for n in values])
         # Synthetic Base observations seeded from supplied net aggregates.
         self.transactions = pd.DataFrame([tx(n,n,'Base',value) for n,value in values.items()])
+    def get_flocks(self): return pd.DataFrame()
+    def get_flock_transactions(self): return pd.DataFrame()
     def get_accounts(self): return self.accounts.copy(deep=True)
     def get_quota_registrations(self): return self.registrations.copy(deep=True)
     def get_quota_transactions(self): return self.transactions.copy(deep=True)
@@ -54,10 +56,10 @@ def test_27_supplied_net_aggregates_zero_rows_totals_and_account_addresses():
     repo.accounts.loc[repo.accounts.ACCOUNT_ID.eq('8101'),['ORGANIZATION_NAME','ADDRESS_LINE1','CITY','CONTACT_PHONE','FAX']] = ['Example Farm 047','7580 Highway 215','Stirling Brook','202-555-0305','202-555-0304']
     result,metrics = report(repo)
     assert list(result) == [*QUOTA_ACCOUNT_COLUMNS,'Issuance']
-    assert len(result) == 28 and metrics == {'producer_count':24,'total_issuance':1027985,'notes':[]}
+    assert len(result) == 25 and metrics == {'producer_count':24,'total_issuance':1027985,'notes':[]}
     assert result.iloc[0]['Account Name'] == 'Producers: 24' and result.iloc[0].Issuance == 1027985
-    assert result['Reg No'].tolist()[1:] == list(LEGACY_NET)
-    assert dict(zip(result['Reg No'][1:],result.Issuance[1:])) == LEGACY_NET
+    assert result['Reg No'].tolist()[1:] == [key for key,value in LEGACY_NET.items() if value]
+    assert dict(zip(result['Reg No'][1:],result.Issuance[1:])) == {key:value for key,value in LEGACY_NET.items() if value}
     indexed = result.set_index('Reg No')
     assert indexed.loc['8022',QUOTA_ACCOUNT_COLUMNS[1:]].tolist() == ['Example Farm 018','7580 Hwy 215','Maitland','NS','Z0Z 1Z2','202-555-0305','']
     assert indexed.loc['8101','Fax'] == '202-555-0304'
@@ -159,8 +161,8 @@ def test_filters_membership_dates_multiple_registrations_numeric_sort_and_other_
     assert scoped.Issuance.tolist() == [12,2,10] and metrics['producer_count'] == 2
     pd.testing.assert_frame_equal(report(repo,account_ids=[])[0],frame)
     repo.registrations.loc[repo.registrations.ACCOUNT_ID.eq('2'),'STATUS'] = 'Inactive'
-    assert report(repo,status='Inactive')[0].Issuance.tolist() == [0,0]
-    assert len(report(repo,status=None)[0]) == 4
+    assert report(repo,status='Inactive')[0].Issuance.tolist() == [0]
+    assert len(report(repo,status=None)[0]) == 3
     repo.registrations['QUOTA_TYPE'] = 'Commercial Pullet Grower'
     assert report(repo)[0].empty
     frame,_ = build_quota_summary(repo,user=user(),as_of_date=DAY,quota_type='Commercial Pullet Grower')
