@@ -68,8 +68,7 @@
 - The obsolete permanent one-Flock-per-Facility rule (historical R26) is retired.
   Concurrent/sequential Flocks are allowed; no numerical occupancy limit is added.
 
-The metadata-backed workbook and `effective_rule_implementations.csv` accompany
-the current review. Function counts are not asserted to be a business-rule count.
+Function counts are not asserted to be a business-rule count.
 Daily requiredness and historical exceptions must be read separately.
 
 ## General

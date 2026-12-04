@@ -7,9 +7,7 @@ and [report/change notes](../releases/employee_trial_2026_10_29/docs/codex_repor
 remain in place where tests and manifests expect them.
 
 Root architecture, business-rule and deployment references remain here for the
-root application, which is still used by CI. The protected database-design
-deliverables remain in `database_manual_2026-10-13/` and
-`identity_history_2026-10-14/`.
+root application, which is still used by CI.
 
 Older delivery/status records are in [archive/](archive/) and the
 [release archive](../releases/employee_trial_2026_10_29/docs/archive/).

@@ -96,7 +96,6 @@ Protected deliverables — **size only**, unchanged:
 
 | Directory | Tracked files | Total bytes | Verdict |
 | --- | ---: | ---: | --- |
-| `docs/database_manual_2026-10-13/` | 303 | 45,781,098 | KEEP — protected |
 | `docs/identity_history_2026-10-14/` | 24 | 3,562,149 | KEEP — protected |
 
 ## C. Root scripts
@@ -154,7 +153,6 @@ All existing files in these groups stay unchanged. Totals exclude shipped artifa
 | Folder | Files | Bytes | Verdict |
 | --- | ---: | ---: | --- |
 | `docs` | 2 | 4,565 | KEEP — report only |
-| `docs/database_manual_2026-10-13 (protected; size only)` | 277 | 39,566,770 | KEEP — report only |
 | `docs/identity_history_2026-10-14 (protected; size only)` | 13 | 1,619,556 | KEEP — report only |
 | `docs/v6_consistency_2026-10-15` | 1 | 2,801 | KEEP — report only |
 | `releases/employee_trial_2026_10_29/tests/fixtures/flock_disposals` | 3 | 11,833 | KEEP — report only |

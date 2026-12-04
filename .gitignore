@@ -66,10 +66,6 @@ hermes-debug.log
 # Operational evidence stays local; structural SQL/ERD/dictionaries remain reviewable.
 /docs/company_deployment_2026-10-19/
 /docs/quota_unresolved_readonly_analysis_2026-10-21.md
-/docs/database_manual_2026-10-13/evidence/
-/docs/database_manual_2026-10-13/generation/
-/docs/database_manual_2026-10-13/Package_Manifest.json
-/docs/database_manual_2026-10-13/metadata/workbook_data.json
 /docs/identity_history_2026-10-14/*.inspect.ndjson
 /docs/identity_history_2026-10-14/Deployment_Verification_Summary.json
 /docs/identity_history_2026-10-14/V3_Focused_Read_Only_Evidence.json
