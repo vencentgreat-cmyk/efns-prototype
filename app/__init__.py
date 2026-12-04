@@ -1,1 +1,0 @@
-"""EFNS Streamlit application package."""

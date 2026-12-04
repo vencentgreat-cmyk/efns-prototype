@@ -95,6 +95,13 @@ The legacy migration omissions below are reported delivery gaps, not independent
 * Per-user pinned reports are not implemented.
 
 
+* Migration imports add new records only; they never update a record already in CORE. If a record changes in EIMS after import, importing it again will not bring that change across. Edit the record in the app or ask IT to update it with SQL. A flock disposal date was missed this way on 3 December 2026.
+* Flock Transactions, Quota Transactions, Salmonella Tests and Production Records cannot store an inactive status. Records deactivated in EIMS are therefore excluded from import for these four record types.
+* There are 36 records from the October migration that changed in EIMS afterwards but still contain their October values: 19 Accounts, 5 Salmonella Tests, 5 Production Records, 4 Quota Transactions and 3 Facilities. None affects current report figures.
+* Production Import accepts only the production file types listed on its page. Use Migration Import for other EIMS exports.
+* Migration imports repeatedly reject the same structural set of 129 rows: 85 Flock Transactions and 6 Flocks whose referenced record belongs to another Account, and 38 Quota Transactions that are National or Provincial Allocation records without an owning producer Account. These are expected and need no action. A rejection count in that range is normal; investigate if the count or the breakdown by record type changes.
+* Migration Import shows an "Excluded by contract" count. These are records deleted in EIMS, or deactivated records in the four record types that cannot store an inactive status. They are not errors and need no review. The full source row remains in RAW with its exclusion reason, so IT can look it up later.
+
 ## Maintenance notes
 
 These remaining audit findings are not changed by the dashboard/Count-selection fixes:
