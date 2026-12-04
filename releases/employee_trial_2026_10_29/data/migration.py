@@ -61,6 +61,10 @@ class MigrationAnalysis:
     def ready_count(self) -> int:
         return sum(row["VALIDATION_STATUS"] == "READY" for row in self.raw_rows)
 
+    @property
+    def excluded_count(self) -> int:
+        return sum(row["VALIDATION_STATUS"] == "EXCLUDED" for row in self.raw_rows)
+
 
 def load_mapping(path: Path = DEFAULT_MAPPING_PATH) -> dict:
     contract = json.loads(path.read_text(encoding="utf-8"))
@@ -165,6 +169,44 @@ def _missing(value) -> bool:
     except (TypeError, ValueError):
         pass
     return isinstance(value, str) and value.strip().casefold() in _NULL_TEXT
+
+
+def migration_exclusion_reasons(raw_data: dict, spec: dict) -> list[str]:
+    """Evaluate optional OR-ed contract rules before row/relationship validation."""
+    raw = {str(key).strip().casefold(): value for key, value in raw_data.items()}
+    reasons = []
+    for rule in spec.get("exclude_when", ()):
+        field = rule["source_field"]
+        value = raw.get(str(field).strip().casefold())
+        operator = rule["operator"]
+        if operator == "is_not_null":
+            matched = not _missing(value)
+            description = "is not null"
+        elif operator == "equals":
+            expected = rule["value"]
+            matched = False
+            if not _missing(value):
+                if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+                    try:
+                        matched = Decimal(str(value).strip()) == Decimal(str(expected))
+                    except InvalidOperation:
+                        pass
+                else:
+                    matched = str(value).strip().casefold() == str(expected).strip().casefold()
+            description = f"equals {expected}"
+        else:
+            raise ValueError(f"Unsupported migration exclusion operator: {operator}.")
+        if matched:
+            reasons.append(f"{field} {description}: excluded by contract.")
+    return reasons
+
+
+def migration_reconciliation_counts(frame: pd.DataFrame) -> pd.DataFrame:
+    """Derive exclusions for display; the persisted reconciliation schema is unchanged."""
+    result = frame.copy()
+    if not result.empty:
+        result["EXCLUDED_ROWS"] = result["SOURCE_ROWS"] - result["READY_ROWS"] - result["REJECTED_ROWS"]
+    return result
 
 
 def _convert(value, kind: str, field: str) -> tuple[object, str | None]:
@@ -331,6 +373,7 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
     file_entries = []
     digest = hashlib.sha256()
     parsed: dict[str, list[dict]] = {}
+    row_exclusions: dict[tuple[str, int], list[str]] = {}
     row_errors: dict[tuple[str, int], list[str]] = {}
     row_normalized: dict[tuple[str, int], dict] = {}
     source_ids: dict[str, dict[str, list[int]]] = {}
@@ -360,11 +403,19 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
         natural_values: dict[tuple, list[int]] = {}
         for offset, raw in enumerate(parsed[entity], 2):
             key = (entity, offset)
+            exclusions = migration_exclusion_reasons(raw, spec)
+            if exclusions:
+                row_exclusions[key] = exclusions
+                source_id, _error = _convert(_source_value(raw, spec, id_field, offset), fields[id_field], id_field)
+                row_normalized[key] = {id_field: source_id}
+                row_errors[key] = []
+                continue
             messages: list[str] = []
             normalized = {}
             expected_source_fields = {
                 str(value).upper() for value in spec.get("field_map", {}).values()
             } or set(fields)
+            expected_source_fields.update(str(rule["source_field"]).upper() for rule in spec.get("exclude_when", ()))
             expected_source_fields.update(
                 str(value).upper()
                 for values in spec.get("fallbacks", {}).values()
@@ -409,14 +460,16 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
         id_field = contract["entities"][entity]["id_field"]
         normalized_indexes[entity] = {
             str(value[id_field]): value
-            for (row_entity, _), value in row_normalized.items()
-            if row_entity == entity and value.get(id_field) is not None
+            for (row_entity, source_row), value in row_normalized.items()
+            if row_entity == entity and (row_entity, source_row) not in row_exclusions and value.get(id_field) is not None
         }
 
     for entity in contract["entity_order"]:
         spec = contract["entities"][entity]
         for offset, _raw in enumerate(parsed[entity], 2):
             key = (entity, offset)
+            if key in row_exclusions:
+                continue
             normalized = row_normalized[key]
             if entity == 'QUOTA_TRANSACTION' and normalized.get('TRANSACTION_TYPE') in {'National Allocation', 'Provincial Allocation'}:
                 row_errors[key].append('National/Provincial Allocation is outside producer entitlement; retain RAW only, never import as QUOTA_TRANSACTION.')
@@ -435,6 +488,8 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
         spec = contract["entities"][entity]
         for offset, _raw in enumerate(parsed[entity], 2):
             key = (entity, offset)
+            if key in row_exclusions:
+                continue
             normalized = row_normalized[key]
             for field, (parent_entity, _parent_field) in spec.get("foreign_keys", {}).items():
                 parent_id = normalized.get(field)
@@ -475,6 +530,8 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
         }
         for offset, _raw in enumerate(parsed[entity], 2):
             key = (entity, offset)
+            if key in row_exclusions:
+                continue
             normalized = row_normalized[key]
             for field in self_fields:
                 parent_id = normalized.get(field)
@@ -494,15 +551,16 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
     reconciliation_rows: list[dict] = []
     for entity in contract["entity_order"]:
         filename = contract["entities"][entity]["filename"]
-        ready = rejected = 0
+        ready = rejected = excluded = 0
         for offset, raw in enumerate(parsed[entity], 2):
-            key = (entity, offset); messages = row_errors[key]
+            key = (entity, offset)
+            messages = row_exclusions.get(key, row_errors[key])
             normalized = row_normalized[key]
-            status = "REJECTED" if messages else "READY"
-            ready += status == "READY"; rejected += status == "REJECTED"
+            status = "EXCLUDED" if key in row_exclusions else "REJECTED" if messages else "READY"
+            ready += status == "READY"; rejected += status == "REJECTED"; excluded += status == "EXCLUDED"
             if status == "READY":
                 records[entity].append(normalized)
-            for message in messages:
+            for message in messages if status == "REJECTED" else ():
                 error_rows.append({"SOURCE_FILE": filename, "SOURCE_ENTITY": entity, "SOURCE_ROW_NUMBER": offset, "FIELD_MESSAGE": message})
             source_id = normalized.get(contract["entities"][entity]["id_field"])
             raw_rows.append({
@@ -512,7 +570,7 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
                 "TARGET_ID": source_id if status == "READY" else None,
                 "RAW_DATA": raw, "NORMALIZED_DATA": normalized if status == "READY" else None,
                 "VALIDATION_STATUS": status,
-                "MATCH_STATUS": "CONFIRMED" if status == "READY" else "NO_CANDIDATE",
+                "MATCH_STATUS": "CONFIRMED" if status == "READY" else "NO_CANDIDATE" if status == "REJECTED" else None,
                 "VALIDATION_MESSAGES": messages,
             })
         deduplicate_by = contract["entities"][entity].get("deduplicate_by")
@@ -547,7 +605,7 @@ def analyze_migration_files(files: Iterable, mapping: dict | None = None) -> Mig
         reconciliation_rows.append({
             "SOURCE_ENTITY": entity, "SOURCE_ROWS": len(parsed[entity]),
             "RAW_ROWS": len(parsed[entity]), "READY_ROWS": ready,
-            "COMMITTED_ROWS": 0, "REJECTED_ROWS": rejected,
+            "COMMITTED_ROWS": 0, "REJECTED_ROWS": rejected, "EXCLUDED_ROWS": excluded,
             "UNMATCHED_ROWS": unmatched,
         })
     return MigrationAnalysis(

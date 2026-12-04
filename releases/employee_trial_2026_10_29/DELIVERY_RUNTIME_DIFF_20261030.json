@@ -168,7 +168,7 @@
       "status": "MODIFIED",
       "reason": "PRE-EXISTING local RAW-only Allocation guard, frozen at delivery branch start; not modified by this task.",
       "baseline_lf_sha256": "fabc9c148db0b869083644eaa4acc68ebede215b1f74a81905839c2530c46666",
-      "candidate_lf_sha256": "6f2aee2b5b00f34e4b105e1cb501666448b0f72b676198e799a8d3164a5f2c09"
+      "candidate_lf_sha256": "3c9f4960c00b61beda439f20635f2dc2610ac3b0b214e48b39a81348a5f530da"
     },
     {
       "path": "data/operational_flock_quota_import.py",
@@ -224,14 +224,14 @@
       "status": "MODIFIED",
       "reason": "Existing alias-compatible reads plus shared daily quota validation at commit, before writer, preserving rollback behavior. Use shared inclusive Halifax recent quota transaction count. Typed Flock Transaction writes validate Count Type using existing record reads; historical bulk/supplement paths unchanged.",
       "baseline_lf_sha256": "0c19af988ddc3596ae25e5e871740bb0b23fddcaceed72d0ec8c82c6d7532330",
-      "candidate_lf_sha256": "1932bc1b8c24c089c7b2b20f5a87097813cdff99a80d353b14f32ce0f3188274"
+      "candidate_lf_sha256": "150eb0ed65c0e4c3c7c8138dd13b0e3a0f44746c16c3adba382526340c02ace8"
     },
     {
       "path": "data/repositories/snowflake.py",
       "status": "MODIFIED",
       "reason": "Existing alias-compatible reads plus shared daily quota validation and unique parent checks inside existing commit transaction; no executor/transaction implementation change. Use shared inclusive Halifax recent quota transaction count; no SQL changes. Typed Flock Transaction writes validate Count Type through the existing shared reader and writable model; no SQL definition or connection changes.",
       "baseline_lf_sha256": "b7f42aa1c5f14fd888d8d7f3ea01f7baacf9850f9bfcb51b4ab04c184f7af5e3",
-      "candidate_lf_sha256": "fd290963c0afd762d981f877140f39126d234fab2bdcaf1d2bca55f68b550576"
+      "candidate_lf_sha256": "484dc84155d52536fa12fe930d63a5b6fe02c02b90fe0db563c688a7c304ff86"
     },
     {
       "path": "data/validation.py",
@@ -342,6 +342,18 @@
       "status": "MODIFIED",
       "reason": "Manual Quota Credit registration choices and validation, confirmed credit positions, restored zero filtering, and focused synthetic coverage.",
       "candidate_lf_sha256": "f0224ba0f43b993e76127c7b42a44792d4e7124630f8399def5f07d149b6ffcd"
+    },
+    {
+      "path": "config/eims_migration_mapping_v3.json",
+      "status": "MODIFIED",
+      "reason": "Declarative migration exclusions with RAW traceability and separate reconciliation counts; synthetic regression coverage.",
+      "candidate_lf_sha256": "497111a39df9c42316eb4fceb322e092f124284c5117e793c27858b1f475d881"
+    },
+    {
+      "path": "tests/test_eims_migration.py",
+      "status": "MODIFIED",
+      "reason": "Declarative migration exclusions with RAW traceability and separate reconciliation counts; synthetic regression coverage.",
+      "candidate_lf_sha256": "11b029a5b23b30b13cfd2d9fdc2434ac2b40669aa731fe111f405d57a3a608cb"
     }
   ],
   "follow_up_runtime_changes": [
@@ -1474,7 +1486,7 @@
       "path": "app/pages/17_Migration_Import.py",
       "status": "MODIFIED",
       "reason": "Derived archive visibility, audited parent Archive/Restore, historical report opt-in and import rejection. Required manual Count Type selection and/or approved presentation cleanup; calculations, data and import rules unchanged.",
-      "candidate_lf_sha256": "fdfe73d03f50780867f33d943818cff315c566d1df7e178c312f93a3a747d44c"
+      "candidate_lf_sha256": "daf7f409ab479a66280988b767eec92c7562af9a9adbc4b619cdc0e9ff2ff32c"
     },
     {
       "path": "app/services/archive_visibility.py",

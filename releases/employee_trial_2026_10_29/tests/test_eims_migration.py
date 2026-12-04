@@ -794,3 +794,180 @@ def test_migration_page_is_permission_guarded_and_navigation_is_internal():
     assert "get_migration_retry_status" in page
     assert "repair_migration_batch" in page
     assert "get_migration_commit_errors" in page
+
+
+# These probes use only the existing synthetic named-column package.
+def _edit_v3_entity(sources, mapping, entity, edit):
+    filename = mapping["entities"][entity]["filename"]
+    result = []
+    for source in sources:
+        if source.name == filename:
+            frame = pd.read_csv(io.BytesIO(source.content), dtype=object, keep_default_na=False)
+            frame = edit(frame.copy())
+            source = MigrationSourceFile(filename, frame.to_csv(index=False).encode("utf-8-sig"))
+        result.append(source)
+    return result
+
+
+def test_v3_exclusion_contract_scope_and_unchanged_schema():
+    mapping = load_mapping(V3_MAPPING_PATH)
+    assert mapping["schema_version"] == "EFNS-EIMS-DATAVERSE-3"
+    assert len(mapping["entities"]) == 14
+    inactive_entities = {"FLOCK_TRANSACTION", "QUOTA_TRANSACTION", "SALMONELLA_TEST", "PRODUCTION_RECORD"}
+    for entity, spec in mapping["entities"].items():
+        assert spec["exclude_when"][0] == {"source_field": "scribe_deletedon", "operator": "is_not_null"}
+        assert len(spec["exclude_when"]) == (3 if entity in inactive_entities else 1)
+        if entity in inactive_entities:
+            assert spec["exclude_when"][1:] == [
+                {"source_field": "statecode_displayname", "operator": "equals", "value": "Inactive"},
+                {"source_field": "statecode", "operator": "equals", "value": 1},
+            ]
+
+
+@pytest.mark.parametrize("entity", ["ACCOUNT", "PRODUCTION_RECORD"])
+@pytest.mark.parametrize("source_key", ["scribe_deletedon", "SCRIBE_DELETEDON"])
+def test_soft_deleted_rows_are_preserved_only_in_raw_before_duplicate_validation(entity, source_key):
+    sources, mapping, _ids = _v3_sources()
+    baseline = analyze_migration_files(sources, mapping)
+    def append_deleted(frame):
+        deleted = {**frame.iloc[0].to_dict(), source_key: "2026-01-10T12:00:00Z"}
+        return pd.concat([frame, pd.DataFrame([deleted])], ignore_index=True)
+    analysis = analyze_migration_files(_edit_v3_entity(sources, mapping, entity, append_deleted), mapping)
+    assert analysis.records == baseline.records  # Excluded duplicate IDs do not poison a live row.
+    assert analysis.ready_count == baseline.ready_count
+    assert analysis.excluded_count == 1
+    assert analysis.rejected_count == 0 and analysis.errors.empty
+    raw = next(row for row in analysis.raw_rows if row["VALIDATION_STATUS"] == "EXCLUDED")
+    assert raw["RAW_DATA"][source_key.upper()] == "2026-01-10T12:00:00Z"
+    assert raw["SOURCE_ID"] and raw["SOURCE_ROW_NUMBER"] == 3
+    assert raw["NORMALIZED_DATA"] is None and raw["TARGET_ID"] is None
+    assert raw["MATCH_STATUS"] is None
+    assert "scribe_deletedon" in raw["VALIDATION_MESSAGES"][0]
+    counts = analysis.reconciliation.set_index("SOURCE_ENTITY").loc[entity]
+    assert counts["EXCLUDED_ROWS"] == 1 and counts["UNMATCHED_ROWS"] == 0
+    assert counts["SOURCE_ROWS"] == counts["READY_ROWS"] + counts["REJECTED_ROWS"] + counts["EXCLUDED_ROWS"]
+
+
+@pytest.mark.parametrize("entity", ["FLOCK_TRANSACTION", "QUOTA_TRANSACTION", "SALMONELLA_TEST", "PRODUCTION_RECORD"])
+@pytest.mark.parametrize("field,value", [("statecode_displayname", "  iNaCtIvE  "), ("STATECODE", 1), ("statecode", 1.0)])
+def test_only_statusless_activity_entities_exclude_inactive_rows(entity, field, value):
+    sources, mapping, _ids = _v3_sources()
+    sources = _edit_v3_entity(sources, mapping, entity, lambda frame: frame.assign(**{field: value}))
+    analysis = analyze_migration_files(sources, mapping)
+    assert analysis.excluded_count == 1
+    assert analysis.records[entity] == []
+    if entity != "SALMONELLA_TEST":
+        assert analysis.errors.empty
+    else:
+        # The still-live sample cannot resolve an excluded test; it is a real rejection.
+        assert analysis.rejected_count == 1
+        assert analysis.errors["SOURCE_ENTITY"].tolist() == ["SALMONELLA_TEST_SAMPLE"]
+
+
+def test_inactive_account_is_imported_with_status_and_keeps_live_child_links():
+    sources, mapping, ids = _v3_sources()
+    sources = _edit_v3_entity(sources, mapping, "ACCOUNT", lambda frame: frame.assign(statecode_displayname="Inactive"))
+    analysis = analyze_migration_files(sources, mapping)
+    assert analysis.excluded_count == 0 and analysis.rejected_count == 0
+    assert analysis.records["ACCOUNT"][0]["STATUS"] == "Inactive"
+    repo = MockRepository()
+    repo.prepare_migration_batch({"MIGRATION_BATCH_ID": analysis.batch_id, "SCHEMA_VERSION": analysis.schema_version}, analysis.files, analysis.raw_rows)
+    result = repo.commit_migration_batch(analysis.batch_id)
+    assert result["counts"]["ACCOUNT"] == 1
+    assert repo.get_account(ids["ACCOUNT"])["STATUS"] == "Inactive"
+    assert result["counts"]["FLOCK"] == 1
+
+
+def test_optional_exclusion_rules_leave_entity_import_unchanged():
+    sources, mapping, _ids = _v3_sources()
+    baseline = analyze_migration_files(sources, mapping)
+    mapping["entities"]["PRODUCTION_RECORD"].pop("exclude_when")
+    sources = _edit_v3_entity(sources, mapping, "PRODUCTION_RECORD", lambda frame: frame.assign(scribe_deletedon="2026-01-10", statecode_displayname="Inactive", statecode=1))
+    analysis = analyze_migration_files(sources, mapping)
+    assert analysis.records == baseline.records
+    assert analysis.ready_count == baseline.ready_count
+    assert analysis.excluded_count == 0 and analysis.errors.empty
+
+
+def test_exclusions_are_not_rejections_and_failed_retry_and_repair_keep_them_separate():
+    sources, mapping, ids = _v3_sources()
+    def add_rows(frame):
+        original = frame.iloc[0].to_dict()
+        excluded = {**original, "scribe_deletedon": "2026-01-10", "new_account": ""}
+        rejected = {**original, "new_marketingsid": "00000000-0000-0000-0000-000000000099", "new_account": ""}
+        return pd.concat([frame, pd.DataFrame([excluded, rejected])], ignore_index=True)
+    spec = mapping["entities"]["PRODUCTION_RECORD"]
+    assert spec["field_map"]["PRODUCTION_ID"] == "new_marketingsid"
+    sources = _edit_v3_entity(sources, mapping, "PRODUCTION_RECORD", add_rows)
+    analysis = analyze_migration_files(sources, mapping)
+    assert analysis.excluded_count == 1 and analysis.rejected_count == 1
+    assert analysis.errors["SOURCE_ROW_NUMBER"].tolist() == [4]
+    repo = MockRepository()
+    batch = {"MIGRATION_BATCH_ID": analysis.batch_id, "SCHEMA_VERSION": analysis.schema_version, "PACKAGE_HASH": analysis.package_hash, "STATUS": "FAILED"}
+    repo.prepare_migration_batch(batch, analysis.files, analysis.raw_rows)
+    status = repo.get_migration_retry_status(analysis.batch_id)
+    assert status["complete"] and status["retryable"]
+    assert status["excluded_rows"] == 1 and status["rejected_rows"] == 1
+    persisted = repo.get_migration_raw_rows(analysis.batch_id)
+    assert len(persisted) == len(analysis.raw_rows)
+    assert len(repo._migration_id_map) == analysis.ready_count
+    categories = {row["ERROR_CATEGORY"] for row in repo._migration_errors}
+    assert categories == {"EXCLUDED_BY_CONTRACT", "VALIDATION"}
+    assert repo.get_migration_commit_errors(analysis.batch_id).empty
+    counts = repo.get_migration_reconciliation(analysis.batch_id).set_index("SOURCE_ENTITY").loc["PRODUCTION_RECORD"]
+    assert (counts["SOURCE_ROWS"], counts["READY_ROWS"], counts["REJECTED_ROWS"], counts["EXCLUDED_ROWS"]) == (3, 1, 1, 1)
+    assert all("EXCLUDED_ROWS" not in row for row in repo._migration_reconciliation)
+    excluded_raw = next(row for row in repo._migration_raw_rows if row["VALIDATION_STATUS"] == "EXCLUDED")
+    repo._migration_raw_rows.remove(excluded_raw)
+    repo._migration_errors = [row for row in repo._migration_errors if row["ERROR_CATEGORY"] != "EXCLUDED_BY_CONTRACT"]
+    assert not repo.get_migration_retry_status(analysis.batch_id)["complete"]
+    repo.repair_migration_batch(batch, analysis.files, analysis.raw_rows)
+    assert repo.get_migration_retry_status(analysis.batch_id)["complete"]
+    assert repo.get_migration_retry_status(analysis.batch_id)["excluded_rows"] == 1
+    result = repo.commit_migration_batch(analysis.batch_id)
+    assert result["counts"]["PRODUCTION_RECORD"] == 1
+    assert repo.commit_migration_batch(analysis.batch_id)["idempotent"]
+    assert len([r for r in repo._migration_errors if r["ERROR_CATEGORY"] == "EXCLUDED_BY_CONTRACT"]) == 1
+
+
+def test_snowflake_exclusion_persistence_uses_existing_columns_and_retry_counts():
+    from tests.test_snowflake_write_contracts import RecordingExecutor, _repo
+    sources, mapping, _ids = _v3_sources()
+    sources = _edit_v3_entity(sources, mapping, "PRODUCTION_RECORD", lambda frame: frame.assign(SCRIBE_DELETEDON="2026-01-10"))
+    analysis = analyze_migration_files(sources, mapping)
+    files = [{**row, "STAGE_PATH": "@synthetic/" + row["SOURCE_FILENAME"]} for row in analysis.files]
+    batch = {"MIGRATION_BATCH_ID": analysis.batch_id, "SCHEMA_VERSION": analysis.schema_version, "STATUS": "FAILED"}
+    stored = MockRepository()
+    stored.prepare_migration_batch(batch, files, analysis.raw_rows)
+    executor = RecordingExecutor()
+    repo = _repo(executor)
+    repo.prepare_migration_batch(batch, files, analysis.raw_rows)
+    raw_params = next(rows for op,sql,rows in executor.calls if op == "executemany" and "INSERT INTO" in sql and ".MIGRATION_RAW_ROW " in sql)
+    excluded = [row for row in raw_params if row[9] == "EXCLUDED"]
+    assert len(raw_params) == len(analysis.raw_rows) and len(excluded) == 1
+    assert excluded[0][6] is None and json.loads(excluded[0][8]) is None
+    error_sql, error_params = next((sql,rows) for op,sql,rows in executor.calls if op == "executemany" and ".MIGRATION_ERROR " in sql)
+    assert "ERROR_CATEGORY" in error_sql and error_params[0][-1] == "EXCLUDED_BY_CONTRACT"
+    recon_sql, recon_rows = next((sql,rows) for op,sql,rows in executor.calls if op == "executemany" and ".MIGRATION_RECONCILIATION " in sql)
+    assert "EXCLUDED_ROWS" not in recon_sql
+    assert next(row for row in recon_rows if row[2] == "PRODUCTION_RECORD")[3:] == (1, 0, 0)
+    def query(sql, params=None):
+        if "COUNT(*) AS SOURCE_ROWS" in sql:
+            for status in ("READY", "REJECTED", "EXCLUDED"):
+                assert f"COALESCE(COUNT_IF(VALIDATION_STATUS = '{status}'), 0)" in sql
+            rows = []
+            for entity in mapping["entity_order"]:
+                values = [r for r in stored._migration_raw_rows if r["SOURCE_ENTITY"] == entity]
+                rows.append({"SOURCE_ENTITY": entity, "SOURCE_FILENAME": mapping["entities"][entity]["filename"], "SOURCE_ROWS": len(values), "READY_ROWS": sum(r["VALIDATION_STATUS"] == "READY" for r in values), "REJECTED_ROWS": 0, "EXCLUDED_ROWS": sum(r["VALIDATION_STATUS"] == "EXCLUDED" for r in values)})
+            return pd.DataFrame(rows)
+        if "AS MISSING_COUNT" in sql: return pd.DataFrame([{"MISSING_COUNT": 0}])
+        if "AS ORPHAN_COUNT" in sql: return pd.DataFrame([{"ORPHAN_COUNT": 0}])
+        if ".MIGRATION_BATCH " in sql: return stored.get_migration_batches()
+        if ".MIGRATION_FILE " in sql: return pd.DataFrame(stored._migration_files)
+        if ".MIGRATION_RECONCILIATION " in sql: return pd.DataFrame(stored._migration_reconciliation)
+        raise AssertionError(sql)
+    executor.query = query
+    status = repo.get_migration_retry_status(analysis.batch_id)
+    assert status["complete"] and status["retryable"]
+    assert status["rejected_rows"] == 0 and status["excluded_rows"] == 1
+    assert repo.get_migration_reconciliation(analysis.batch_id).set_index("SOURCE_ENTITY").loc["PRODUCTION_RECORD", "EXCLUDED_ROWS"] == 1

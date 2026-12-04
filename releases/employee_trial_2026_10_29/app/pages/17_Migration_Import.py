@@ -54,13 +54,14 @@ if analysis is not None:
     relationship_errors = analysis.errors["FIELD_MESSAGE"].str.contains(
         "references|belong|own", case=False, regex=True
     ).sum() if not analysis.errors.empty else 0
-    metrics = st.columns(6)
+    metrics = st.columns(7)
     metrics[0].metric("Source rows", len(analysis.raw_rows))
     metrics[1].metric("Ready", analysis.ready_count)
     metrics[2].metric("Rejected", analysis.rejected_count)
     metrics[3].metric("Files", len(analysis.files))
     metrics[4].metric("Entities", len(analysis.reconciliation))
     metrics[5].metric("Relationship mismatches", int(relationship_errors))
+    metrics[6].metric("Excluded by contract", analysis.excluded_count)
 
     with st.container(border=True):
         section_intro("Reconciliation", "Counts remain traceable from source files through validation.")
@@ -73,9 +74,11 @@ if analysis is not None:
             for row in analysis.files
         ]
         st.dataframe(file_summary, hide_index=True, width="stretch")
-        st.dataframe(analysis.reconciliation, hide_index=True, width="stretch")
+        st.dataframe(analysis.reconciliation.rename(columns={"EXCLUDED_ROWS": "Excluded by contract"}), hide_index=True, width="stretch")
+        if analysis.excluded_count:
+            st.info("Rows excluded by contract are preserved in RAW, are not rejections, and are not imported to CORE.")
         if analysis.errors.empty:
-            st.success("All source rows passed the Dataverse export validation contract.")
+            st.success("All non-excluded source rows passed the Dataverse export validation contract.")
         else:
             st.error("Rejected rows must be reviewed. Only Ready rows are eligible for commit.")
             st.dataframe(analysis.errors, hide_index=True, width="stretch")
@@ -189,9 +192,9 @@ if analysis is not None:
         with st.container(border=True):
             section_intro(
                 "Committed reconciliation",
-                "Source, RAW, inserted, rejected, and unmatched counts for this session.",
+                "Source, RAW, inserted, excluded by contract, rejected, and unmatched counts for this session.",
             )
-            st.dataframe(report, hide_index=True, width="stretch")
+            st.dataframe(report.rename(columns={"EXCLUDED_ROWS": "Excluded by contract"}), hide_index=True, width="stretch")
 
 with st.container(border=True):
     section_intro("Migration history", "Workflow status is separate from daily production import status.")
@@ -210,7 +213,7 @@ with st.container(border=True):
                 if reconciliation.empty:
                     st.info("No persisted reconciliation is available for this batch.")
                 else:
-                    st.dataframe(reconciliation, hide_index=True, width="stretch")
+                    st.dataframe(reconciliation.rename(columns={"EXCLUDED_ROWS": "Excluded by contract"}), hide_index=True, width="stretch")
 
                 selected_batch = history[
                     history["MIGRATION_BATCH_ID"].astype(str) == selected_history
