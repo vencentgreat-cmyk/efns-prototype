@@ -953,7 +953,8 @@ def test_snowflake_exclusion_persistence_uses_existing_columns_and_retry_counts(
     assert next(row for row in recon_rows if row[2] == "PRODUCTION_RECORD")[3:] == (1, 0, 0)
     def query(sql, params=None):
         if "COUNT(*) AS SOURCE_ROWS" in sql:
-            assert "AS EXCLUDED_ROWS" in sql
+            for status in ("READY", "REJECTED", "EXCLUDED"):
+                assert f"COALESCE(COUNT_IF(VALIDATION_STATUS = '{status}'), 0)" in sql
             rows = []
             for entity in mapping["entity_order"]:
                 values = [r for r in stored._migration_raw_rows if r["SOURCE_ENTITY"] == entity]

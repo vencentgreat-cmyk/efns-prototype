@@ -231,7 +231,7 @@
       "status": "MODIFIED",
       "reason": "Existing alias-compatible reads plus shared daily quota validation and unique parent checks inside existing commit transaction; no executor/transaction implementation change. Use shared inclusive Halifax recent quota transaction count; no SQL changes. Typed Flock Transaction writes validate Count Type through the existing shared reader and writable model; no SQL definition or connection changes.",
       "baseline_lf_sha256": "b7f42aa1c5f14fd888d8d7f3ea01f7baacf9850f9bfcb51b4ab04c184f7af5e3",
-      "candidate_lf_sha256": "260bf77182e0ff1e8eafe01db0e560481c81a943459542c157dae4dd65b95179"
+      "candidate_lf_sha256": "484dc84155d52536fa12fe930d63a5b6fe02c02b90fe0db563c688a7c304ff86"
     },
     {
       "path": "data/validation.py",
@@ -353,7 +353,7 @@
       "path": "tests/test_eims_migration.py",
       "status": "MODIFIED",
       "reason": "Declarative migration exclusions with RAW traceability and separate reconciliation counts; synthetic regression coverage.",
-      "candidate_lf_sha256": "b4de2cd62b1a6ba6feb3c43ea766d0b8977cf8be2e392107b725082c63e2831d"
+      "candidate_lf_sha256": "11b029a5b23b30b13cfd2d9fdc2434ac2b40669aa731fe111f405d57a3a608cb"
     }
   ],
   "follow_up_runtime_changes": [
