@@ -766,11 +766,12 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
         )
 
     def get_migration_reconciliation(self, batch_id):
-        return self._query(
+        from data.migration import migration_reconciliation_counts
+        return migration_reconciliation_counts(self._query(
             f"SELECT * FROM {self._table('MIGRATION_RECONCILIATION', self.schema_raw)} "
             "WHERE MIGRATION_BATCH_ID = %s ORDER BY SOURCE_ENTITY",
             (batch_id,),
-        )
+        ))
 
     def get_migration_commit_errors(self, batch_id):
         return self._query(
@@ -835,19 +836,23 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
                 entity = row["SOURCE_ENTITY"]
                 counts = reconciliation.setdefault(entity, {"source": 0, "ready": 0, "rejected": 0})
                 counts["source"] += 1
-                counts["ready" if row["VALIDATION_STATUS"] == "READY" else "rejected"] += 1
+                if row["VALIDATION_STATUS"] == "READY":
+                    counts["ready"] += 1
+                elif row["VALIDATION_STATUS"] == "REJECTED":
+                    counts["rejected"] += 1
                 for message in row.get("VALIDATION_MESSAGES", []):
                     field = str(message).split(" ", 1)[0].rstrip(".")
                     error_rows.append((
                         str(uuid.uuid4()), batch_id, row["SOURCE_FILENAME"], entity,
                         row["SOURCE_ROW_NUMBER"], field, str(message),
+                        "EXCLUDED_BY_CONTRACT" if row["VALIDATION_STATUS"] == "EXCLUDED" else "VALIDATION",
                     ))
             if error_rows:
                 tx.executemany(
                     f"INSERT INTO {self._table('MIGRATION_ERROR', self.schema_raw)} "
                     "(MIGRATION_ERROR_ID, MIGRATION_BATCH_ID, SOURCE_FILENAME, SOURCE_ENTITY, "
-                    "SOURCE_ROW_NUMBER, FIELD_NAME, ERROR_MESSAGE, CREATED_AT) "
-                    f"VALUES (%s, %s, %s, %s, %s, %s, %s, {UTC_NOW_NTZ})",
+                    "SOURCE_ROW_NUMBER, FIELD_NAME, ERROR_MESSAGE, ERROR_CATEGORY, CREATED_AT) "
+                    f"VALUES (%s, %s, %s, %s, %s, %s, %s, %s, {UTC_NOW_NTZ})",
                     error_rows,
                 )
             tx.executemany(
@@ -908,7 +913,8 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
         raw_summary = self._frame_records(query.query(
             "SELECT SOURCE_ENTITY, SOURCE_FILENAME, COUNT(*) AS SOURCE_ROWS, "
             "COUNT_IF(VALIDATION_STATUS = 'READY') AS READY_ROWS, "
-            "COUNT_IF(VALIDATION_STATUS = 'REJECTED') AS REJECTED_ROWS "
+            "COUNT_IF(VALIDATION_STATUS = 'REJECTED') AS REJECTED_ROWS, "
+            "COUNT_IF(VALIDATION_STATUS = 'EXCLUDED') AS EXCLUDED_ROWS "
             f"FROM {self._table('MIGRATION_RAW_ROW', self.schema_raw)} "
             "WHERE MIGRATION_BATCH_ID = %s GROUP BY SOURCE_ENTITY, SOURCE_FILENAME",
             (batch_id,),
@@ -1035,6 +1041,7 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
             "retryable": status == "FAILED" and complete, "issues": issues,
             "missing_files": missing_files, "source_rows": source_rows,
             "ready_rows": ready_rows, "rejected_rows": rejected_rows,
+            "excluded_rows": sum(int(row.get("EXCLUDED_ROWS") or 0) for row in raw_summary),
         }
 
     def get_migration_retry_status(self, batch_id):
@@ -1193,13 +1200,14 @@ ORDER BY ACCOUNT_NAME, REGISTRATION_NUMBER, QUOTA_ID
                         missing_errors.append((
                             str(uuid.uuid4()), batch_id, row["SOURCE_FILENAME"], row["SOURCE_ENTITY"],
                             row["SOURCE_ROW_NUMBER"], str(message).split(" ", 1)[0].rstrip("."), str(message),
+                            "EXCLUDED_BY_CONTRACT" if row["VALIDATION_STATUS"] == "EXCLUDED" else "VALIDATION",
                         ))
                         existing_errors.add(key)
             if missing_errors:
                 tx.executemany(
                     f"INSERT INTO {self._table('MIGRATION_ERROR', self.schema_raw)} "
                     "(MIGRATION_ERROR_ID, MIGRATION_BATCH_ID, SOURCE_FILENAME, SOURCE_ENTITY, SOURCE_ROW_NUMBER, "
-                    f"FIELD_NAME, ERROR_MESSAGE, CREATED_AT) VALUES (%s, %s, %s, %s, %s, %s, %s, {UTC_NOW_NTZ})",
+                    f"FIELD_NAME, ERROR_MESSAGE, ERROR_CATEGORY, CREATED_AT) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, {UTC_NOW_NTZ})",
                     missing_errors,
                 )
 

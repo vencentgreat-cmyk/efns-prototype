@@ -1010,10 +1010,11 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
         return pd.DataFrame([dict(row) for row in self._migration_raw_rows if row["MIGRATION_BATCH_ID"] == batch_id])
 
     def get_migration_reconciliation(self, batch_id: str) -> pd.DataFrame:
-        return pd.DataFrame([
+        from data.migration import migration_reconciliation_counts
+        return migration_reconciliation_counts(pd.DataFrame([
             dict(row) for row in self._migration_reconciliation
             if row["MIGRATION_BATCH_ID"] == batch_id
-        ])
+        ]))
 
     def get_migration_commit_errors(self, batch_id: str) -> pd.DataFrame:
         columns = ["CREATED_AT", "SOURCE_ENTITY", "FIELD_NAME", "ERROR_MESSAGE"]
@@ -1070,6 +1071,7 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
                     "SOURCE_ROW_NUMBER": item["SOURCE_ROW_NUMBER"],
                     "FIELD_NAME": str(message).split(" ", 1)[0].rstrip("."),
                     "ERROR_MESSAGE": str(message),
+                    "ERROR_CATEGORY": "EXCLUDED_BY_CONTRACT" if item.get("VALIDATION_STATUS") == "EXCLUDED" else "VALIDATION",
                 })
         for entity in sorted({row["SOURCE_ENTITY"] for row in raw_rows}):
             entity_rows = [row for row in raw_rows if row["SOURCE_ENTITY"] == entity]
@@ -1184,6 +1186,7 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
             "source_rows": len(raw_rows),
             "ready_rows": ready_rows,
             "rejected_rows": rejected_rows,
+            "excluded_rows": sum(row.get("VALIDATION_STATUS") == "EXCLUDED" for row in raw_rows),
         }
 
     def repair_migration_batch(self, batch: dict, files: list[dict], raw_rows: list[dict]) -> str:
@@ -1278,6 +1281,7 @@ class MockRepository(ControlledSupplementRepository, FlockDateRepairRepository, 
                             "SOURCE_ENTITY": row["SOURCE_ENTITY"], "SOURCE_ROW_NUMBER": row["SOURCE_ROW_NUMBER"],
                             "FIELD_NAME": str(message).split(" ", 1)[0].rstrip("."),
                             "ERROR_MESSAGE": str(message),
+                            "ERROR_CATEGORY": "EXCLUDED_BY_CONTRACT" if row.get("VALIDATION_STATUS") == "EXCLUDED" else "VALIDATION",
                         })
                         existing_errors.add(key)
 

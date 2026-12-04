@@ -1,6 +1,7 @@
 {
   "schema_version": "EFNS-EIMS-DATAVERSE-3",
   "status": "real_dataverse_export",
+  "exclusion_policy": "Any exclude_when rule excludes a row from CORE, not RAW. Soft-deleted rows are excluded for all entities. Inactive rows are excluded only for FLOCK_TRANSACTION, QUOTA_TRANSACTION, SALMONELLA_TEST and PRODUCTION_RECORD because those targets have no STATUS column; referenced master records are retained with their mapped status.",
   "id_policy": "guid",
   "allow_extra_columns": true,
   "entity_order": [
@@ -11,6 +12,8 @@
   ],
   "entities": {
     "ACCOUNT": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "account.csv", "id_field": "ACCOUNT_ID",
       "required": ["ACCOUNT_ID", "ORGANIZATION_NAME"], "natural_key": [],
       "field_map": {
@@ -44,6 +47,8 @@
       }
     },
     "CONTACT": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "contact.csv", "id_field": "CONTACT_ID",
       "required": ["CONTACT_ID", "FULL_NAME"], "natural_key": [],
       "field_map": {
@@ -60,6 +65,8 @@
       "foreign_keys": {"ACCOUNT_ID": ["ACCOUNT", "ACCOUNT_ID"]}
     },
     "FARM_LOCATION": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "new_farmlocation.csv", "id_field": "FARM_LOCATION_ID",
       "required": ["FARM_LOCATION_ID", "ACCOUNT_ID", "LOCATION_NAME"], "natural_key": [],
       "field_map": {
@@ -72,6 +79,8 @@
       "foreign_keys": {"ACCOUNT_ID": ["ACCOUNT", "ACCOUNT_ID"]}
     },
     "FACILITY": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "new_facility.csv", "id_field": "FACILITY_ID",
       "required": ["FACILITY_ID", "ACCOUNT_ID", "FACILITY_NAME"], "natural_key": [],
       "field_map": {
@@ -88,6 +97,8 @@
       }
     },
     "FACILITY_DETAIL": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "efc_facilitydetails.csv", "id_field": "FACILITY_DETAIL_ID",
       "required": ["FACILITY_DETAIL_ID", "FACILITY_ID"], "natural_key": [],
       "field_map": {
@@ -108,6 +119,8 @@
       "foreign_keys": {"FACILITY_ID": ["FACILITY", "FACILITY_ID"]}
     },
     "QUOTA_REGISTRATION": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "new_quota.csv", "id_field": "QUOTA_ID",
       "required": ["QUOTA_ID", "ACCOUNT_ID", "QUOTA_TYPE"], "natural_key": [],
       "field_map": {
@@ -119,6 +132,7 @@
       "foreign_keys": {"ACCOUNT_ID": ["ACCOUNT", "ACCOUNT_ID"]}
     },
     "FLOCK": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
       "filename": "new_flocks.csv", "id_field": "FLOCK_ID",
       "required": ["FLOCK_ID", "FLOCK_NUMBER", "ACCOUNT_ID", "PERMIT_NUMBER", "HATCH_DATE", "BIRD_COUNT"],
       "natural_key": [],
@@ -138,10 +152,11 @@
         "DATE_ORDERED": "date", "BIRD_COUNT": "integer", "PLACEMENT_DATE": "date",
         "EST_DISPOSAL": "date", "DISPOSAL_DATE": "date", "BIRDS_DISPOSED": "integer"
       },
-      "fallbacks": {"FLOCK_NUMBER": ["efc_flocknumber", "new_name", "new_flocksid"]},
+      "fallbacks": {"FLOCK_NUMBER": ["efc_flocknumber", "new_name", "new_flocksid"], "STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "foreign_keys": {"ACCOUNT_ID": ["ACCOUNT", "ACCOUNT_ID"], "FACILITY_ID": ["FACILITY", "FACILITY_ID"]}
     },
     "FLOCK_TRANSACTION": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}, {"source_field": "statecode_displayname", "operator": "equals", "value": "Inactive"}, {"source_field": "statecode", "operator": "equals", "value": 1}],
       "filename": "new_flocktransaction.csv", "id_field": "FLOCK_TRANSACTION_ID",
       "required": ["FLOCK_TRANSACTION_ID", "FLOCK_ID", "TRANSACTION_TYPE", "QUANTITY", "TRANSACTION_DATE"],
       "natural_key": [],
@@ -155,6 +170,7 @@
       "foreign_keys": {"FLOCK_ID": ["FLOCK", "FLOCK_ID"]}
     },
     "QUOTA_TRANSACTION": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}, {"source_field": "statecode_displayname", "operator": "equals", "value": "Inactive"}, {"source_field": "statecode", "operator": "equals", "value": 1}],
       "filename": "new_quotatransactions.csv", "id_field": "QUOTA_TRANSACTION_ID",
       "required": ["QUOTA_TRANSACTION_ID", "TRANSACTION_TYPE", "QUOTA_ID", "EFFECTIVE_DATE", "QUOTA_COUNT", "OWNER_ACCOUNT_ID"],
       "natural_key": [],
@@ -174,6 +190,7 @@
       }
     },
     "SALMONELLA_TEST": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}, {"source_field": "statecode_displayname", "operator": "equals", "value": "Inactive"}, {"source_field": "statecode", "operator": "equals", "value": 1}],
       "filename": "new_flocksalmonellatesting.csv", "id_field": "SALMONELLA_TEST_ID",
       "allow_account_mismatch": true,
       "required": ["SALMONELLA_TEST_ID", "FLOCK_ID", "ACCOUNT_ID", "PERMIT_NUMBER", "TESTING_DATE"],
@@ -193,6 +210,8 @@
       "foreign_keys": {"FLOCK_ID": ["FLOCK", "FLOCK_ID"], "ACCOUNT_ID": ["ACCOUNT", "ACCOUNT_ID"]}
     },
     "SALMONELLA_TEST_SAMPLE": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "new_salmonellasample.csv", "id_field": "SALMONELLA_TEST_SAMPLE_ID",
       "required": ["SALMONELLA_TEST_SAMPLE_ID", "SALMONELLA_TEST_ID"], "natural_key": [],
       "field_map": {
@@ -203,6 +222,7 @@
       "foreign_keys": {"SALMONELLA_TEST_ID": ["SALMONELLA_TEST", "SALMONELLA_TEST_ID"]}
     },
     "PRODUCTION_RECORD": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}, {"source_field": "statecode_displayname", "operator": "equals", "value": "Inactive"}, {"source_field": "statecode", "operator": "equals", "value": 1}],
       "filename": "new_marketings.csv", "id_field": "PRODUCTION_ID",
       "required": ["PRODUCTION_ID", "PRODUCER_ACCOUNT_ID", "SOURCE_TYPE", "MATCH_STATUS", "SOURCE_ROW_NUMBER"],
       "natural_key": [],
@@ -244,6 +264,8 @@
       }
     },
     "QUOTA_ALLOCATION": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
+      "fallbacks": {"STATUS": ["statuscode_displayname", "statecode_displayname"]},
       "filename": "efc_allocations.csv", "id_field": "QUOTA_ALLOCATION_ID",
       "required": ["QUOTA_ALLOCATION_ID", "ALLOCATION_COUNT", "EFFECTIVE_DATE", "QUOTA_TYPE"], "natural_key": [],
       "field_map": {
@@ -256,6 +278,7 @@
       "foreign_keys": {}
     },
     "DIM_EFC_DATE": {
+      "exclude_when": [{"source_field": "scribe_deletedon", "operator": "is_not_null"}],
       "filename": "DateConverter$.csv", "schema": "CORE", "id_field": "DAY", "id_policy": "date",
       "required": ["DAY", "ELEMENT_CODE"], "natural_key": [], "deduplicate_by": "DAY",
       "field_map": {
