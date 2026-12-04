@@ -26,7 +26,7 @@ The [provisioning tools](provisioning/README.md) are for reviewing a fresh-accou
 
 ## Local tests
 
-Use Python 3.12 and activate a virtual environment. From the repository root:
+The release's `requirements-lock.txt` defines the development and CI environment: Python 3.12. Production instead resolves `environment.yml` from the `snowflake` conda channel; its Python version comes from `SYSTEM$WAREHOUSE_RUNTIME`, which this repository does not control. Create and activate a virtual environment. From the repository root:
 
 ```sh
 cd releases/employee_trial_2026_10_29

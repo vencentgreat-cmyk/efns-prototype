@@ -3,7 +3,7 @@ on: [push, pull_request]
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    # The maintained release lockfile targets Python 3.12 (NumPy requires >=3.12).
+    # CI Python is tied to release requirements-lock.txt (Python 3.12), not the Snowflake runtime.
     strategy:
       matrix:
         python-version: ["3.12"]
